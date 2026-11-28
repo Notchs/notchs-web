@@ -548,8 +548,6 @@ export const footerContent = {
       links: [
         { label: "For customers", href: routes.customers },
         { label: "For venues", href: routes.venues },
-        { label: "How it works", href: `#${sectionIds.howItWorks}` },
-        { label: "FAQ", href: `#${sectionIds.faq}` },
       ],
     },
     {
