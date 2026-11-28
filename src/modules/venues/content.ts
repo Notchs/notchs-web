@@ -1,26 +1,16 @@
-import type { Metadata } from "next";
-
 import { routes } from "@/config/routes";
-import { openGraphBase } from "@/shared/lib/metadata";
+import { pageMetadata } from "@/shared/lib/metadata";
 
 /** Title, description and h1 from SEO_PLAN.md (/venues). */
 const title = "For cafés, restaurants and turfs";
 const description =
   "Pay for customers, not clicks. See how many new and returning customers you really get. Zero extra work for your staff.";
 
-export const venuesMetadata: Metadata = {
+export const venuesMetadata = pageMetadata({
   title,
   description,
-  alternates: { canonical: routes.venues },
-  openGraph: {
-    ...openGraphBase,
-    title,
-    description,
-    url: routes.venues,
-    images: ["/opengraph-image.png"],
-  },
-  twitter: { card: "summary_large_image", images: ["/twitter-image.png"] },
-};
+  path: routes.venues,
+});
 
 /** Where every "Apply" button on this page goes: the venue sign-up form. */
 export const applyHref = `${routes.venueLogin}?view=apply`;

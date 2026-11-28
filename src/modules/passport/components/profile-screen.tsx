@@ -94,7 +94,7 @@ function InstagramCard() {
       </p>
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
-          <span id={titleId} className="text-[.9375rem] font-bold">
+          <span id={titleId} className="text-[.9375rem] font-semibold">
             {copy.showInstagram}
           </span>
           <span className="text-[.8125rem] text-muted">

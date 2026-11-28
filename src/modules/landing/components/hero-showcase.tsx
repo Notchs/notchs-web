@@ -107,7 +107,7 @@ function DeckCard({
               <VerifiedIcon className="size-5" />
               {sampleProof.title}
             </p>
-            <span className="rounded-full bg-white/8 px-2.5 py-1 text-xs font-medium text-stone">
+            <span className="rounded-full bg-white/8 px-2.5 py-1 text-xs font-normal text-stone">
               {heroContent.sampleNote}
             </span>
           </div>

@@ -242,7 +242,7 @@ function VisitDrawer({
       title={
         <>
           {labels.title}{" "}
-          <span className="font-mono font-medium">{visit.reference}</span>
+          <span className="font-mono font-normal">{visit.reference}</span>
         </>
       }
       onClose={onClose}

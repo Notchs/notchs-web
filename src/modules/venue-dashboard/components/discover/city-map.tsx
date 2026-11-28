@@ -360,7 +360,7 @@ export function CityMap({
             <Stars value={selected.rating} size={12} />
             <b>{selected.rating}</b>
             {selected.rank && (
-              <Badge className="font-mono text-[11px] font-medium">
+              <Badge className="font-mono text-[11px] font-normal">
                 {copy.rankBadge(selected.rank)}
               </Badge>
             )}

@@ -80,7 +80,7 @@ function RowAvatar({
     <span
       aria-hidden="true"
       className={cn(
-        "grid flex-none place-items-center rounded-full font-bold",
+        "grid flex-none place-items-center rounded-full font-semibold",
         row.isMe
           ? "bg-ink text-volt"
           : named
@@ -140,7 +140,7 @@ function StandingCard({
           {mine ? `#${mine.rank}` : "–"}
         </span>
         <span className="flex min-w-0 grow flex-col gap-0.5 sm:hidden">
-          <span className="font-bold">
+          <span className="font-semibold">
             {copy.you(me.is_public ? me.name : null)}
           </span>
           <span className="text-[.8125rem] text-paper/75">{sub}</span>
@@ -189,7 +189,7 @@ function StandingCard({
       {inList && (
         <a
           href={`#${ME_ROW}`}
-          className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-bold text-volt"
+          className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-volt"
         >
           {copy.seeMe}
           <svg
@@ -234,7 +234,7 @@ function Podium({ rows, me }: { rows: Row[]; me: Me }) {
             className="size-12 text-[.9375rem] sm:size-16 sm:text-xl"
           />
           <span className="flex max-w-full flex-col items-center">
-            <span className="max-w-full truncate text-[.8125rem] font-bold sm:text-[.9375rem]">
+            <span className="max-w-full truncate text-[.8125rem] font-semibold sm:text-[.9375rem]">
               {row.isMe ? copy.youShort : displayName(row, me)}
             </span>
             {!row.isMe && subLine(row) && (
@@ -271,7 +271,7 @@ function RankList({ rows, me }: { rows: Row[]; me: Me }) {
       <div
         aria-hidden="true"
         className={cn(
-          "hidden border-b border-line px-5 py-3 text-xs font-bold tracking-[.12em] text-muted uppercase",
+          "hidden border-b border-line px-5 py-3 text-xs font-semibold tracking-[.12em] text-muted uppercase",
           columns,
         )}
       >
@@ -329,7 +329,7 @@ function RankList({ rows, me }: { rows: Row[]; me: Me }) {
 function HowRanking({ className }: { className?: string }) {
   return (
     <details className={cn("rounded-2xl border border-line px-4", className)}>
-      <summary className="flex min-h-12 cursor-pointer items-center text-sm font-bold">
+      <summary className="flex min-h-12 cursor-pointer items-center text-sm font-semibold">
         {copy.howTitle}
       </summary>
       <p className="mb-3.5 text-[.8125rem] leading-[1.55] text-muted">
@@ -355,7 +355,7 @@ function Board({
   if (rows.length === 0) {
     return (
       <div className="flex flex-col gap-1.5 rounded-[20px] border border-dashed border-line px-5 py-6 text-center sm:gap-2 sm:rounded-3xl sm:py-12">
-        <p className="font-bold sm:text-lg">{copy.empty}</p>
+        <p className="font-semibold sm:text-lg">{copy.empty}</p>
         {period === "month" && (
           <p className="text-sm text-muted sm:text-[.9375rem]">
             {copy.firstOfMonth}
@@ -423,7 +423,7 @@ export function LeaderboardScreen() {
           <p className="leading-normal sm:text-[1.0625rem]">{copy.noCity}</p>
           <Link
             href={routes.passportProfile}
-            className="inline-flex min-h-11 items-center self-start rounded-full bg-btn px-5 text-[.9375rem] font-bold text-btn-fg"
+            className="inline-flex min-h-11 items-center self-start rounded-full bg-btn px-5 text-[.9375rem] font-semibold text-btn-fg"
           >
             {copy.goProfile}
           </Link>

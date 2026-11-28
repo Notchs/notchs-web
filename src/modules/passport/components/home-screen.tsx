@@ -103,7 +103,7 @@ function RewardCard({ reward }: { reward: Reward }) {
         ))}
       </div>
       <div className="flex justify-between text-[.9375rem]">
-        <span className="font-bold">
+        <span className="font-semibold">
           {copy.reward.progress(done, reward.needed)}
         </span>
         <span className="text-muted">
@@ -130,7 +130,7 @@ function Recent() {
   return (
     <section aria-labelledby="recent-title" className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 id="recent-title" className="text-lg font-bold">
+        <h2 id="recent-title" className="text-lg font-semibold">
           {copy.recent.title}
         </h2>
         <Link
@@ -156,7 +156,7 @@ function Recent() {
               >
                 <NotchTile colour={notch.colour} />
                 <span className="flex min-w-0 grow flex-col gap-0.5">
-                  <span className="font-bold">{notch.venue_name}</span>
+                  <span className="font-semibold">{notch.venue_name}</span>
                   <span className="text-sm text-muted">
                     {notchRowContent.meta(
                       nicheLabel(notch.niche),
@@ -209,7 +209,7 @@ export function HomeScreen() {
         <Reward />
         <Recent />
         <section className="flex flex-col gap-2 rounded-3xl border-[1.5px] border-dashed border-line p-6">
-          <h2 className="font-bold">{copy.next.title}</h2>
+          <h2 className="font-semibold">{copy.next.title}</h2>
           <p className="text-[.9375rem] leading-normal text-muted">
             {copy.next.body}
           </p>

@@ -222,7 +222,7 @@ function OverviewBody({ data }: { data: OverviewResponse }) {
               <span className="font-display text-[22px] tracking-[-.02em]">
                 {copy.chartTitle(formatNumber(visits))}{" "}
                 {compare && (
-                  <span className="font-sans text-sm font-medium tracking-normal text-stone-light">
+                  <span className="font-sans text-sm font-normal tracking-normal text-stone-light">
                     {copy.chartVersus(formatNumber(previous))}
                   </span>
                 )}

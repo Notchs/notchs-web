@@ -135,7 +135,7 @@ function TeamBody({
       />
       <Card className="gap-0 p-0">
         <div className="flex items-center gap-3 px-4 py-3.5">
-          <h2 className="m-0 flex-1 text-base font-bold">
+          <h2 className="m-0 flex-1 text-base font-semibold">
             {copy.members(data.members.length)}
           </h2>
           <Button

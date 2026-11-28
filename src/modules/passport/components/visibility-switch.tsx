@@ -39,7 +39,7 @@ export function VisibilitySwitch({ className }: { className?: string }) {
       )}
     >
       <div className="flex flex-col gap-1">
-        <h2 id={titleId} className="text-[.9375rem] font-bold">
+        <h2 id={titleId} className="text-[.9375rem] font-semibold">
           {copy.title}
         </h2>
         <p className="text-sm text-muted" role="status">

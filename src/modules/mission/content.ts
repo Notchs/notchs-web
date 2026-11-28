@@ -1,26 +1,16 @@
-import type { Metadata } from "next";
-
 import { routes } from "@/config/routes";
-import { openGraphBase } from "@/shared/lib/metadata";
+import { pageMetadata } from "@/shared/lib/metadata";
 
 /** Not in SEO_PLAN.md yet; written to CLAUDE.md §4 (title ≤ 60, description 70–155). */
 const title = "Our mission";
 const description =
   "Notchs is the proof layer of real life: status you earn by really going out, rankings that are never for sale, and your privacy kept.";
 
-export const missionMetadata: Metadata = {
+export const missionMetadata = pageMetadata({
   title,
   description,
-  alternates: { canonical: routes.mission },
-  openGraph: {
-    ...openGraphBase,
-    title,
-    description,
-    url: routes.mission,
-    images: ["/opengraph-image.png"],
-  },
-  twitter: { card: "summary_large_image", images: ["/twitter-image.png"] },
-};
+  path: routes.mission,
+});
 
 export const heroContent = {
   kicker: "Our mission",

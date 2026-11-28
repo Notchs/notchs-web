@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { siteConfig } from "@/config/site";
-import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
+import { BrandLockup } from "@/shared/components/brand/brand-lockup";
 import { SiteFooter } from "@/shared/components/layout/site-footer";
 
 import { closingContent, footerContent } from "../content";
@@ -35,14 +35,12 @@ export function LandingFooter({
       <div className="border-t border-line">
         <div className="mx-auto grid max-w-[1440px] gap-10 px-gutter py-12 sm:py-16 lg:grid-cols-[1.2fr_3fr] lg:gap-16">
           <div className="flex flex-col gap-3 max-sm:items-center max-sm:text-center">
-            <span className="flex items-center gap-2.5">
-              <span className="grid size-8 flex-none place-items-center rounded-lg bg-btn text-btn-fg">
-                <NotchGlyph className="size-4.5" />
-              </span>
-              <span className="font-display text-[1.0625rem] font-extrabold">
-                {siteConfig.name}
-              </span>
-            </span>
+            <BrandLockup
+              className="h-6.5 self-start max-sm:self-center"
+              role="img"
+              aria-hidden={false}
+              aria-label={siteConfig.name}
+            />
             <p className="max-w-[30ch] text-[.9375rem] leading-relaxed text-muted">
               {siteConfig.description}
             </p>
@@ -65,7 +63,7 @@ export function LandingFooter({
                     <li key={link.label}>
                       <Link
                         href={withBase(link.href, linkBase)}
-                        className="inline-flex min-h-11 items-center text-[.9375rem] font-medium transition-colors duration-150 hover:text-muted"
+                        className="inline-flex min-h-11 items-center text-[.9375rem] font-normal transition-colors duration-150 hover:text-muted"
                       >
                         {link.label}
                       </Link>

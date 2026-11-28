@@ -57,7 +57,7 @@ export function PillButton({
     <button
       type={type}
       className={cn(
-        "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 font-bold disabled:cursor-default disabled:opacity-60",
+        "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 font-semibold disabled:cursor-default disabled:opacity-60",
         pillVariants[variant],
         className,
       )}
@@ -123,7 +123,7 @@ export function Tabs<T extends string>({
           aria-selected={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "min-h-11 cursor-pointer rounded-full px-2 text-sm font-bold",
+            "min-h-11 cursor-pointer rounded-full px-2 text-sm font-semibold",
             value === option.value && "bg-card",
           )}
         >

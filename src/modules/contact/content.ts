@@ -1,27 +1,17 @@
-import type { Metadata } from "next";
-
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
-import { openGraphBase } from "@/shared/lib/metadata";
+import { pageMetadata } from "@/shared/lib/metadata";
 
 /** Not in SEO_PLAN.md yet; written to CLAUDE.md §4 (title ≤ 60, description 70–155). */
 const title = "Contact";
 const description =
   "Questions about a Notch, joining as a venue, bringing Notchs to your city or working with us? Here's how to reach the Notchs team.";
 
-export const contactMetadata: Metadata = {
+export const contactMetadata = pageMetadata({
   title,
   description,
-  alternates: { canonical: routes.contact },
-  openGraph: {
-    ...openGraphBase,
-    title,
-    description,
-    url: routes.contact,
-    images: ["/opengraph-image.png"],
-  },
-  twitter: { card: "summary_large_image", images: ["/twitter-image.png"] },
-};
+  path: routes.contact,
+});
 
 const mailto = (email: string, subject?: string) =>
   `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;

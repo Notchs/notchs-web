@@ -97,7 +97,7 @@ export function PublicVenuePreview({
             </span>
           )}
           {profile.instagram && (
-            <Badge tone="line" className="font-mono text-[11px] font-medium">
+            <Badge tone="line" className="font-mono text-[11px] font-normal">
               @{profile.instagram}
             </Badge>
           )}

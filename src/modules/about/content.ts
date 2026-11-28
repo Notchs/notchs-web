@@ -1,26 +1,16 @@
-import type { Metadata } from "next";
-
 import { routes } from "@/config/routes";
-import { openGraphBase } from "@/shared/lib/metadata";
+import { pageMetadata } from "@/shared/lib/metadata";
 
 /** Title, description and h1 from SEO_PLAN.md (/about). */
 const title = "About Notchs";
 const description =
   "Notchs is the proof layer of real life. Built by a small team from Ahmedabad and Bengaluru.";
 
-export const aboutMetadata: Metadata = {
+export const aboutMetadata = pageMetadata({
   title,
   description,
-  alternates: { canonical: routes.about },
-  openGraph: {
-    ...openGraphBase,
-    title,
-    description,
-    url: routes.about,
-    images: ["/opengraph-image.png"],
-  },
-  twitter: { card: "summary_large_image", images: ["/twitter-image.png"] },
-};
+  path: routes.about,
+});
 
 export const heroContent = {
   kicker: "About",
@@ -41,13 +31,6 @@ export const nameContent = {
   kicker: "The name",
   title: "Why “Notchs”?",
   body: "A notch is one of the oldest ways people kept count: a mark cut into wood or bone, one for each time. A notch on your belt. “Notched up a century.” We spell it Notchs because nobody collects just one.",
-} as const;
-
-/** First names only, no titles: roles aren't final. */
-export const teamContent = {
-  kicker: "The team",
-  title: "Harsh, Abhishek, Vejanand and Jaydip.",
-  body: "A small team from Ahmedabad and Bengaluru.",
 } as const;
 
 export const closingContent = {

@@ -46,7 +46,7 @@ export function SiteFooter() {
                     href={href}
                     aria-label={label}
                     {...(external && { target: "_blank", rel: "noopener" })}
-                    className="relative inline-flex min-h-12 items-center gap-2.5 rounded-full px-2.5 text-sm font-medium text-muted transition-colors duration-150 hover:text-foreground"
+                    className="relative inline-flex min-h-12 items-center gap-2.5 rounded-full px-2.5 text-sm font-normal text-muted transition-colors duration-150 hover:text-foreground"
                     {...LENS_ITEM}
                   >
                     <Icon className="size-4.5 flex-none" />

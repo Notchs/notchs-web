@@ -59,7 +59,7 @@ export function AdminDashboard() {
                 href={stat.href}
                 className="block h-full rounded-2xl border border-line bg-card p-5 hover:bg-block"
               >
-                <p className="text-sm font-medium text-muted">{stat.label}</p>
+                <p className="text-sm font-normal text-muted">{stat.label}</p>
                 <p className="mt-3 font-display text-4xl leading-none font-extrabold tabular-nums">
                   {stat.value.toLocaleString("en-IN")}
                 </p>

@@ -90,7 +90,7 @@ export function ClaimCard() {
               href={started.whatsapp_link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center self-start rounded-full bg-foreground px-6 font-bold text-background"
+              className="inline-flex min-h-12 items-center justify-center self-start rounded-full bg-foreground px-6 font-semibold text-background"
             >
               {copy.open}
             </a>
@@ -113,7 +113,7 @@ export function ClaimCard() {
             type="button"
             onClick={start}
             disabled={busy}
-            className="min-h-12 cursor-pointer self-start rounded-full bg-foreground px-6 font-bold text-background disabled:cursor-default disabled:opacity-60"
+            className="min-h-12 cursor-pointer self-start rounded-full bg-foreground px-6 font-semibold text-background disabled:cursor-default disabled:opacity-60"
           >
             {busy ? copy.starting : copy.start(place.name)}
           </button>

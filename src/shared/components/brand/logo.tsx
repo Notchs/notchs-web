@@ -2,8 +2,12 @@ import Image from "next/image";
 
 import { siteConfig } from "@/config/site";
 
-/** Width-to-height ratio of the lockup SVGs (viewBox 115.045 x 24). */
-const LOCKUP_ASPECT_RATIO = 115.045 / 24;
+/**
+ * The lockups are the Brand Kit files, unchanged (viewBox 1333.374 x 420). Each
+ * has the Brand Book's clear space built in: a 60-unit margin around a mark
+ * 300 units tall, so the visible mark is 300/420 of the image height.
+ */
+const LOCKUP_ASPECT_RATIO = 1333.374 / 420;
 
 type LogoProps = {
   /**

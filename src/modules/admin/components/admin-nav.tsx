@@ -60,7 +60,7 @@ export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
                 aria-current={current ? "page" : undefined}
                 onClick={onNavigate}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-xl px-3 text-[.9375rem] font-medium transition-colors duration-150",
+                  "flex min-h-11 items-center gap-3 rounded-xl px-3 text-[.9375rem] font-normal transition-colors duration-150",
                   current
                     ? "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--line)]"
                     : "text-muted hover:bg-block/60 hover:text-foreground",

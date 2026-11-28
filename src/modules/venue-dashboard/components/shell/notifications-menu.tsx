@@ -52,7 +52,7 @@ export function NotificationsMenu() {
               <button
                 type="button"
                 onClick={markRead}
-                className="cursor-pointer font-medium tracking-normal normal-case underline underline-offset-2"
+                className="cursor-pointer font-normal tracking-normal normal-case underline underline-offset-2"
               >
                 {content.shell.markAllRead}
               </button>

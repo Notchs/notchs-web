@@ -22,7 +22,7 @@ function ScreenRow({ screen }: { screen: HubScreen }) {
             screen.name
           )}
           {screen.code && (
-            <span className="ml-2 text-xs font-medium text-muted">
+            <span className="ml-2 text-xs font-normal text-muted">
               {screen.code}
             </span>
           )}
@@ -59,7 +59,7 @@ export function TeamHubPage() {
         <div className="mt-10 grid max-w-3xl gap-10">
           {hubSections.map((section) => (
             <section key={section.title}>
-              <h2 className="text-lg font-bold">{section.title}</h2>
+              <h2 className="text-lg font-semibold">{section.title}</h2>
               <ul className="mt-3 divide-y divide-line rounded-[10px] border border-line bg-card">
                 {section.screens.map((screen) => (
                   <ScreenRow key={screen.name} screen={screen} />

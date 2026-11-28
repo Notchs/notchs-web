@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
-import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
+import { BrandLockup } from "@/shared/components/brand/brand-lockup";
 import { GlassGroup } from "@/shared/components/glass/glass-group";
 import {
   GlassLensTrack,
@@ -30,10 +30,7 @@ export function SiteHeader({ children }: SiteHeaderProps) {
           aria-label={`${siteConfig.name} home`}
           className="inline-flex min-h-11 items-center gap-2.5"
         >
-          <NotchGlyph className="size-5.5" />
-          <span className="font-display text-base leading-none font-extrabold tracking-[-.01em]">
-            {siteConfig.name}
-          </span>
+          <BrandLockup className="h-7" />
         </Link>
         <div className="flex items-center gap-5">
           {children}

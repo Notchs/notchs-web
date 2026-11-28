@@ -1,23 +1,36 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Unbounded } from "next/font/google";
+import localFont from "next/font/local";
 
 import { env } from "@/config/env";
 import { siteConfig } from "@/config/site";
 import { TeamBar } from "@/modules/team-hub";
-import { openGraphBase } from "@/shared/lib/metadata";
+import { openGraphBase, shareImage } from "@/shared/lib/metadata";
 import { themeInitScript } from "@/shared/lib/theme";
 
 import "./globals.css";
 
-const inter = Inter({
+/*
+ * The Brand Kit fonts (Notchs_Brand_Kit/fonts): Inter 400/600/800 and
+ * Unbounded 800, nothing else. The files are the kit's TTFs subset to the
+ * characters the site uses (Latin, punctuation, ₹, arrows) and saved as WOFF2,
+ * so each weight is about 34 KB; the glyph shapes are unchanged.
+ */
+const inter = localFont({
   variable: "--font-inter",
-  subsets: ["latin"],
+  display: "swap",
+  src: [
+    { path: "./fonts/Inter-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Inter-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/Inter-800.woff2", weight: "800", style: "normal" },
+  ],
 });
 
-const unbounded = Unbounded({
+const unbounded = localFont({
   variable: "--font-unbounded",
-  subsets: ["latin"],
-  weight: "800",
+  display: "swap",
+  src: [
+    { path: "./fonts/Unbounded-800.woff2", weight: "800", style: "normal" },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -33,6 +46,8 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
   },
+  // One share image for links and X cards (no separate twitter-image file).
+  twitter: { card: "summary_large_image", images: [shareImage] },
 };
 
 export const viewport: Viewport = {

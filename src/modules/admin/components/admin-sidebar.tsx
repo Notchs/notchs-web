@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { adminRoutes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
-import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
+import { BrandLockup } from "@/shared/components/brand/brand-lockup";
 import { CloseIcon, MenuIcon } from "@/shared/components/icons";
 import { ThemeToggle } from "@/shared/components/layout/theme-toggle";
 import { cn } from "@/shared/lib/cn";
@@ -21,10 +21,7 @@ function AdminBrand({ onNavigate }: { onNavigate?: () => void }) {
       onClick={onNavigate}
       className="inline-flex min-h-11 items-center gap-2.5"
     >
-      <NotchGlyph className="size-5.5" />
-      <span className="font-display text-base leading-none font-extrabold tracking-[-.01em]">
-        {siteConfig.name}
-      </span>
+      <BrandLockup className="h-7" />
       <span className="rounded-full bg-ink px-2 py-0.5 text-[.6875rem] font-semibold tracking-[.08em] text-volt uppercase">
         {adminContent.badge}
       </span>

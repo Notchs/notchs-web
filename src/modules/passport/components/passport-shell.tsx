@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
+import { BrandLockup } from "@/shared/components/brand/brand-lockup";
 import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import { HomeIcon, TrophyIcon, UserIcon } from "@/shared/components/icons";
 import { GlassGroup, GlassShape } from "@/shared/components/glass/glass-group";
@@ -91,12 +92,7 @@ export function PassportShell({ children }: { children: ReactNode }) {
               aria-label={`${siteConfig.name} passport home`}
               className="inline-flex min-h-11 items-center gap-2.5"
             >
-              <span className="grid size-9 flex-none place-items-center rounded-[10px] bg-btn text-btn-fg">
-                <NotchGlyph className="size-5" />
-              </span>
-              <span className="font-display text-lg leading-none font-extrabold tracking-[-.01em]">
-                {siteConfig.name}
-              </span>
+              <BrandLockup className="h-7" />
             </Link>
           </GlassShape>
 
@@ -115,7 +111,7 @@ export function PassportShell({ children }: { children: ReactNode }) {
                         aria-current={
                           isCurrent(pathname, tab.href) ? "page" : undefined
                         }
-                        className="relative inline-flex min-h-11 items-center rounded-full px-3.5 text-[.9375rem] font-medium whitespace-nowrap text-muted transition-colors duration-150 after:absolute after:bottom-1.5 after:left-1/2 after:h-0.5 after:w-5 after:-translate-x-1/2 after:rounded-full after:bg-btn after:opacity-0 after:transition-opacity after:duration-200 hover:text-foreground focus-visible:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:opacity-100"
+                        className="relative inline-flex min-h-11 items-center rounded-full px-3.5 text-[.9375rem] font-normal whitespace-nowrap text-muted transition-colors duration-150 after:absolute after:bottom-1.5 after:left-1/2 after:h-0.5 after:w-5 after:-translate-x-1/2 after:rounded-full after:bg-btn after:opacity-0 after:transition-opacity after:duration-200 hover:text-foreground focus-visible:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:opacity-100"
                         {...LENS_ITEM}
                       >
                         {tab.label}
@@ -156,7 +152,7 @@ export function PassportShell({ children }: { children: ReactNode }) {
       <main className="px-gutter pt-6 pb-10 sm:pt-8 sm:pb-14">
         <div className="mx-auto w-full max-w-[1180px]">
           {USES_MOCK && (
-            <p className="mb-4 inline-flex rounded-full border border-dashed border-line px-2.5 py-1 text-[.6875rem] font-bold tracking-[.12em] text-muted uppercase">
+            <p className="mb-4 inline-flex rounded-full border border-dashed border-line px-2.5 py-1 text-[.6875rem] font-semibold tracking-[.12em] text-muted uppercase">
               {shellContent.mockData}
             </p>
           )}
@@ -183,8 +179,8 @@ export function PassportShell({ children }: { children: ReactNode }) {
                   href={tab.href}
                   aria-current={current ? "page" : undefined}
                   className={cn(
-                    "flex min-h-14 flex-col items-center justify-center gap-1 text-[.6875rem] font-medium text-muted",
-                    current && "font-bold text-foreground",
+                    "flex min-h-14 flex-col items-center justify-center gap-1 text-[.6875rem] font-normal text-muted",
+                    current && "font-semibold text-foreground",
                   )}
                 >
                   <span
