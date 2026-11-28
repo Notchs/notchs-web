@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { siteConfig } from "@/config/site";
+import { Logo } from "@/shared/components/brand/logo";
 import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import { SiteFooter } from "@/shared/components/layout/site-footer";
 
@@ -35,7 +36,9 @@ export function LandingFooter({
       <div className="border-t border-line">
         <div className="mx-auto grid max-w-[1440px] gap-10 px-gutter py-12 sm:py-16 lg:grid-cols-[1.2fr_3fr] lg:gap-16">
           <div className="flex flex-col gap-3 max-sm:items-center max-sm:text-center">
-            <span className="flex items-center gap-2.5">
+            {/* Dark theme: the brand lockup. Light theme: mark on a tile. */}
+            <Logo variant="on-dark" height={26} className="in-light:hidden" />
+            <span className="hidden items-center gap-2.5 in-light:flex">
               <span className="grid size-8 flex-none place-items-center rounded-lg bg-btn text-btn-fg">
                 <NotchGlyph className="size-4.5" />
               </span>

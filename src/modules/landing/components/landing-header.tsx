@@ -12,6 +12,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { siteConfig } from "@/config/site";
+import { Logo } from "@/shared/components/brand/logo";
 import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import { GlassGroup, GlassShape } from "@/shared/components/glass/glass-group";
 import {
@@ -96,11 +97,16 @@ export function LandingHeader({
               className="inline-flex min-h-11 items-center gap-2.5"
               onClick={closeMenu}
             >
-              <span className="grid size-9 flex-none place-items-center rounded-[10px] bg-btn text-btn-fg">
-                <NotchGlyph className="size-5" />
-              </span>
-              <span className="font-display text-lg leading-none font-extrabold tracking-[-.01em]">
-                {siteConfig.name}
+              {/* Dark theme: the brand lockup (Volt mark, Paper wordmark). */}
+              <Logo variant="on-dark" height={28} className="in-light:hidden" />
+              {/* Light theme: Volt never sits on Paper, so the mark gets a tile. */}
+              <span className="hidden items-center gap-2.5 in-light:inline-flex">
+                <span className="grid size-9 flex-none place-items-center rounded-[10px] bg-btn text-btn-fg">
+                  <NotchGlyph className="size-5" />
+                </span>
+                <span className="font-display text-lg leading-none font-extrabold tracking-[-.01em]">
+                  {siteConfig.name}
+                </span>
               </span>
             </Link>
           </GlassShape>

@@ -13,6 +13,19 @@
   }
 }
 
+/* Same light-theme rule, for elements inside the page (e.g. a logo shown in
+   one theme only). */
+@custom-variant in-light {
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) & {
+      @slot;
+    }
+  }
+  :root[data-theme="light"] & {
+    @slot;
+  }
+}
+
 :root {
   --ink: #0f0f14;
   --paper: #f5f3ec;
@@ -289,7 +302,7 @@
   --panel: var(--graphite);
   --btn: var(--volt);
   --btn-fg: var(--ink);
-  --btn-hover: #ddff6b;
+  --btn-hover: var(--volt);
 
   --glass-fill: rgb(23 23 29 / 0.58);
   --glass-fill-clear: rgb(23 23 29 / 0.4);

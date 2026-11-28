@@ -43,13 +43,6 @@ export const nameContent = {
   body: "A notch is one of the oldest ways people kept count: a mark cut into wood or bone, one for each time. A notch on your belt. “Notched up a century.” We spell it Notchs because nobody collects just one.",
 } as const;
 
-/** First names only, no titles: roles aren't final. */
-export const teamContent = {
-  kicker: "The team",
-  title: "Harsh, Abhishek, Vejanand and Jaydip.",
-  body: "A small team from Ahmedabad and Bengaluru.",
-} as const;
-
 export const closingContent = {
   title: "Want Notchs in your city?",
   contact: "Tell us",

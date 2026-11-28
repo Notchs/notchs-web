@@ -10,7 +10,6 @@ import {
   heroContent,
   nameContent,
   storyContent,
-  teamContent,
 } from "../content";
 import teamImage from "../images/team.webp";
 
@@ -57,14 +56,6 @@ export function AboutPage() {
               </div>
             ))}
           </div>
-        </section>
-
-        <section className={sectionStyles}>
-          <SectionHeading
-            kicker={teamContent.kicker}
-            title={teamContent.title}
-            description={teamContent.body}
-          />
         </section>
 
         <section className={`${sectionStyles} pt-0 sm:pt-0`}>
