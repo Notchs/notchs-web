@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
+import { BrandLockup } from "@/shared/components/brand/brand-lockup";
 import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import { HomeIcon, TrophyIcon, UserIcon } from "@/shared/components/icons";
 import { GlassGroup, GlassShape } from "@/shared/components/glass/glass-group";
@@ -91,12 +92,7 @@ export function PassportShell({ children }: { children: ReactNode }) {
               aria-label={`${siteConfig.name} passport home`}
               className="inline-flex min-h-11 items-center gap-2.5"
             >
-              <span className="grid size-9 flex-none place-items-center rounded-[10px] bg-btn text-btn-fg">
-                <NotchGlyph className="size-5" />
-              </span>
-              <span className="font-display text-lg leading-none font-extrabold tracking-[-.01em]">
-                {siteConfig.name}
-              </span>
+              <BrandLockup className="h-7" />
             </Link>
           </GlassShape>
 

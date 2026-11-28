@@ -8,7 +8,7 @@ import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import { cn } from "@/shared/lib/cn";
 
 import { content, venueMenuItems, venueNavItems } from "../../content";
-import { useDismiss } from "../../hooks/use-dismiss";
+import { useDismiss } from "@/shared/lib/use-dismiss";
 import { useLogOut } from "../../hooks/use-log-out";
 import { useSession } from "../../hooks/use-session";
 import { GuardedLink } from "../ui/guarded-link";

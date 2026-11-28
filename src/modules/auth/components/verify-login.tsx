@@ -12,6 +12,7 @@ import {
 import { StatusPage } from "@/shared/components/status-page";
 import { Button, ButtonLink } from "@/shared/components/ui/button";
 import { ApiError } from "@/shared/lib/api-client";
+import { takeTokenFromUrl } from "@/shared/lib/url-token";
 
 import { consumeLoginLink } from "../lib/api";
 import { WhatsAppLoginButton } from "./whatsapp-login-button";
@@ -21,17 +22,6 @@ type VerifyState =
   | { status: "success"; name: string | null }
   | { status: "invalid" }
   | { status: "error" };
-
-/** Reads the token and removes it from the address bar, so it isn't kept in history. */
-function takeTokenFromUrl() {
-  const url = new URL(window.location.href);
-  const token = url.searchParams.get("token");
-  if (token !== null) {
-    url.searchParams.delete("token");
-    window.history.replaceState(window.history.state, "", url);
-  }
-  return token;
-}
 
 /** Trades the token for a session and resolves to the screen to show next. */
 function verify(token: string | null): Promise<VerifyState> {

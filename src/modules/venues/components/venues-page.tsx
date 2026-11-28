@@ -1,7 +1,5 @@
-import type { ReactNode } from "react";
-
 import { Faq, LandingShell } from "@/modules/landing";
-import { cn } from "@/shared/lib/cn";
+import { Section } from "@/shared/components/layout/section";
 
 import { faqContent, problemContent } from "../content";
 import { CalculatorSection } from "./calculator-section";
@@ -10,25 +8,6 @@ import { FairAndPricing } from "./fair-and-pricing";
 import { HowItWorks } from "./how-it-works";
 import { Reasons } from "./reasons";
 import { VenuesHero } from "./venues-hero";
-
-function Section({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      className={cn(
-        "mx-auto max-w-[1440px] scroll-mt-24 px-gutter py-12 sm:py-24",
-        className,
-      )}
-    >
-      {children}
-    </section>
-  );
-}
 
 /** /venues: the page that sells Notchs to venue owners. */
 export function VenuesPage() {

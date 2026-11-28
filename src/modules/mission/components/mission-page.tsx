@@ -1,10 +1,9 @@
-import type { ReactNode } from "react";
 import Image from "next/image";
 
 import { LandingShell, SectionHeading } from "@/modules/landing";
 import { VerifiedIcon } from "@/shared/components/brand/verified-icon";
 import { CloseIcon } from "@/shared/components/icons";
-import { cn } from "@/shared/lib/cn";
+import { Section } from "@/shared/components/layout/section";
 
 import {
   beliefsContent,
@@ -16,25 +15,6 @@ import {
 } from "../content";
 import citiesImage from "../images/cities.webp";
 import postsImage from "../images/posts-vs-real.webp";
-
-function Section({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      className={cn(
-        "mx-auto max-w-[1440px] px-gutter py-12 sm:py-24",
-        className,
-      )}
-    >
-      {children}
-    </section>
-  );
-}
 
 /** /mission: why Notchs exists and what it will never do. */
 export function MissionPage() {

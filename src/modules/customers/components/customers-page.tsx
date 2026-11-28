@@ -1,7 +1,5 @@
-import type { ReactNode } from "react";
-
 import { Faq, LandingShell } from "@/modules/landing";
-import { cn } from "@/shared/lib/cn";
+import { Section } from "@/shared/components/layout/section";
 
 import { faqContent, problemContent } from "../content";
 import { CustomersHero } from "./customers-hero";
@@ -10,25 +8,6 @@ import { HowItWorks } from "./how-it-works";
 import { Moments } from "./moments";
 import { NotchCard } from "./notch-card";
 import { Trust } from "./trust";
-
-function Section({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      className={cn(
-        "mx-auto max-w-[1440px] scroll-mt-24 px-gutter py-12 sm:py-24",
-        className,
-      )}
-    >
-      {children}
-    </section>
-  );
-}
 
 /** /customers: what people who go out get from Notchs. */
 export function CustomersPage() {

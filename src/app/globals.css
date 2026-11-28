@@ -303,6 +303,8 @@
   --btn: var(--volt);
   --btn-fg: var(--ink);
   --btn-hover: var(--volt);
+  /* Brand lockup N: Volt on Ink (Brand Kit lockup_transparent_light). */
+  --logo-mark: var(--volt);
 
   --glass-fill: rgb(23 23 29 / 0.58);
   --glass-fill-clear: rgb(23 23 29 / 0.4);
@@ -333,6 +335,8 @@
   --btn: var(--ink);
   --btn-fg: var(--volt);
   --btn-hover: #24242c;
+  /* Brand lockup N: Ink on Paper (Brand Kit lockup_transparent_dark). */
+  --logo-mark: var(--ink);
 
   @apply glass-light;
 

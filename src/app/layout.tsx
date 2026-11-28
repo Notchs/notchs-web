@@ -4,7 +4,7 @@ import localFont from "next/font/local";
 import { env } from "@/config/env";
 import { siteConfig } from "@/config/site";
 import { TeamBar } from "@/modules/team-hub";
-import { openGraphBase } from "@/shared/lib/metadata";
+import { openGraphBase, shareImage } from "@/shared/lib/metadata";
 import { themeInitScript } from "@/shared/lib/theme";
 
 import "./globals.css";
@@ -46,6 +46,8 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
   },
+  // One share image for links and X cards (no separate twitter-image file).
+  twitter: { card: "summary_large_image", images: [shareImage] },
 };
 
 export const viewport: Viewport = {

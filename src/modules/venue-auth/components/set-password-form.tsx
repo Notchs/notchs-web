@@ -13,23 +13,13 @@ import {
 } from "@/shared/components/auth";
 import { ButtonLink } from "@/shared/components/ui/button";
 import { ApiError } from "@/shared/lib/api-client";
+import { takeTokenFromUrl } from "@/shared/lib/url-token";
 
 import { flowContent } from "../content";
 import { setVenuePassword } from "../lib/api";
 import { errorMessage, fieldErrors } from "../lib/errors";
 
 const copy = flowContent.setPassword;
-
-/** Reads the token and removes it from the address bar, so it isn't kept in history. */
-function takeTokenFromUrl() {
-  const url = new URL(window.location.href);
-  const token = url.searchParams.get("token");
-  if (token !== null) {
-    url.searchParams.delete("token");
-    window.history.replaceState(window.history.state, "", url);
-  }
-  return token ?? "";
-}
 
 type State = { status: "form" } | { status: "invalid" };
 
@@ -50,7 +40,7 @@ export function SetPasswordForm({ dashboardHref }: { dashboardHref?: string }) {
 
   useEffect(() => {
     if (tokenRef.current !== undefined) return;
-    tokenRef.current = takeTokenFromUrl();
+    tokenRef.current = takeTokenFromUrl() ?? "";
     if (!tokenRef.current) setState({ status: "invalid" });
   }, []);
 

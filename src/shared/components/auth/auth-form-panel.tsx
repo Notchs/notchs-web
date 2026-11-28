@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
-import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
+import { BrandLockup } from "@/shared/components/brand/brand-lockup";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/button";
 
@@ -36,12 +36,7 @@ function AuthLogo() {
       aria-label={`${siteConfig.name} home`}
       className="flex min-h-12 items-center gap-3 self-start"
     >
-      <span className="flex size-11 items-center justify-center rounded-[10px] bg-ink text-volt">
-        <NotchGlyph className="size-6" />
-      </span>
-      <span className="font-display text-2xl leading-none tracking-[-.02em]">
-        {siteConfig.name}
-      </span>
+      <BrandLockup className="h-8.5" />
     </Link>
   );
 }

@@ -1,26 +1,16 @@
-import type { Metadata } from "next";
-
 import { routes } from "@/config/routes";
-import { openGraphBase } from "@/shared/lib/metadata";
+import { pageMetadata } from "@/shared/lib/metadata";
 
 /** Title, description and h1 from SEO_PLAN.md (/about). */
 const title = "About Notchs";
 const description =
   "Notchs is the proof layer of real life. Built by a small team from Ahmedabad and Bengaluru.";
 
-export const aboutMetadata: Metadata = {
+export const aboutMetadata = pageMetadata({
   title,
   description,
-  alternates: { canonical: routes.about },
-  openGraph: {
-    ...openGraphBase,
-    title,
-    description,
-    url: routes.about,
-    images: ["/opengraph-image.png"],
-  },
-  twitter: { card: "summary_large_image", images: ["/twitter-image.png"] },
-};
+  path: routes.about,
+});
 
 export const heroContent = {
   kicker: "About",

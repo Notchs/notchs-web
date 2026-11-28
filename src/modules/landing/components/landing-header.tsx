@@ -1,19 +1,12 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
+import { useCallback, useRef, useState } from "react";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { siteConfig } from "@/config/site";
-import { Logo } from "@/shared/components/brand/logo";
-import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
+import { BrandLockup } from "@/shared/components/brand/brand-lockup";
 import { GlassGroup, GlassShape } from "@/shared/components/glass/glass-group";
 import {
   GlassLensTrack,
@@ -23,6 +16,7 @@ import { CloseIcon, MenuIcon } from "@/shared/components/icons";
 import { ThemeToggle } from "@/shared/components/layout/theme-toggle";
 import { cn } from "@/shared/lib/cn";
 import { useInkGround } from "@/shared/lib/glass/use-ink-ground";
+import { useDismiss } from "@/shared/lib/use-dismiss";
 
 import { navLinks } from "../content";
 import { withBase } from "../lib/link-base";
@@ -33,29 +27,6 @@ const linkStyles =
 
 /** Height and corner radius of the bar's glass capsules, px. */
 const CAPSULE_RADIUS = 32;
-
-/** Closes the menu on Escape or on a tap outside the header. */
-function useDismiss(
-  ref: RefObject<HTMLElement | null>,
-  open: boolean,
-  close: () => void,
-) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    const onPointer = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) close();
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [ref, open, close]);
-}
 
 /**
  * The top bar: three glass capsules (brand, links, actions) floating over the
@@ -97,17 +68,7 @@ export function LandingHeader({
               className="inline-flex min-h-11 items-center gap-2.5"
               onClick={closeMenu}
             >
-              {/* Dark theme: the brand lockup (Volt mark, Paper wordmark). */}
-              <Logo variant="on-dark" height={40} className="in-light:hidden" />
-              {/* Light theme: Volt never sits on Paper, so the mark gets a tile. */}
-              <span className="hidden items-center gap-2.5 in-light:inline-flex">
-                <span className="grid size-9 flex-none place-items-center rounded-[10px] bg-btn text-btn-fg">
-                  <NotchGlyph className="size-5" />
-                </span>
-                <span className="font-display text-lg leading-none font-extrabold tracking-[-.01em]">
-                  {siteConfig.name}
-                </span>
-              </span>
+              <BrandLockup className="h-7" />
             </Link>
           </GlassShape>
 

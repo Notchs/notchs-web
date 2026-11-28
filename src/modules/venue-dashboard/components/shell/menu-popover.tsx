@@ -4,7 +4,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-import { useDismiss } from "../../hooks/use-dismiss";
+import { useDismiss } from "@/shared/lib/use-dismiss";
 
 /** A button with a dropdown that closes on Escape or an outside press. */
 export function MenuPopover({

@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
-import { openGraphBase } from "@/shared/lib/metadata";
+import { pageMetadata } from "@/shared/lib/metadata";
 
 export type LegalContent = {
   title: string;
@@ -43,26 +41,8 @@ const complaintPromise =
 /** Every complaint and data request goes to the Grievance Officer's inbox. */
 const contactEmail = siteConfig.grievanceEmail;
 
-function legalMetadata(
-  title: string,
-  description: string,
-  path: string,
-): Metadata {
-  return {
-    title,
-    description,
-    alternates: { canonical: path },
-    // A page that sets its own Open Graph loses the site's share image, so it is
-    // named again here (the files in src/app).
-    openGraph: {
-      ...openGraphBase,
-      title,
-      description,
-      url: path,
-      images: ["/opengraph-image.png"],
-    },
-    twitter: { card: "summary_large_image", images: ["/twitter-image.png"] },
-  };
+function legalMetadata(title: string, description: string, path: string) {
+  return pageMetadata({ title, description, path });
 }
 
 // Titles and descriptions as written in SEO_PLAN.md §2.

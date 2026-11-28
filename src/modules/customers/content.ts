@@ -1,26 +1,16 @@
-import type { Metadata } from "next";
-
 import { routes } from "@/config/routes";
-import { openGraphBase } from "@/shared/lib/metadata";
+import { pageMetadata } from "@/shared/lib/metadata";
 
 /** Not in SEO_PLAN.md yet; written to CLAUDE.md §4 (title ≤ 60, description 70–155). */
 const title = "For people who go out";
 const description =
   "Turn every real visit into proof, points and a place on your city's leaderboard. Free, no app: scan the code and send one WhatsApp message.";
 
-export const customersMetadata: Metadata = {
+export const customersMetadata = pageMetadata({
   title,
   description,
-  alternates: { canonical: routes.customers },
-  openGraph: {
-    ...openGraphBase,
-    title,
-    description,
-    url: routes.customers,
-    images: ["/opengraph-image.png"],
-  },
-  twitter: { card: "summary_large_image", images: ["/twitter-image.png"] },
-};
+  path: routes.customers,
+});
 
 export const heroContent = {
   kicker: "For people who go out",
