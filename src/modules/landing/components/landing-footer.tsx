@@ -37,7 +37,7 @@ export function LandingFooter({
         <div className="mx-auto grid max-w-[1440px] gap-10 px-gutter py-12 sm:py-16 lg:grid-cols-[1.2fr_3fr] lg:gap-16">
           <div className="flex flex-col gap-3 max-sm:items-center max-sm:text-center">
             {/* Dark theme: the brand lockup. Light theme: mark on a tile. */}
-            <Logo variant="on-dark" height={26} className="in-light:hidden" />
+            <Logo variant="on-dark" height={36} className="in-light:hidden" />
             <span className="hidden items-center gap-2.5 in-light:flex">
               <span className="grid size-8 flex-none place-items-center rounded-lg bg-btn text-btn-fg">
                 <NotchGlyph className="size-4.5" />
@@ -68,7 +68,7 @@ export function LandingFooter({
                     <li key={link.label}>
                       <Link
                         href={withBase(link.href, linkBase)}
-                        className="inline-flex min-h-11 items-center text-[.9375rem] font-medium transition-colors duration-150 hover:text-muted"
+                        className="inline-flex min-h-11 items-center text-[.9375rem] font-normal transition-colors duration-150 hover:text-muted"
                       >
                         {link.label}
                       </Link>

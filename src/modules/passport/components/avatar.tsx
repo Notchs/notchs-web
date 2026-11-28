@@ -31,7 +31,7 @@ export function Avatar({
   return (
     <span
       className={cn(
-        "grid flex-none place-items-center overflow-hidden rounded-full bg-volt font-bold text-ink",
+        "grid flex-none place-items-center overflow-hidden rounded-full bg-volt font-semibold text-ink",
         className,
       )}
     >

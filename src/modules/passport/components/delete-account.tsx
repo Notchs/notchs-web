@@ -72,7 +72,7 @@ export function DeleteAccountCard() {
         <button
           type="submit"
           disabled={!confirmed || busy}
-          className="min-h-12 cursor-pointer rounded-full bg-[#c2410c] px-6 font-bold text-white disabled:cursor-default disabled:opacity-50"
+          className="min-h-12 cursor-pointer rounded-full bg-[#c2410c] px-6 font-semibold text-white disabled:cursor-default disabled:opacity-50"
         >
           {busy ? copy.deleting : copy.confirm}
         </button>
@@ -82,7 +82,7 @@ export function DeleteAccountCard() {
             setOpen(false);
             setTyped("");
           }}
-          className="min-h-12 cursor-pointer rounded-full border-[1.5px] border-foreground px-6 font-bold"
+          className="min-h-12 cursor-pointer rounded-full border-[1.5px] border-foreground px-6 font-semibold"
         >
           {copy.cancel}
         </button>

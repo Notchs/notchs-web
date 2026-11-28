@@ -56,7 +56,7 @@ export function AuthInput({
           </span>
         )}
         {prefix && (
-          <span className="ml-4 flex-none border-r border-line pr-3 font-medium text-muted">
+          <span className="ml-4 flex-none border-r border-line pr-3 font-normal text-muted">
             {prefix}
           </span>
         )}

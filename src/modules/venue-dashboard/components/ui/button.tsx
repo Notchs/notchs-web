@@ -8,9 +8,9 @@ import { Icon, type IconName } from "./icon";
 const NOTCHED = "clip-notch pr-7 focus-visible:[clip-path:none]";
 
 const variants = {
-  primary: `bg-ink font-bold text-volt ${NOTCHED}`,
+  primary: `bg-ink font-semibold text-volt ${NOTCHED}`,
   dark: `bg-ink text-paper hover:bg-graphite ${NOTCHED}`,
-  volt: `bg-volt font-bold text-ink ${NOTCHED}`,
+  volt: `bg-volt font-semibold text-ink ${NOTCHED}`,
   paper: `bg-paper text-ink ${NOTCHED}`,
   ghost: "shadow-[inset_0_0_0_1.5px_rgb(15_15_20/0.16)] hover:bg-ink/5",
   ghostOnInk:

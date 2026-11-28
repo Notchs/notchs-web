@@ -155,7 +155,7 @@ export function WhatsAppChat({
               {chatContent.replyButtons.map((label) => (
                 <span
                   key={label}
-                  className="rounded-lg py-1.5 text-center text-xs font-medium lg:py-2 lg:text-[.8125rem]"
+                  className="rounded-lg py-1.5 text-center text-xs font-normal lg:py-2 lg:text-[.8125rem]"
                   style={{
                     background: whatsapp.bubbleIn,
                     color: whatsapp.link,

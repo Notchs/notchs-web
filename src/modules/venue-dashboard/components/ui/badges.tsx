@@ -98,7 +98,7 @@ export function ValueMeter({
     <div className="flex flex-col gap-1">
       <span className="flex justify-between text-sm">
         <span>{label}</span>
-        <b className="font-mono font-medium">{value}</b>
+        <b className="font-mono font-normal">{value}</b>
       </span>
       <Meter percent={percent} />
     </div>
@@ -137,7 +137,7 @@ export function KeyValues({
           <dd
             className={cn(
               "m-0 text-right",
-              item.mono ? "font-mono font-medium" : "font-semibold",
+              item.mono ? "font-mono font-normal" : "font-semibold",
             )}
           >
             {item.value}

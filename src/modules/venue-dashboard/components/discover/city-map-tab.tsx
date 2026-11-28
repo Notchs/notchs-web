@@ -214,7 +214,7 @@ export function CityMapTab({
                 </span>
               </span>
               {venue.rank && (
-                <Badge className="font-mono text-[11px] font-medium">
+                <Badge className="font-mono text-[11px] font-normal">
                   #{venue.rank}
                 </Badge>
               )}

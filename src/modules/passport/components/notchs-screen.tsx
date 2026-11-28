@@ -39,7 +39,7 @@ function NotchCard({ notch }: { notch: Notch }) {
       <div className="flex items-center gap-3.5">
         <NotchTile colour={notch.colour} />
         <div className="flex min-w-0 grow flex-col gap-0.5">
-          <h2 className="font-bold">{notch.venue_name}</h2>
+          <h2 className="font-semibold">{notch.venue_name}</h2>
           <p className="text-sm text-muted">
             {[
               nicheLabel(notch.niche),
@@ -57,7 +57,7 @@ function NotchCard({ notch }: { notch: Notch }) {
         {facts.map((fact) => (
           <div key={fact.label} className="flex flex-col-reverse gap-0.5">
             <dt className="text-muted">{fact.label}</dt>
-            <dd className="font-bold">{fact.value}</dd>
+            <dd className="font-semibold">{fact.value}</dd>
           </div>
         ))}
       </dl>
@@ -150,7 +150,7 @@ export function NotchsScreen() {
           </h1>
           <Link
             href={routes.passportClaim}
-            className="inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full bg-btn pr-4.5 pl-3.5 text-sm font-bold text-btn-fg hover:bg-btn-hover"
+            className="inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full bg-btn pr-4.5 pl-3.5 text-sm font-semibold text-btn-fg hover:bg-btn-hover"
           >
             <PlusIcon className="size-4.5" strokeWidth={2.25} />
             {claimsContent.add}

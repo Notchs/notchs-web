@@ -74,7 +74,7 @@ export function ChartTooltip({
         <span key={row.label} className="flex items-center gap-1.5">
           <i className="size-2 rounded-sm" style={{ background: row.color }} />
           <span className="flex-1">{row.label}</span>
-          <b className="ml-2 font-mono font-medium">{row.value}</b>
+          <b className="ml-2 font-mono font-normal">{row.value}</b>
         </span>
       ))}
     </div>

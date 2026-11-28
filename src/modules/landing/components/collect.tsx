@@ -31,7 +31,7 @@ const bars = [32, 48, 40, 62, 56, 84];
 
 function ExampleTag() {
   return (
-    <span className="absolute top-2.5 right-2.5 rounded-full bg-foreground/8 px-2 py-0.5 text-[.6875rem] font-medium text-muted">
+    <span className="absolute top-2.5 right-2.5 rounded-full bg-foreground/8 px-2 py-0.5 text-[.6875rem] font-normal text-muted">
       {collectContent.example}
     </span>
   );

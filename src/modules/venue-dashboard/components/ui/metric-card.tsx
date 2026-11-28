@@ -45,7 +45,7 @@ export function MetricCard({
       >
         {value}
         {unit && (
-          <small className="ml-1 font-sans text-sm font-medium tracking-normal text-muted">
+          <small className="ml-1 font-sans text-sm font-normal tracking-normal text-muted">
             {unit}
           </small>
         )}

@@ -30,7 +30,7 @@ function Group({
     >
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3.5 px-4 py-3 [&::-webkit-details-marker]:hidden">
         {icon}
-        <span className="min-w-0 grow font-bold">{title}</span>
+        <span className="min-w-0 grow font-semibold">{title}</span>
         <ChevronDownIcon className="size-5 flex-none text-muted transition-transform group-open:rotate-180" />
       </summary>
       <ul className="flex flex-col divide-y divide-line border-t border-line">
@@ -84,7 +84,7 @@ export function PlacesByKind() {
                     )}
                   </span>
                 </span>
-                <span className="flex-none text-sm font-bold">
+                <span className="flex-none text-sm font-semibold">
                   {copy.visits(venue.visits)}
                 </span>
               </li>

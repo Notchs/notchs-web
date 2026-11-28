@@ -240,7 +240,7 @@ function CustomersBody({ data }: { data: CustomersResponse }) {
                         onOpen={() => setOpenId(row.id)}
                       >
                         <Td className="font-mono">
-                          <b className="font-medium">{row.id}</b>
+                          <b className="font-normal">{row.id}</b>
                         </Td>
                         <Td>
                           <Badge tone={content.segments[row.segment]}>
@@ -330,7 +330,7 @@ function CustomersBody({ data }: { data: CustomersResponse }) {
                   style={{ background: FREQUENCY_COLORS[index] }}
                 />
                 {item.label}
-                <b className="ml-auto font-mono font-medium">{item.percent}%</b>
+                <b className="ml-auto font-mono font-normal">{item.percent}%</b>
               </span>
             ))}
           </Card>

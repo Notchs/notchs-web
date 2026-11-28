@@ -29,7 +29,7 @@ import { withBase } from "../lib/link-base";
 import { AccessButton } from "./access-button";
 
 const linkStyles =
-  "relative inline-flex min-h-11 items-center rounded-full px-3.5 text-[.9375rem] font-medium text-muted transition-colors duration-150 hover:text-foreground focus-visible:text-foreground";
+  "relative inline-flex min-h-11 items-center rounded-full px-3.5 text-[.9375rem] font-normal text-muted transition-colors duration-150 hover:text-foreground focus-visible:text-foreground";
 
 /** Height and corner radius of the bar's glass capsules, px. */
 const CAPSULE_RADIUS = 32;
@@ -98,7 +98,7 @@ export function LandingHeader({
               onClick={closeMenu}
             >
               {/* Dark theme: the brand lockup (Volt mark, Paper wordmark). */}
-              <Logo variant="on-dark" height={28} className="in-light:hidden" />
+              <Logo variant="on-dark" height={40} className="in-light:hidden" />
               {/* Light theme: Volt never sits on Paper, so the mark gets a tile. */}
               <span className="hidden items-center gap-2.5 in-light:inline-flex">
                 <span className="grid size-9 flex-none place-items-center rounded-[10px] bg-btn text-btn-fg">
@@ -155,7 +155,7 @@ export function LandingHeader({
                 aria-expanded={menuOpen}
                 aria-controls="landing-menu"
                 onClick={() => setMenuOpen((open) => !open)}
-                className="relative order-last inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[.9375rem] font-medium lg:hidden"
+                className="relative order-last inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[.9375rem] font-normal lg:hidden"
                 {...LENS_ITEM}
               >
                 {menuOpen ? (
@@ -197,7 +197,7 @@ export function LandingHeader({
                         href={withBase(link.href, linkBase)}
                         onClick={closeMenu}
                         aria-current={isActive(link.href) ? "page" : undefined}
-                        className="relative flex min-h-12 w-full items-center justify-between rounded-[14px] px-3 text-base font-medium after:size-1.5 after:rounded-full after:bg-current after:opacity-0 aria-[current=page]:after:opacity-100"
+                        className="relative flex min-h-12 w-full items-center justify-between rounded-[14px] px-3 text-base font-normal after:size-1.5 after:rounded-full after:bg-current after:opacity-0 aria-[current=page]:after:opacity-100"
                         {...LENS_ITEM}
                       >
                         {link.label}

@@ -82,10 +82,10 @@ export function PhoneCard() {
         </>
       ) : (
         <div className="flex flex-col gap-3 rounded-2xl bg-block p-4">
-          <h3 className="font-bold">{copy.phoneTitle}</h3>
+          <h3 className="font-semibold">{copy.phoneTitle}</h3>
           <p className="text-[.9375rem]">{copy.phoneSend}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <code className="rounded-xl bg-card px-3 py-2 font-mono text-lg font-bold">
+            <code className="rounded-xl bg-card px-3 py-2 font-mono text-lg font-semibold">
               {change.message}
             </code>
             <PillButton onClick={copyMessage}>{copy.phoneCopy}</PillButton>
@@ -95,7 +95,7 @@ export function PhoneCard() {
               href={change.whatsapp_link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center self-start rounded-full bg-foreground px-6 font-bold text-background"
+              className="inline-flex min-h-12 items-center justify-center self-start rounded-full bg-foreground px-6 font-semibold text-background"
             >
               {copy.phoneOpen}
             </a>

@@ -68,7 +68,7 @@ export function InviteCard() {
       <button
         type="button"
         onClick={copyLink}
-        className="min-h-12 cursor-pointer self-start rounded-full border-[1.5px] border-foreground px-6 font-bold"
+        className="min-h-12 cursor-pointer self-start rounded-full border-[1.5px] border-foreground px-6 font-semibold"
       >
         {copy.inviteCopy}
       </button>
@@ -98,7 +98,7 @@ export function InviteCard() {
               <button
                 type="submit"
                 disabled={busy || !code.trim()}
-                className="min-h-12 cursor-pointer rounded-full bg-foreground px-5 font-bold text-background disabled:cursor-default disabled:opacity-60"
+                className="min-h-12 cursor-pointer rounded-full bg-foreground px-5 font-semibold text-background disabled:cursor-default disabled:opacity-60"
               >
                 {copy.inviterSave}
               </button>
