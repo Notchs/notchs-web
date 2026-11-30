@@ -5,7 +5,6 @@ import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import Image from "next/image";
 
 import { VerifiedIcon } from "@/shared/components/brand/verified-icon";
-import { INK_GROUND } from "@/shared/lib/glass/ink-ground";
 
 import { heroContent, heroSlides, sampleProof, venueByKind } from "../content";
 
@@ -262,7 +261,6 @@ export function HeroShowcase() {
   return (
     <div
       ref={deckRef}
-      {...INK_GROUND}
       role="region"
       aria-roledescription="carousel"
       aria-label="Places you can get Notched"

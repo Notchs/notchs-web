@@ -229,7 +229,6 @@ export const heroContent = {
   titleLines: ["Every real visit", "counts."],
   description:
     "A free passport for your city. Visit, scan on WhatsApp, get your monthly Notch Card. No app.",
-  secondary: "See how it works",
   sampleNote: "Example",
 } as const;
 
@@ -253,7 +252,7 @@ export const howItWorksContent = {
   titleLines: ["Your visit,", " Just a message away."],
   description:
     "Scan the QR at the venue and send a quick message on WhatsApp to get your Notch.",
-  cta: accessLabel,
+  cta: "Learn more for customers",
   pickPlace: "Try it at",
   tryIt: "Try it",
 } as const;
@@ -265,6 +264,105 @@ export const chatContent = {
   placeholder: "Message",
   replyButtons: ["My Notchs", "What's next"],
 } as const;
+
+/** Labels for the hero's venue stats board. */
+export const heroBoardContent = {
+  label: "Places you can get Notched",
+  visits: "Visits this month",
+  rating: "Rating",
+  lastNotch: "Last Notch",
+} as const;
+
+type HeroStats = {
+  kind: VenueKind;
+  visits: number;
+  /** Change on last month, in percent. */
+  visitsChange: number;
+  rating: number;
+  ratingChange: number;
+  notch: number;
+  /** Visits per week over the last 12 weeks, for the sparkline. */
+  trend: readonly number[];
+};
+
+/**
+ * Example numbers for the hero board, one set per venue. They are not real
+ * data: the board always shows them with the "Example" label.
+ */
+export const heroStats: readonly HeroStats[] = [
+  {
+    kind: "cafe",
+    visits: 1284,
+    visitsChange: 12.4,
+    rating: 4.8,
+    ratingChange: 0.1,
+    notch: 145,
+    trend: [180, 195, 210, 204, 232, 246, 238, 262, 280, 274, 301, 322],
+  },
+  {
+    kind: "cricket",
+    visits: 864,
+    visitsChange: 21.7,
+    rating: 4.6,
+    ratingChange: 0.2,
+    notch: 88,
+    trend: [110, 98, 126, 140, 132, 158, 171, 166, 190, 205, 198, 226],
+  },
+  {
+    kind: "turf",
+    visits: 1912,
+    visitsChange: 9.3,
+    rating: 4.7,
+    ratingChange: 0,
+    notch: 231,
+    trend: [390, 402, 385, 420, 436, 428, 445, 462, 450, 471, 480, 494],
+  },
+  {
+    kind: "pickleball",
+    visits: 742,
+    visitsChange: 34.8,
+    rating: 4.9,
+    ratingChange: 0.1,
+    notch: 64,
+    trend: [60, 72, 85, 81, 104, 118, 126, 140, 151, 166, 172, 190],
+  },
+  {
+    kind: "snooker",
+    visits: 538,
+    visitsChange: -3.2,
+    rating: 4.5,
+    ratingChange: -0.1,
+    notch: 47,
+    trend: [140, 136, 142, 131, 128, 135, 126, 130, 122, 127, 124, 121],
+  },
+  {
+    kind: "bowling",
+    visits: 1046,
+    visitsChange: 6.8,
+    rating: 4.7,
+    ratingChange: 0.1,
+    notch: 112,
+    trend: [220, 214, 236, 228, 240, 252, 247, 258, 250, 266, 261, 272],
+  },
+  {
+    kind: "gym",
+    visits: 2367,
+    visitsChange: 15.9,
+    rating: 4.8,
+    ratingChange: 0.2,
+    notch: 309,
+    trend: [420, 446, 431, 468, 492, 485, 510, 534, 528, 556, 571, 598],
+  },
+  {
+    kind: "court",
+    visits: 693,
+    visitsChange: 18.2,
+    rating: 4.6,
+    ratingChange: 0,
+    notch: 73,
+    trend: [118, 124, 131, 127, 142, 150, 146, 158, 166, 161, 172, 184],
+  },
+];
 
 /** Sample proof shown in the hero card and the WhatsApp demo. */
 export const sampleProof = {

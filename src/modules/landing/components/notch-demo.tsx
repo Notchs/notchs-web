@@ -9,7 +9,6 @@ import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import { VerifiedIcon } from "@/shared/components/brand/verified-icon";
 import { ArrowRightIcon, ChatIcon, ScanIcon } from "@/shared/components/icons";
 import { cn } from "@/shared/lib/cn";
-import { INK_GROUND } from "@/shared/lib/glass/ink-ground";
 
 import { howItWorksContent, steps, venues } from "../content";
 import { buildQrPattern } from "../lib/qr-pattern";
@@ -102,10 +101,7 @@ export function NotchDemo() {
     );
 
   return (
-    <div
-      {...INK_GROUND}
-      className="relative grid reveal gap-10 overflow-hidden rounded-3xl bg-ink p-5 py-9 text-paper sm:gap-12 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16 lg:p-14 lg:pr-20"
-    >
+    <div className="relative grid reveal gap-10 overflow-hidden rounded-3xl bg-ink p-5 py-9 text-paper sm:gap-12 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16 lg:p-14 lg:pr-20">
       <div className="relative">
         <SectionHeading
           kicker={howItWorksContent.kicker}
@@ -170,8 +166,8 @@ export function NotchDemo() {
 
         <div className="mt-8 flex flex-col items-center gap-3 sm:mt-10 sm:flex-row sm:gap-6">
           <Link
-            href={routes.login}
-            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-volt px-6 font-semibold text-ink transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none"
+            href={routes.customers}
+            className="group inline-flex min-h-12 items-center justify-center gap-2 font-semibold underline decoration-line decoration-2 underline-offset-[6px] transition-colors duration-150 hover:decoration-current"
           >
             {howItWorksContent.cta}
             <ArrowRightIcon className="size-4.5 transition-transform duration-150 group-hover:translate-x-0.5" />

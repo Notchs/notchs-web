@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@/shared/components/icons";
 import { ButtonLink } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/cn";
-import { INK_GROUND } from "@/shared/lib/glass/ink-ground";
 
 import {
   applyHref,
@@ -40,7 +39,7 @@ export function VenuesHero() {
         </div>
       </div>
 
-      <div {...INK_GROUND} className="rounded-3xl bg-ink p-5 text-paper sm:p-7">
+      <div className="rounded-3xl bg-ink p-5 text-paper sm:p-7">
         <div className="flex items-center justify-between gap-4 text-sm text-stone-light">
           <span>{dashboardSample.heading}</span>
           <span className="rounded-full border border-current px-2.5 py-0.5 text-xs font-semibold">

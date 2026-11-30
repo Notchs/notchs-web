@@ -1,4 +1,4 @@
-import { heroContent, sectionIds } from "../content";
+import { heroContent } from "../content";
 import { AccessButton } from "./access-button";
 import { HeroShowcase } from "./hero-showcase";
 
@@ -21,12 +21,6 @@ export function Hero() {
         </p>
         <div className="mt-9 flex animate-fade-in flex-col items-center gap-3 [animation-delay:450ms] sm:flex-row sm:items-center sm:gap-6">
           <AccessButton />
-          <a
-            href={`#${sectionIds.howItWorks}`}
-            className="inline-flex min-h-12 items-center justify-center font-semibold underline decoration-line decoration-2 underline-offset-[6px] transition-colors duration-150 hover:decoration-current"
-          >
-            {heroContent.secondary}
-          </a>
         </div>
       </div>
 
