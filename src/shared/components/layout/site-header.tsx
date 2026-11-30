@@ -1,46 +1,22 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
-import { BrandLockup } from "@/shared/components/brand/brand-lockup";
-import { GlassGroup } from "@/shared/components/glass/glass-group";
-import {
-  GlassLensTrack,
-  LENS_ITEM,
-} from "@/shared/components/glass/glass-lens-track";
 
-import { ThemeToggle } from "./theme-toggle";
+import { TopBar } from "./top-bar";
 
 type SiteHeaderProps = {
   /** Optional content shown beside the theme toggle. */
   children?: ReactNode;
 };
 
-/** Floating glass top bar; the page scrolls underneath it. */
+/** The site's one top bar with only the logo, theme toggle and `children`. */
 export function SiteHeader({ children }: SiteHeaderProps) {
   return (
-    <header className="sticky top-0 z-40 px-gutter pt-3">
-      <GlassGroup
-        radius={32}
-        className="flex h-16 items-center justify-between gap-4 rounded-[32px] pr-2.5 pl-5"
-      >
-        <Link
-          href={routes.home}
-          aria-label={`${siteConfig.name} home`}
-          className="inline-flex min-h-11 items-center gap-2.5"
-        >
-          <BrandLockup className="h-7" />
-        </Link>
-        <div className="flex items-center gap-5">
-          {children}
-          <GlassLensTrack lensRadius={22} inset={1}>
-            <span {...LENS_ITEM}>
-              <ThemeToggle />
-            </span>
-          </GlassLensTrack>
-        </div>
-      </GlassGroup>
-    </header>
+    <TopBar
+      homeHref={routes.home}
+      homeLabel={`${siteConfig.name} home`}
+      actions={children}
+    />
   );
 }

@@ -1,6 +1,5 @@
 import { SectionHeading } from "@/modules/landing";
 import { VerifiedIcon } from "@/shared/components/brand/verified-icon";
-import { INK_GROUND } from "@/shared/lib/glass/ink-ground";
 
 import { chatSample, howItWorksContent, howItWorksId } from "../content";
 
@@ -31,10 +30,7 @@ export function HowItWorks() {
           ))}
         </ol>
 
-        <div
-          {...INK_GROUND}
-          className="mx-auto w-full max-w-sm rounded-3xl bg-ink p-5 text-paper sm:p-6"
-        >
+        <div className="mx-auto w-full max-w-sm rounded-3xl bg-ink p-5 text-paper sm:p-6">
           <p className="text-center text-sm text-stone-light">
             {chatSample.label}
           </p>

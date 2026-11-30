@@ -4,7 +4,6 @@ import Link from "next/link";
 import { routes } from "@/config/routes";
 import { VerifiedIcon } from "@/shared/components/brand/verified-icon";
 import { ArrowRightIcon } from "@/shared/components/icons";
-import { INK_GROUND } from "@/shared/lib/glass/ink-ground";
 
 import { venuesContent } from "../content";
 import { SectionHeading } from "./section-heading";
@@ -16,10 +15,7 @@ import { SectionHeading } from "./section-heading";
  */
 export function ForVenues() {
   return (
-    <div
-      {...INK_GROUND}
-      className="relative grid reveal overflow-hidden rounded-3xl bg-ink text-paper lg:grid-cols-2"
-    >
+    <div className="relative grid reveal overflow-hidden rounded-3xl bg-ink text-paper lg:grid-cols-2">
       <div className="absolute inset-0 sm:relative sm:inset-auto sm:aspect-16/10 lg:order-last lg:aspect-auto">
         <Image
           src={venuesContent.image.src}

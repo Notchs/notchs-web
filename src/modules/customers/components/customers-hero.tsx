@@ -1,6 +1,5 @@
 import { AccessButton } from "@/modules/landing";
 import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
-import { INK_GROUND } from "@/shared/lib/glass/ink-ground";
 
 import { cardSample, heroContent } from "../content";
 
@@ -23,10 +22,7 @@ export function CustomersHero() {
         </div>
       </div>
 
-      <div
-        {...INK_GROUND}
-        className="mx-auto w-full max-w-sm rounded-3xl bg-ink p-6 text-paper notch-lg sm:p-8"
-      >
+      <div className="mx-auto w-full max-w-sm rounded-3xl bg-ink p-6 text-paper notch-lg sm:p-8">
         <div className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-2 text-sm text-stone-light">
             <NotchGlyph className="size-4 text-volt" />

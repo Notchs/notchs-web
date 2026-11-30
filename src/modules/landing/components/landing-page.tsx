@@ -13,7 +13,7 @@ import { LandingHeader } from "./landing-header";
 import { LandingProvider } from "./landing-provider";
 import { Moments } from "./moments";
 import { NotchDemo } from "./notch-demo";
-import { PlaceCards } from "./places";
+import { PlacesBoard } from "./places-board";
 import { SectionHeading } from "./section-heading";
 import { StructuredData } from "./structured-data";
 
@@ -38,13 +38,18 @@ export function LandingPage() {
         </Section>
 
         <Section id={sectionIds.places}>
-          <SectionHeading
-            kicker={placesContent.kicker}
-            title={placesContent.title}
-            description={placesContent.description}
-            className="mb-12 reveal"
-          />
-          <PlaceCards />
+          {/* Board on the left, text on the right; text first on phones. */}
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+            <SectionHeading
+              kicker={placesContent.kicker}
+              title={placesContent.title}
+              description={placesContent.description}
+              className="reveal lg:order-2"
+            />
+            <div className="lg:order-1">
+              <PlacesBoard />
+            </div>
+          </div>
         </Section>
 
         <Section id={sectionIds.map}>

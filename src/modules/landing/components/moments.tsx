@@ -10,7 +10,6 @@ import {
   LENS_ITEM,
 } from "@/shared/components/glass/glass-lens-track";
 import { cn } from "@/shared/lib/cn";
-import { INK_GROUND } from "@/shared/lib/glass/ink-ground";
 
 import { momentsContent } from "../content";
 import { useStripScroll } from "../lib/use-strip-scroll";
@@ -91,7 +90,6 @@ export function Moments() {
 
       <div className="mx-auto w-full max-w-[22rem] reveal">
         <div
-          {...INK_GROUND}
           className="relative h-[clamp(24rem,calc(100svh-13rem),36rem)] overflow-hidden rounded-[2rem] border border-white/10 bg-ink text-paper shadow-[0_24px_60px_-24px_rgb(15_15_20/.45)] select-none md:aspect-9/16 md:h-auto"
           onPointerDown={() => setHeld(true)}
           onPointerUp={() => setHeld(false)}

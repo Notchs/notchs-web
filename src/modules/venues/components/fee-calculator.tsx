@@ -2,8 +2,6 @@
 
 import { useId, useState } from "react";
 
-import { INK_GROUND } from "@/shared/lib/glass/ink-ground";
-
 import { calculatorContent as content } from "../content";
 
 const inr = new Intl.NumberFormat("en-IN");
@@ -71,7 +69,6 @@ export function FeeCalculator() {
       </div>
 
       <div
-        {...INK_GROUND}
         aria-live="polite"
         className="rounded-2xl bg-ink p-6 text-paper sm:p-8"
       >

@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { ArrowRightIcon } from "@/shared/components/icons";
 import { cn } from "@/shared/lib/cn";
-import { INK_GROUND } from "@/shared/lib/glass/ink-ground";
 
 import { audienceContent } from "../content";
 
@@ -15,7 +14,6 @@ export function AudienceSplit() {
         {audienceContent.cards.map((card) => (
           <li
             key={card.href}
-            {...(card.ink ? INK_GROUND : {})}
             className={cn(
               "flex flex-col rounded-3xl p-6 py-9 sm:p-10",
               card.ink ? "bg-ink text-paper" : "bg-block",
