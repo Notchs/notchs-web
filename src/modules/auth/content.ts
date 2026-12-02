@@ -5,6 +5,9 @@ export const loginLabel = "Login with WhatsApp";
 export const loginUnavailable =
   "WhatsApp login isn’t available right now. Please try again later.";
 
+/** Top of the login page: back to the page the visitor came from. */
+export const backLabel = "Back";
+
 export const qrTitle = "Scan to login with WhatsApp";
 export const qrHint =
   "Scan this QR code with your phone camera, then press Send in WhatsApp.";

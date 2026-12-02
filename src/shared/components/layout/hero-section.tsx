@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 
 type HeroSectionProps = {
+  /** Optional first row, above the artwork and text, e.g. a back link. */
+  before?: ReactNode;
   /** Small uppercase label above the title. */
   kicker: string;
   title: ReactNode;
@@ -17,6 +19,7 @@ type HeroSectionProps = {
 
 /** Two-column hero used by the landing and status pages. */
 export function HeroSection({
+  before,
   kicker,
   title,
   description,
@@ -27,6 +30,11 @@ export function HeroSection({
 }: HeroSectionProps) {
   return (
     <main className="grid content-center gap-10 px-gutter pt-6 pb-14 split:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] split:items-center split:gap-16 split:pt-8 split:pb-18">
+      {before && (
+        <div className="-order-2 -mb-6 split:col-span-full split:-mb-10">
+          {before}
+        </div>
+      )}
       <div>
         <p className="mb-7 flex animate-fade-in items-center gap-3.5 text-xs font-semibold tracking-[.14em] text-muted uppercase [animation-delay:50ms] before:h-px before:w-8 before:bg-current">
           {kicker}
