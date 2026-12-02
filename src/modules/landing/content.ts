@@ -59,8 +59,8 @@ const photo = (file: PhotoFile, alt: string): Photo => ({
 
 /*
  * Photos (assets/photos) are CC0 (public domain), with no brand signs or logos,
- * resized for the web. From Wikimedia Commons: turf.jpg, turf-futsal.jpg, pickleball.jpg,
- * pickleball-courts.jpg. All others: wordpress.org/photos.
+ * resized for the web and saved as WebP. From Wikimedia Commons: turf, turf-futsal, pickleball,
+ * pickleball-courts. All others: wordpress.org/photos.
  */
 export const venues: readonly Venue[] = [
   {
@@ -69,7 +69,7 @@ export const venues: readonly Venue[] = [
     example: "Kahwa House",
     line: "Your usual table, finally on the record.",
     image: photo(
-      "cafe.jpg",
+      "cafe.webp",
       "A bright café with a long blue bench, small tables and leather chairs",
     ),
   },
@@ -79,7 +79,7 @@ export const venues: readonly Venue[] = [
     example: "Boundary Box",
     line: "Night matches with the gang, counted.",
     image: photo(
-      "turf-cricket.jpg",
+      "turf-cricket.webp",
       "A floodlit box-cricket turf at dusk with stumps on the pitch",
     ),
   },
@@ -89,7 +89,7 @@ export const venues: readonly Venue[] = [
     example: "Riverside Turf",
     line: "Every Friday-night five-a-side, counted.",
     image: photo(
-      "turf.jpg",
+      "turf.webp",
       "A floodlit football turf at night with players on the pitch",
     ),
   },
@@ -99,7 +99,7 @@ export const venues: readonly Venue[] = [
     example: "Dink Club",
     line: "Sunday doubles, on the record.",
     image: photo(
-      "pickleball.jpg",
+      "pickleball.webp",
       "An outdoor pickleball court with the net up at dusk",
     ),
   },
@@ -109,7 +109,7 @@ export const venues: readonly Venue[] = [
     example: "Corner Pocket",
     line: "Frames you can actually prove.",
     image: photo(
-      "snooker.jpg",
+      "snooker.webp",
       "A rooftop snooker table with the reds racked at sunset",
     ),
   },
@@ -119,7 +119,7 @@ export const venues: readonly Venue[] = [
     example: "Lane Nine",
     line: "Strike nights, notched.",
     image: photo(
-      "bowling.jpg",
+      "bowling.webp",
       "A row of polished bowling lanes under bright lights",
     ),
   },
@@ -129,7 +129,7 @@ export const venues: readonly Venue[] = [
     example: "Iron Room",
     line: "Show up. Get the Notch. Repeat.",
     image: photo(
-      "gym.jpg",
+      "gym.webp",
       "A gym with weight machines and big windows over the city",
     ),
   },
@@ -139,7 +139,7 @@ export const venues: readonly Venue[] = [
     example: "Hoop Yard",
     line: "Basketball, tennis, badminton. All count.",
     image: photo(
-      "court-basketball.jpg",
+      "court-basketball.webp",
       "An empty indoor basketball court with a polished wooden floor",
     ),
   },
@@ -160,67 +160,67 @@ export const heroSlides: readonly HeroSlide[] = [
   ...venues.map(({ kind, image }) => ({ kind, image })),
   slide(
     "cafe",
-    "cafe-warm.jpg",
+    "cafe-warm.webp",
     "A warmly lit café with wooden beams, lamps and wooden tables",
   ),
   slide(
     "pickleball",
-    "pickleball-courts.jpg",
+    "pickleball-courts.webp",
     "Rows of blue pickleball courts seen from above",
   ),
   slide(
     "turf",
-    "turf-futsal.jpg",
+    "turf-futsal.webp",
     "A caged futsal pitch between trees and city towers",
   ),
   slide(
     "snooker",
-    "snooker-indoor.jpg",
+    "snooker-indoor.webp",
     "A green snooker table in a quiet indoor room",
   ),
   slide(
     "cafe",
-    "cafe-latte.jpg",
+    "cafe-latte.webp",
     "A latte with leaf foam art on a wooden tray",
   ),
   slide(
     "gym",
-    "gym-cardio.jpg",
+    "gym-cardio.webp",
     "Treadmills and cross trainers lined up in a gym",
   ),
   slide(
     "bowling",
-    "bowling-balls.jpg",
+    "bowling-balls.webp",
     "Green, red and purple bowling balls lined up on a ball return",
   ),
   slide(
     "court",
-    "court-tennis.jpg",
+    "court-tennis.webp",
     "A blue tennis court scattered with tennis balls",
   ),
   slide(
     "cafe",
-    "cafe-dessert.jpg",
+    "cafe-dessert.webp",
     "Iced coffees and a brownie sundae on a café table",
   ),
   slide(
     "pickleball",
-    "pickleball-balls.jpg",
+    "pickleball-balls.webp",
     "Bright yellow pickleballs on a court",
   ),
   slide(
     "court",
-    "court-outdoor.jpg",
+    "court-outdoor.webp",
     "An outdoor basketball court with a hoop against green shrubs",
   ),
   slide(
     "cafe",
-    "cafe-modern.jpg",
+    "cafe-modern.webp",
     "A modern café with dark wooden tables and warm ceiling lights",
   ),
   slide(
     "cafe",
-    "cafe-lights.jpg",
+    "cafe-lights.webp",
     "Woven bamboo pendant lights glowing over a café",
   ),
 ];
@@ -507,7 +507,7 @@ export const momentsContent = {
       caption: "Scan at the counter",
       sticker: "Notched · Kahwa House",
       image: photo(
-        "people-cafe-phone.jpg",
+        "people-cafe-phone.webp",
         "A hand holding a phone next to a coffee at a café table",
       ),
     },
@@ -515,7 +515,7 @@ export const momentsContent = {
       caption: "Bring the gang",
       sticker: "Notched · Riverside Turf",
       image: photo(
-        "people-friends.jpg",
+        "people-friends.webp",
         "Four friends laughing together outdoors",
       ),
     },
@@ -523,7 +523,7 @@ export const momentsContent = {
       caption: "Post the moment",
       sticker: "Notch #0145",
       image: photo(
-        "people-selfie-group.jpg",
+        "people-selfie-group.webp",
         "Three friends taking a selfie together on a phone",
       ),
     },
@@ -531,20 +531,20 @@ export const momentsContent = {
       caption: "Make a whole Saturday of it",
       sticker: "Notched · Lane Nine",
       image: photo(
-        "people-hangout.jpg",
+        "people-hangout.webp",
         "Friends hanging out and dancing in the evening sun",
       ),
     },
     {
       caption: "Share your Notch Card",
       sticker: "Your month · [N] Notchs",
-      image: photo("people-selfie.jpg", "Two friends smiling for a selfie"),
+      image: photo("people-selfie.webp", "Two friends smiling for a selfie"),
     },
     {
       caption: "See who's ahead",
       sticker: "#[N] in your city",
       image: photo(
-        "people-table-phones.jpg",
+        "people-table-phones.webp",
         "A group of friends at a table looking at their phones",
       ),
     },
@@ -564,7 +564,7 @@ export const venuesContent = {
   ],
   cta: "Apply for your venue",
   image: photo(
-    "cafe-lights.jpg",
+    "cafe-lights.webp",
     "Woven bamboo pendant lights glowing over a café",
   ),
 } as const;

@@ -23,7 +23,7 @@ type FrameProps = {
 
 /**
  * Draws the focus ring and the button's surface: solid in the theme's button
- * colour (Ink in light, Volt in dark) with the Notchs corner cut.
+ * colour (Ink in light, Volt in dark). No corner cut (DESIGN.md §6).
  */
 function ButtonFrame({ className, children }: FrameProps) {
   return (
@@ -33,7 +33,7 @@ function ButtonFrame({ className, children }: FrameProps) {
         className,
       )}
     >
-      <div className="inline-flex w-full rounded-[10px] bg-btn transition-[background-color] duration-150 clip-notch hover:bg-btn-hover">
+      <div className="inline-flex w-full rounded-[10px] bg-btn transition-[background-color] duration-150 hover:bg-btn-hover">
         {children}
       </div>
     </span>

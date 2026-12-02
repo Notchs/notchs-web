@@ -260,17 +260,6 @@
   padding-inline: var(--gutter);
 }
 
-/* Bottom-right corner cut used on buttons. */
-@utility clip-notch {
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - 14px),
-    calc(100% - 8px) 100%,
-    0 100%
-  );
-}
-
 /* ---- Tones ---------------------------------------------------------------
    Every theme colour, as a set that can be applied to any element. `:root`
    takes Ink by default and Paper in the light theme; the glass header also
