@@ -135,35 +135,11 @@ function Backdrop() {
 const voltGlow = "drop-shadow(0 0 6px rgb(210 255 60 / .75))";
 
 /**
- * Tilted glass card with a glowing rising line, a Volt sweep running behind
- * it, and two floating icon tiles.
+ * Tilted glass card with a glowing rising line and two floating icon tiles.
  */
 function PreviewCard({ label, value, change }: AuthBrand["preview"]) {
   return (
     <div aria-hidden="true" className="relative h-64 w-full max-w-110">
-      {/* The sweep: starts off the panel's left edge and rises past the card. */}
-      <svg
-        viewBox="0 0 560 260"
-        preserveAspectRatio="none"
-        className="absolute top-0 -left-14 h-full w-[calc(100%+7rem)] animate-fade-in"
-        fill="none"
-        strokeLinecap="round"
-      >
-        <path
-          d="M0 120 C 90 70, 170 60, 250 80 S 420 120, 560 30"
-          stroke="var(--volt)"
-          strokeWidth="9"
-          opacity=".18"
-          style={{ filter: "blur(6px)" }}
-        />
-        <path
-          d="M0 120 C 90 70, 170 60, 250 80 S 420 120, 560 30"
-          stroke="var(--volt)"
-          strokeWidth="2.5"
-          style={{ filter: voltGlow }}
-        />
-      </svg>
-
       <div className="absolute top-4 right-10 flex size-14 animate-rise items-center justify-center rounded-2xl glass [animation-delay:.2s]">
         <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
           <rect x="4" y="13" width="4" height="7" rx="1" />

@@ -40,21 +40,20 @@ type Box = { x: number; y: number; w: number; h: number };
 const photoBox: Box = { x: 64, y: 0, w: 484, h: 540 };
 
 const cardBox = {
-  visits: { x: 0, y: 30, w: 196, h: 168 },
-  rating: { x: 470, y: 150, w: 130, h: 118 },
-  venue: { x: 290, y: 400, w: 258, h: 140 },
+  visits: { x: 0, y: 50, w: 196, h: 168 },
+  rating: { x: 450, y: -40, w: 130, h: 118 },
+  venue: { x: 260, y: 380, w: 258, h: 140 },
 } satisfies Record<string, Box>;
 
 type Point = readonly [number, number];
 
-/** The photo's outline, clockwise from its top-left corner. The visits card sits on top of that corner; the other cards cut their space out. */
+/** The photo's outline, clockwise from its top-left corner. The visits and venue cards sit on top of the photo; the rating card cuts its space out. */
 function photoOutline(): Point[] {
   const left = photoBox.x;
   const right = photoBox.x + photoBox.w;
   const bottom = photoBox.y + photoBox.h;
-  const { rating, venue } = cardBox;
+  const { rating } = cardBox;
   const ratingLeft = rating.x - GAP;
-  const venueLeft = venue.x - GAP;
 
   return [
     [left, 0],
@@ -63,9 +62,7 @@ function photoOutline(): Point[] {
     [ratingLeft, rating.y - GAP],
     [ratingLeft, rating.y + rating.h + GAP],
     [right, rating.y + rating.h + GAP],
-    [right, venue.y - GAP],
-    [venueLeft, venue.y - GAP],
-    [venueLeft, bottom],
+    [right, bottom],
     [left, bottom],
   ];
 }
@@ -176,7 +173,7 @@ function Change({
   const arrow = { up: "▲", down: "▼", flat: "■" }[direction];
   const tone = onInk
     ? direction === "up"
-      ? "bg-volt/15 text-volt"
+      ? "bg-volt/15 text-paper"
       : "bg-white/10 text-paper/80"
     : direction === "up"
       ? "bg-ink text-volt"
