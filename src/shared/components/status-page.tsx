@@ -9,6 +9,8 @@ import { PageShell } from "@/shared/components/layout/page-shell";
 import { ButtonLink } from "@/shared/components/ui/button";
 
 type StatusPageProps = {
+  /** Optional first row, above the artwork and text, e.g. a back link. */
+  before?: ReactNode;
   /** Small label above the title, e.g. "Error 404". */
   kicker: string;
   title: string;
@@ -35,6 +37,7 @@ function BackHomeLink() {
 
 /** Full page for errors and access states (403, 404, unexpected errors). */
 export function StatusPage({
+  before,
   kicker,
   title,
   description,
@@ -46,6 +49,7 @@ export function StatusPage({
 }: StatusPageProps) {
   const hero = (
     <HeroSection
+      before={before}
       kicker={kicker}
       title={title}
       description={description}
