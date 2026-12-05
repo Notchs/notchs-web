@@ -7,10 +7,20 @@ import { ArrowRightIcon } from "@/shared/components/icons";
 import { cn } from "@/shared/lib/cn";
 
 import { homeContent as copy, notchRowContent } from "../content";
-import { getNotches, getReward, getStanding, type Reward } from "../lib/api";
+import {
+  getHome,
+  getNotches,
+  getReward,
+  getStanding,
+  type Home,
+  type HomePlace,
+  type NextStep,
+  type Reward,
+} from "../lib/api";
 import {
   dayMonth,
   firstName,
+  monthName,
   monthYear,
   nicheLabel,
   notchNumber,
@@ -25,31 +35,81 @@ import { VisibilitySwitch } from "./visibility-switch";
 
 const RECENT = 3;
 
-function Totals() {
+type HomeLoad = ReturnType<typeof useLoad<Home>>;
+
+/** The rank row: #4 in Ahmedabad this month, or how to get one. */
+function RankLine({ rank, city }: { rank: number; city: string }) {
+  return (
+    <p className="flex items-center gap-3 text-[.9375rem] sm:text-[1.0625rem]">
+      <span className="rounded-2xl bg-volt px-3.5 py-2 font-display text-xl font-extrabold text-ink sm:text-[1.75rem]">
+        #{rank}
+      </span>
+      {copy.rank(city)}
+    </p>
+  );
+}
+
+/**
+ * Before /me/home answers (or if it fails, e.g. an API that doesn't have it
+ * yet), the rank comes from the leaderboard as before.
+ */
+function StandingRank() {
   const { me } = useMe();
   const standing = useLoad(getStanding);
   const month = standing.data?.month;
   const city = me.city?.name;
+  return month && city ? (
+    <RankLine rank={month.rank} city={city} />
+  ) : (
+    <p className="max-w-[34ch] text-[.9375rem] text-paper/75">
+      {standing.loading ? " " : copy.unranked}
+    </p>
+  );
+}
+
+function Totals({ home }: { home: HomeLoad }) {
+  const { me } = useMe();
+  const data = home.data;
 
   return (
     <section
       aria-label={copy.totals.label}
       className="flex flex-col gap-6 rounded-[28px] bg-panel px-6 pt-9 pb-6 text-paper notch notch-lg sm:px-8"
     >
+      {data && (
+        <>
+          <p className="flex items-end gap-4">
+            <span className="font-display text-[3.5rem] leading-[.85] font-extrabold tracking-[-.03em] text-volt sm:text-[4.5rem]">
+              {data.notchs_this_month}
+            </span>
+            <span className="flex flex-col gap-1 text-[.9375rem] leading-tight sm:text-[1.0625rem]">
+              <span className="text-xs font-semibold tracking-[.14em] text-paper/75 uppercase">
+                {monthName(data.month)}
+              </span>
+              {copy.thisMonth(data.notchs_this_month)}
+            </span>
+          </p>
+          <div className="h-px bg-paper/15" />
+          <p className="-mb-3 text-xs font-semibold tracking-[.14em] text-paper/75 uppercase">
+            {copy.allTime}
+          </p>
+        </>
+      )}
       <TotalsGrid totals={me.totals} />
       <div className="h-px bg-paper/15" />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {month && city ? (
-          <p className="flex items-center gap-3 text-[.9375rem] sm:text-[1.0625rem]">
-            <span className="rounded-2xl bg-volt px-3.5 py-2 font-display text-xl font-extrabold text-ink sm:text-[1.75rem]">
-              #{month.rank}
-            </span>
-            {copy.rank(city)}
-          </p>
+        {data ? (
+          data.rank ? (
+            <RankLine rank={data.rank.rank} city={data.rank.city.name} />
+          ) : (
+            <p className="max-w-[34ch] text-[.9375rem] text-paper/75">
+              {copy.unranked}
+            </p>
+          )
+        ) : home.error ? (
+          <StandingRank />
         ) : (
-          <p className="max-w-[34ch] text-[.9375rem] text-paper/75">
-            {standing.loading ? " " : copy.unranked}
-          </p>
+          <p className="text-[.9375rem]"> </p>
         )}
         <Link
           href={routes.passportLeaderboard}
@@ -178,9 +238,107 @@ function Recent() {
   );
 }
 
-/** Passport home: totals, rank, this month's reward and the latest Notchs. */
+/** "Next step": the place they are closest to becoming a Regular at. */
+function NextStepCard({ step }: { step: NextStep }) {
+  const done = Math.min(step.visits, step.regular_at);
+  return (
+    <section
+      aria-labelledby="next-step-title"
+      className="flex flex-col gap-3 rounded-3xl border border-line bg-card p-6"
+    >
+      <span className="text-xs font-semibold tracking-[.14em] text-muted uppercase">
+        {copy.nextStep.kicker}
+      </span>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2
+          id="next-step-title"
+          className="font-display text-[1.375rem] leading-tight font-extrabold tracking-[-.02em]"
+        >
+          {step.name}
+        </h2>
+        <span className="flex-none font-mono text-sm text-muted">
+          {copy.nextStep.progress(done, step.regular_at)}
+        </span>
+      </div>
+      <div
+        role="img"
+        aria-label={copy.nextStep.progressLabel(done, step.regular_at)}
+        className="h-2 overflow-hidden rounded-full bg-block"
+      >
+        <span
+          className="block h-full rounded-full bg-foreground"
+          style={{ width: `${(done / step.regular_at) * 100}%` }}
+        />
+      </div>
+      <p className="text-[.9375rem]">
+        {copy.nextStep.toGo(step.regular_at - done)}
+      </p>
+    </section>
+  );
+}
+
+/** "Unnotched": a place trending near them that they haven't been to. */
+function UnnotchedCard({ place }: { place: HomePlace }) {
+  return (
+    <section
+      aria-labelledby="unnotched-title"
+      className="flex flex-col gap-1 rounded-3xl border border-line bg-card p-6"
+    >
+      <span className="text-xs font-semibold tracking-[.14em] text-unnotched uppercase">
+        {copy.unnotched.kicker}
+      </span>
+      <h2
+        id="unnotched-title"
+        className="font-display text-[1.375rem] leading-tight font-extrabold tracking-[-.02em]"
+      >
+        {place.name}
+      </h2>
+      <p className="text-[.9375rem] text-muted">
+        {[place.area, copy.unnotched.trending].filter(Boolean).join(" · ")}
+      </p>
+    </section>
+  );
+}
+
+/** How to get a Notch: when there is no next step or trending place. */
+function GetNextNotch() {
+  return (
+    <section className="flex flex-col gap-2 rounded-3xl border-[1.5px] border-dashed border-line p-6">
+      <h2 className="font-semibold">{copy.next.title}</h2>
+      <p className="text-[.9375rem] leading-normal text-muted">
+        {copy.next.body}
+      </p>
+    </section>
+  );
+}
+
+/**
+ * The next step and a trending place from /me/home. Each shows only when the
+ * API has something real; with neither (or if the call fails), how to get a
+ * Notch shows instead.
+ */
+function WhereNext({ home }: { home: HomeLoad }) {
+  const data = home.data;
+  if (!data) {
+    return home.error ? <GetNextNotch /> : <Loading className="min-h-32" />;
+  }
+  if (!data.next_step && !data.unnotched) return <GetNextNotch />;
+  return (
+    <>
+      {data.next_step && <NextStepCard step={data.next_step} />}
+      {data.unnotched && <UnnotchedCard place={data.unnotched} />}
+    </>
+  );
+}
+
+/**
+ * Passport home: this month's Notchs and rank (/me/home), totals, the next
+ * step and a trending place (/me/home), this month's reward and the latest
+ * Notchs.
+ */
 export function HomeScreen() {
   const { me } = useMe();
+  const home = useLoad(getHome);
   const details = [
     `@${me.handle}`,
     me.city?.name,
@@ -202,18 +360,13 @@ export function HomeScreen() {
             {details.join(" · ")}
           </p>
         </section>
-        <Totals />
+        <Totals home={home} />
         <VisibilitySwitch />
       </div>
       <div className="flex min-w-0 flex-col gap-6">
+        <WhereNext home={home} />
         <Reward />
         <Recent />
-        <section className="flex flex-col gap-2 rounded-3xl border-[1.5px] border-dashed border-line p-6">
-          <h2 className="font-semibold">{copy.next.title}</h2>
-          <p className="text-[.9375rem] leading-normal text-muted">
-            {copy.next.body}
-          </p>
-        </section>
       </div>
     </div>
   );
