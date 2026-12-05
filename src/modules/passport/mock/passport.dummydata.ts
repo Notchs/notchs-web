@@ -3,6 +3,7 @@ import type { Paginated } from "@/shared/types/api";
 
 import type {
   CityNotchs,
+  Home,
   Leaderboard,
   LeaderboardRow,
   Me,
@@ -232,6 +233,50 @@ function byLocation(): CityNotchs[] {
   ];
 }
 
+/** Visits that make a Regular (the API uses the same rule as venue insights). */
+const REGULAR_AT = 5;
+
+/** The home page, worked out from the example Notchs above. */
+function home(): Home {
+  const month = isoDate(new Date()).slice(0, 7);
+  const visits = new Map<string, number>();
+  for (const notch of notches) {
+    visits.set(notch.venue_name, (visits.get(notch.venue_name) ?? 0) + 1);
+  }
+  // Closest to Regular: most visits short of it, as the API picks.
+  const [closest] = [...visits]
+    .filter(([, count]) => count < REGULAR_AT)
+    .sort((a, b) => b[1] - a[1]);
+  const venue = closest && venues.find((v) => v.name === closest[0]);
+  const thisMonth = notches.filter((n) =>
+    n.visit_date.startsWith(month),
+  ).length;
+  return {
+    month,
+    notchs_this_month: thisMonth,
+    // Like the API: ranked from the first Notch of the month, not before.
+    rank: thisMonth > 0 ? { rank: MY_MONTH.rank, city } : null,
+    next_step: venue
+      ? {
+          venue_code: "example-next",
+          name: venue.name,
+          area: venue.area,
+          niche: venue.niche,
+          colour: venue.colour,
+          visits: closest[1],
+          regular_at: REGULAR_AT,
+        }
+      : null,
+    unnotched: {
+      venue_code: "example-trending",
+      name: "Sabar Turf",
+      area: "Bodakdev",
+      niche: "turf_gym",
+      colour: "#1f8a5b",
+    },
+  };
+}
+
 const reward: Reward = {
   month: isoDate(new Date()).slice(0, 7),
   new_cafes: 3,
@@ -329,6 +374,8 @@ export async function mockCall(
     }
     case "GET /me/reward":
       return reward;
+    case "GET /me/home":
+      return home();
     case "GET /me/referral":
       return referral;
     case "POST /me/phone-change":

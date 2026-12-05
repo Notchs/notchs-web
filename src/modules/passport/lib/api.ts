@@ -137,6 +137,38 @@ export type Notch = {
   points: number;
 };
 
+/** A place on the home page (`GET /me/home`). */
+export type HomePlace = {
+  venue_code: string;
+  name: string;
+  area: string | null;
+  /** The kind of place ("cafe", "turf_gym"...) and its colour, as in `Notch`. */
+  niche: string;
+  colour: string;
+};
+
+/** The place they are closest to becoming a Regular at. */
+export type NextStep = HomePlace & {
+  visits: number;
+  /** Counted visits that make a Regular, ever (the same rule venues see). */
+  regular_at: number;
+};
+
+/**
+ * The passport home page in one call. Each part is null when there is
+ * nothing real to show: no Notch this month (rank), no place short of
+ * Regular (next_step), or no place trending this week they haven't been to
+ * (unnotched).
+ */
+export type Home = {
+  /** "2026-12" */
+  month: string;
+  notchs_this_month: number;
+  rank: { rank: number; city: PlaceRef } | null;
+  next_step: NextStep | null;
+  unnotched: HomePlace | null;
+};
+
 /** GET /me/reward: this month's progress to the free-food reward. */
 export type Reward = {
   month: string;
@@ -197,6 +229,8 @@ export const getNotches = (page: number, size: number) =>
   call<Paginated<Notch>>("/me/notches", { query: { page, size } });
 
 export const getReward = () => call<Reward>("/me/reward");
+
+export const getHome = () => call<Home>("/me/home");
 
 /** GET /me/referral: my invite link and Star Points. */
 export type Referral = {

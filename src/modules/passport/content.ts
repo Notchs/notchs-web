@@ -46,6 +46,10 @@ export const homeContent = {
     places: "Places",
     points: "Points",
   },
+  /** "December": the month /me/home counts. */
+  thisMonth: (count: number) =>
+    count === 1 ? "Notch this month" : "Notchs this month",
+  allTime: "All time",
   rank: (city: string) => `in ${city} this month`,
   unranked: "Get your first Notch this month to join the leaderboard.",
   seeLeaderboard: "Leaderboard",
@@ -63,6 +67,18 @@ export const homeContent = {
     title: "Your Notchs",
     seeAll: "See all",
     empty: "No Notchs yet. Your first one shows up here.",
+  },
+  nextStep: {
+    kicker: "Next step",
+    progress: (visits: number, regularAt: number) => `${visits} / ${regularAt}`,
+    progressLabel: (visits: number, regularAt: number) =>
+      `${visits} of ${regularAt} visits to become the Regular`,
+    toGo: (left: number) =>
+      `${left} more ${left === 1 ? "visit" : "visits"} to become the Regular here.`,
+  },
+  unnotched: {
+    kicker: "Unnotched",
+    trending: "Trending this week",
   },
   next: {
     title: "Get your next Notch",

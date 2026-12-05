@@ -4,6 +4,12 @@ const LOCALE = "en-IN";
 export const monthYear = (iso: string) =>
   new Date(iso).toLocaleDateString(LOCALE, { month: "short", year: "numeric" });
 
+/** "December", from a "2026-12" month. */
+export const monthName = (month: string) =>
+  new Date(`${month}-01T00:00:00`).toLocaleDateString(LOCALE, {
+    month: "long",
+  });
+
 /** "8 Nov" */
 export const dayMonth = (iso: string) =>
   new Date(iso).toLocaleDateString(LOCALE, { day: "numeric", month: "short" });
