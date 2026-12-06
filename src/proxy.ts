@@ -7,6 +7,9 @@ import { serverEnv } from "@/config/server-env";
 import { isVenueHost, venueConfig, venueOrigin } from "@/config/venue";
 import { guardTeamAccess } from "@/shared/lib/team-access";
 
+/** Cloudflare's default address for a Worker, e.g. notchs-web.x.workers.dev. */
+const WORKERS_DEV = ".workers.dev";
+
 const { appPath: adminPath } = adminConfig;
 const { appPath: venuePath } = venueConfig;
 
@@ -35,8 +38,16 @@ function redirectOnHost(url: URL, host: string, pathname: string) {
 /** Headers only this proxy may send to the API (notchs-api, app/common/http.py). */
 const PROXY_SECRET_HEADER = "x-notchs-proxy-secret";
 const PROXY_CLIENT_IP_HEADER = "x-notchs-client-ip";
-/** Set by Netlify to the address that connected to it; visitors can't change it. */
-const NETLIFY_CLIENT_IP_HEADER = "x-nf-client-connection-ip";
+/**
+ * The visitor's address, as the host saw the connection; visitors can't set
+ * it. Only the header of the host this build runs on is trusted, because a
+ * visitor could send the other host's header themselves.
+ */
+const CLIENT_IP_HEADER = {
+  netlify: "x-nf-client-connection-ip",
+  cloudflare: "cf-connecting-ip",
+  local: null,
+}[env.hosting];
 
 /**
  * Sends an API call on to the backend, with the visitor's address and the
@@ -48,7 +59,7 @@ function proxyToApi(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.delete(PROXY_SECRET_HEADER);
   headers.delete(PROXY_CLIENT_IP_HEADER);
-  const visitor = request.headers.get(NETLIFY_CLIENT_IP_HEADER);
+  const visitor = CLIENT_IP_HEADER && request.headers.get(CLIENT_IP_HEADER);
   if (serverEnv.apiProxySecret && visitor) {
     headers.set(PROXY_SECRET_HEADER, serverEnv.apiProxySecret);
     headers.set(PROXY_CLIENT_IP_HEADER, visitor);
@@ -88,6 +99,16 @@ export async function proxy(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   const host = requestHost(request);
+
+  // The live Worker also answers at its *.workers.dev address: send people
+  // and search engines to the real domain, so there is one copy of the site
+  // (like the netlify.app redirect in netlify.toml).
+  if (host.endsWith(WORKERS_DEV)) {
+    return NextResponse.redirect(
+      new URL(`${pathname}${search}`, env.appUrl),
+      301,
+    );
+  }
 
   if (isAdminHost(host)) {
     if (isUnder(adminPath, pathname)) {

@@ -1,0 +1,36 @@
+// Cloudflare Workers settings for the website (built with @opennextjs/cloudflare).
+// Secrets and per-environment values live in the Cloudflare dashboard, never
+// here: see the "Cloudflare" section of README.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "notchs-web",
+  // The adapter's build output. Don't change these two.
+  "main": ".open-next/worker.js",
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "compatibility_date": "2026-11-20",
+  // nodejs_compat: Next.js needs Node APIs. global_fetch_strictly_public: the
+  // server may fetch only public addresses, never the Worker's own network.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Lets the Worker call itself (the adapter uses it for caching).
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "notchs-web" }],
+  // Where "use cache" and prerendered pages are kept (open-next.config.ts).
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "notchs-web-cache",
+    },
+  ],
+  // Refreshes cached pages in the background when their cacheLife runs out.
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+    ],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  // Resizes next/image pictures (Cloudflare Images; may cost past the free tier).
+  "images": { "binding": "IMAGES" },
+  "observability": { "enabled": true },
+}
