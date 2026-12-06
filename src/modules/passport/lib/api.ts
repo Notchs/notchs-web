@@ -2,14 +2,36 @@ import { ApiError, type ApiRequestOptions } from "@/shared/lib/api-client";
 import { endSession, sessionRequest } from "@/shared/lib/session";
 import type { ApiSuccess, Paginated } from "@/shared/types/api";
 
+import { USES_MOCK } from "./config";
+
 export type PlaceRef = { id: string; name: string };
 
 export type Theme = "light" | "dark";
+
+/** GET /me → age: the birthday and the words they agree to when saving it. */
+export type Age = {
+  /** "1998-05-14"; null until they add it. */
+  birth_date: string | null;
+  /** "18-24", "25-34", "35-44" or "45+"; worked out from birth_date. */
+  age_range: string | null;
+  /** When they confirmed they are 18+ (on WhatsApp). */
+  adult_confirmed_at: string | null;
+  /** Shown word for word next to the date field; the API stores these words. */
+  consent_text: string;
+  consent_version: string;
+};
 
 /** GET /me: the logged-in customer. */
 export type Me = {
   name: string | null;
   handle: string;
+  /**
+   * Their own number, in full. Shown only on the profile page: never in shared
+   * components, links, logs or analytics.
+   */
+  phone: string | null;
+  /** A signed link that works for 15 minutes: never saved or cached. */
+  photo_url: string | null;
   city: PlaceRef | null;
   area: PlaceRef | null;
   is_public: boolean;
@@ -18,14 +40,49 @@ export type Me = {
   instagram_handle: string | null;
   show_instagram_to_venues: boolean;
   member_since: string;
+  age: Age;
   totals: { notches: number; places: number; points: number };
 };
 
+/** PATCH /me: only the fields sent change. */
 export type MeUpdate = {
-  name?: string | null;
-  area_id?: string | null;
+  name?: string;
+  area_id?: string;
+  theme?: Theme;
+  /** null removes it. */
   instagram_handle?: string | null;
   show_instagram_to_venues?: boolean;
+  /** "1998-05-14"; null removes it. */
+  birth_date?: string | null;
+};
+
+/** GET /me/places: one kind of place, the kind with most visits first. */
+export type PlaceKind = {
+  niche: string;
+  label: string;
+  colour: string;
+  places: number;
+  visits: number;
+  venues: VisitedPlace[];
+};
+
+export type VisitedPlace = {
+  venue_code: string;
+  venue_name: string;
+  area: string | null;
+  city: string;
+  visits: number;
+  first_visit: string;
+  last_visit: string;
+};
+
+/** GET /me/notches/by-location: one city, the busiest first. */
+export type CityNotchs = {
+  city: PlaceRef;
+  notchs: number;
+  places: number;
+  /** area is null for places with no area set. */
+  areas: { area: PlaceRef | null; notchs: number; places: number }[];
 };
 
 /** POST /me/phone-change: send `message` from the new number. */
@@ -80,6 +137,38 @@ export type Notch = {
   points: number;
 };
 
+/** A place on the home page (`GET /me/home`). */
+export type HomePlace = {
+  venue_code: string;
+  name: string;
+  area: string | null;
+  /** The kind of place ("cafe", "turf_gym"...) and its colour, as in `Notch`. */
+  niche: string;
+  colour: string;
+};
+
+/** The place they are closest to becoming a Regular at. */
+export type NextStep = HomePlace & {
+  visits: number;
+  /** Counted visits that make a Regular, ever (the same rule venues see). */
+  regular_at: number;
+};
+
+/**
+ * The passport home page in one call. Each part is null when there is
+ * nothing real to show: no Notch this month (rank), no place short of
+ * Regular (next_step), or no place trending this week they haven't been to
+ * (unnotched).
+ */
+export type Home = {
+  /** "2026-12" */
+  month: string;
+  notchs_this_month: number;
+  rank: { rank: number; city: PlaceRef } | null;
+  next_step: NextStep | null;
+  unnotched: HomePlace | null;
+};
+
 /** GET /me/reward: this month's progress to the free-food reward. */
 export type Reward = {
   month: string;
@@ -95,6 +184,11 @@ const request = sessionRequest("user");
 
 /** Calls the API and returns `data`, renewing the short-lived login when needed. */
 async function call<T>(path: string, options?: ApiRequestOptions) {
+  if (USES_MOCK) {
+    // Loaded only in mock mode, so example data never ships otherwise.
+    const { mockCall } = await import("../mock/passport.dummydata");
+    return (await mockCall(path, options)) as T;
+  }
   return (await request<ApiSuccess<T>>(path, options)).data as T;
 }
 
@@ -102,6 +196,20 @@ export const getMe = () => call<Me>("/me");
 
 export const updateMe = (body: MeUpdate) =>
   call<Me>("/me", { method: "PATCH", body });
+
+/** Uploads or replaces the profile picture; answers with the whole profile. */
+export function uploadPhoto(photo: File) {
+  const form = new FormData();
+  form.append("photo", photo);
+  return call<Me>("/me/photo", { method: "PUT", body: form });
+}
+
+export const removePhoto = () => call<Me>("/me/photo", { method: "DELETE" });
+
+export const getPlaces = () => call<PlaceKind[]>("/me/places");
+
+export const getNotchsByLocation = () =>
+  call<CityNotchs[]>("/me/notches/by-location");
 
 export const getStanding = () => call<Standing>("/leaderboards/me");
 
@@ -121,6 +229,8 @@ export const getNotches = (page: number, size: number) =>
   call<Paginated<Notch>>("/me/notches", { query: { page, size } });
 
 export const getReward = () => call<Reward>("/me/reward");
+
+export const getHome = () => call<Home>("/me/home");
 
 /** GET /me/referral: my invite link and Star Points. */
 export type Referral = {
@@ -194,9 +304,20 @@ export const deleteAccount = () =>
 
 /** Ends the session; the backend clears its cookies. */
 export function logOut() {
+  if (USES_MOCK) return Promise.resolve();
   return endSession("user");
 }
 
 /** True when the error means the customer isn't logged in. */
 export const isLoggedOut = (error: unknown) =>
   error instanceof ApiError && error.status === 401;
+
+/** The API's code for an error, e.g. "passport.photo_invalid". */
+export const errorCode = (error: unknown) =>
+  error instanceof ApiError ? error.code : null;
+
+/** The API's own message for an error, else `fallback`. */
+export const errorMessage = (error: unknown, fallback: string) =>
+  error instanceof ApiError && error.code !== "http_error" && error.message
+    ? error.message
+    : fallback;

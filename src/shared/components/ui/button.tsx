@@ -10,6 +10,8 @@ const baseStyles =
 const sizeStyles = {
   default: "min-h-14 px-7",
   sm: "min-h-9 px-3.5 text-[.8125rem] sm:min-h-10 sm:px-4 sm:text-sm",
+  /** Between the two, e.g. a header call to action that must read on phones. */
+  md: "min-h-11 px-5 text-[.9375rem]",
 } as const;
 
 type ButtonSize = keyof typeof sizeStyles;
@@ -21,7 +23,7 @@ type FrameProps = {
 
 /**
  * Draws the focus ring and the button's surface: solid in the theme's button
- * colour (Ink in light, Volt in dark) with the Notchs corner cut.
+ * colour (Ink in light, Volt in dark). No corner cut (DESIGN.md §6).
  */
 function ButtonFrame({ className, children }: FrameProps) {
   return (
@@ -31,7 +33,7 @@ function ButtonFrame({ className, children }: FrameProps) {
         className,
       )}
     >
-      <div className="inline-flex w-full rounded-[10px] bg-btn transition-[background-color] duration-150 clip-notch hover:bg-btn-hover">
+      <div className="inline-flex w-full rounded-[10px] bg-btn transition-[background-color] duration-150 hover:bg-btn-hover">
         {children}
       </div>
     </span>

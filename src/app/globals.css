@@ -13,6 +13,19 @@
   }
 }
 
+/* Same light-theme rule, for elements inside the page (e.g. a logo shown in
+   one theme only). */
+@custom-variant in-light {
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) & {
+      @slot;
+    }
+  }
+  :root[data-theme="light"] & {
+    @slot;
+  }
+}
+
 :root {
   --ink: #0f0f14;
   --paper: #f5f3ec;
@@ -70,6 +83,9 @@
 }
 
 @theme {
+  /* Phones are up to and including 640px wide; sm starts at 641px. */
+  --breakpoint-sm: 40.0625rem;
+
   /* Hover and selected wash for items on glass, in either theme. */
   --color-glass-tint: rgb(127 127 127 / 0.14);
 
@@ -109,6 +125,8 @@
   --animate-panel: panel 0.26s var(--ease-notch) both;
   --animate-pop: pop 0.16s var(--ease-notch) both;
   --animate-skeleton: skeleton 1.4s var(--ease-notch) infinite alternate;
+  /* Landing: the place cards rail, scrolling one full set to the left. */
+  --animate-rail: rail 45s linear infinite;
 
   /* Important secondary text on Ink, where Stone is too faint. */
   --color-stone-light: #b5b3ac;
@@ -158,6 +176,12 @@
   @keyframes draw {
     from {
       stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes rail {
+    to {
+      transform: translateX(-50%);
     }
   }
 
@@ -236,17 +260,6 @@
   padding-inline: var(--gutter);
 }
 
-/* Bottom-right corner cut used on buttons. */
-@utility clip-notch {
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - 14px),
-    calc(100% - 8px) 100%,
-    0 100%
-  );
-}
-
 /* ---- Tones ---------------------------------------------------------------
    Every theme colour, as a set that can be applied to any element. `:root`
    takes Ink by default and Paper in the light theme; the glass header also
@@ -278,7 +291,9 @@
   --panel: var(--graphite);
   --btn: var(--volt);
   --btn-fg: var(--ink);
-  --btn-hover: #ddff6b;
+  --btn-hover: var(--volt);
+  /* Brand lockup N: Volt on Ink (Brand Kit lockup_transparent_light). */
+  --logo-mark: var(--volt);
 
   --glass-fill: rgb(23 23 29 / 0.58);
   --glass-fill-clear: rgb(23 23 29 / 0.4);
@@ -309,6 +324,8 @@
   --btn: var(--ink);
   --btn-fg: var(--volt);
   --btn-hover: #24242c;
+  /* Brand lockup N: Ink on Paper (Brand Kit lockup_transparent_dark). */
+  --logo-mark: var(--ink);
 
   @apply glass-light;
 

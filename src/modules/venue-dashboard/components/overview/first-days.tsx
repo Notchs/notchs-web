@@ -38,7 +38,7 @@ export function FirstDays({ data }: { data: OverviewResponse }) {
           </div>
           <span className="font-display text-[28px]">
             {verifiedVisits}{" "}
-            <span className="font-sans text-base font-medium tracking-normal text-muted">
+            <span className="font-sans text-base font-normal tracking-normal text-muted">
               {copy.of(target)}
             </span>
           </span>

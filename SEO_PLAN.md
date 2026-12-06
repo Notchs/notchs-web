@@ -53,7 +53,7 @@ task.**
 | `/how-it-works` | Yes | How it works | Scan the QR at the counter, press send on WhatsApp, and your visit becomes a Notch. No app, no password, no forms. | How Notchs works | — |
 | `/venues` | Yes | For cafés, restaurants and turfs | Pay for customers, not clicks. See how many new and returning customers you really get. Zero extra work for your staff. | Pay for customers, not clicks. | — |
 | `/trust` | Yes | Trust: how we verify visits | If it's on Notchs, it really happened. How visits are verified, what venues can see, and why rankings are never for sale. | If it's on Notchs, it really happened. | — |
-| `/about` | Yes | About Notchs | Notchs is the proof layer of real life. Built by a small team from Ahmedabad and Bengaluru. | Real life, ranked. | — |
+| `/about` | Yes | About Notchs | Notchs is the proof layer of real life. Built by a small team from Ahmedabad and Bengaluru. | We count what really happened. | — |
 | `/faq` | Yes | FAQ | Answers about Notchs for people who go out and for venues: how it works, what's free, privacy and how to delete your data. | Questions, answered | FAQPage (only real Q&As shown on the page) |
 | `/privacy` | Yes | Privacy notice | What Notchs keeps, what we never do, what venues can see (totals, never phone numbers), and how to delete everything. | Privacy notice | — |
 | `/terms` | Yes | Terms | The rules for using Notchs: one Notch per place per day, fair use, and rankings that are never for sale. | Terms | — |

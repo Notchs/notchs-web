@@ -12,19 +12,19 @@ export const sectionIds = {
   howItWorks: "how-it-works",
   map: "city-pulse",
   places: "explore",
-  neighbourhoods: "neighbourhoods",
   moments: "moments",
-  cities: "cities",
+  rewards: "rewards",
   venues: "venues",
   faq: "faq",
 } as const;
 
+/** Navbar: one link per page (agreed by the team before launch). */
 export const navLinks = [
-  { label: "How it works", href: `#${sectionIds.howItWorks}` },
-  { label: "City Pulse", href: `#${sectionIds.map}` },
-  { label: "Explore", href: `#${sectionIds.places}` },
-  { label: "For venues", href: `#${sectionIds.venues}` },
-  { label: "FAQ", href: `#${sectionIds.faq}` },
+  { label: "About", href: routes.about },
+  { label: "For customers", href: routes.customers },
+  { label: "For venues", href: routes.venues },
+  { label: "Mission", href: routes.mission },
+  { label: "Contact", href: routes.contact },
 ] as const;
 
 export const accessLabel = "Get your passport";
@@ -59,8 +59,8 @@ const photo = (file: PhotoFile, alt: string): Photo => ({
 
 /*
  * Photos (assets/photos) are CC0 (public domain), with no brand signs or logos,
- * resized for the web. From Wikimedia Commons: turf.jpg, turf-futsal.jpg, pickleball.jpg,
- * pickleball-courts.jpg. All others: wordpress.org/photos.
+ * resized for the web and saved as WebP. From Wikimedia Commons: turf, turf-futsal, pickleball,
+ * pickleball-courts. All others: wordpress.org/photos.
  */
 export const venues: readonly Venue[] = [
   {
@@ -69,7 +69,7 @@ export const venues: readonly Venue[] = [
     example: "Kahwa House",
     line: "Your usual table, finally on the record.",
     image: photo(
-      "cafe.jpg",
+      "cafe.webp",
       "A bright café with a long blue bench, small tables and leather chairs",
     ),
   },
@@ -79,7 +79,7 @@ export const venues: readonly Venue[] = [
     example: "Boundary Box",
     line: "Night matches with the gang, counted.",
     image: photo(
-      "turf-cricket.jpg",
+      "turf-cricket.webp",
       "A floodlit box-cricket turf at dusk with stumps on the pitch",
     ),
   },
@@ -89,7 +89,7 @@ export const venues: readonly Venue[] = [
     example: "Riverside Turf",
     line: "Every Friday-night five-a-side, counted.",
     image: photo(
-      "turf.jpg",
+      "turf.webp",
       "A floodlit football turf at night with players on the pitch",
     ),
   },
@@ -99,7 +99,7 @@ export const venues: readonly Venue[] = [
     example: "Dink Club",
     line: "Sunday doubles, on the record.",
     image: photo(
-      "pickleball.jpg",
+      "pickleball.webp",
       "An outdoor pickleball court with the net up at dusk",
     ),
   },
@@ -109,7 +109,7 @@ export const venues: readonly Venue[] = [
     example: "Corner Pocket",
     line: "Frames you can actually prove.",
     image: photo(
-      "snooker.jpg",
+      "snooker.webp",
       "A rooftop snooker table with the reds racked at sunset",
     ),
   },
@@ -119,7 +119,7 @@ export const venues: readonly Venue[] = [
     example: "Lane Nine",
     line: "Strike nights, notched.",
     image: photo(
-      "bowling.jpg",
+      "bowling.webp",
       "A row of polished bowling lanes under bright lights",
     ),
   },
@@ -129,7 +129,7 @@ export const venues: readonly Venue[] = [
     example: "Iron Room",
     line: "Show up. Get the Notch. Repeat.",
     image: photo(
-      "gym.jpg",
+      "gym.webp",
       "A gym with weight machines and big windows over the city",
     ),
   },
@@ -139,7 +139,7 @@ export const venues: readonly Venue[] = [
     example: "Hoop Yard",
     line: "Basketball, tennis, badminton. All count.",
     image: photo(
-      "court-basketball.jpg",
+      "court-basketball.webp",
       "An empty indoor basketball court with a polished wooden floor",
     ),
   },
@@ -160,100 +160,99 @@ export const heroSlides: readonly HeroSlide[] = [
   ...venues.map(({ kind, image }) => ({ kind, image })),
   slide(
     "cafe",
-    "cafe-warm.jpg",
+    "cafe-warm.webp",
     "A warmly lit café with wooden beams, lamps and wooden tables",
   ),
   slide(
     "pickleball",
-    "pickleball-courts.jpg",
+    "pickleball-courts.webp",
     "Rows of blue pickleball courts seen from above",
   ),
   slide(
     "turf",
-    "turf-futsal.jpg",
+    "turf-futsal.webp",
     "A caged futsal pitch between trees and city towers",
   ),
   slide(
     "snooker",
-    "snooker-indoor.jpg",
+    "snooker-indoor.webp",
     "A green snooker table in a quiet indoor room",
   ),
   slide(
     "cafe",
-    "cafe-latte.jpg",
+    "cafe-latte.webp",
     "A latte with leaf foam art on a wooden tray",
   ),
   slide(
     "gym",
-    "gym-cardio.jpg",
+    "gym-cardio.webp",
     "Treadmills and cross trainers lined up in a gym",
   ),
   slide(
     "bowling",
-    "bowling-balls.jpg",
+    "bowling-balls.webp",
     "Green, red and purple bowling balls lined up on a ball return",
   ),
   slide(
     "court",
-    "court-tennis.jpg",
+    "court-tennis.webp",
     "A blue tennis court scattered with tennis balls",
   ),
   slide(
     "cafe",
-    "cafe-dessert.jpg",
+    "cafe-dessert.webp",
     "Iced coffees and a brownie sundae on a café table",
   ),
   slide(
     "pickleball",
-    "pickleball-balls.jpg",
+    "pickleball-balls.webp",
     "Bright yellow pickleballs on a court",
   ),
   slide(
     "court",
-    "court-outdoor.jpg",
+    "court-outdoor.webp",
     "An outdoor basketball court with a hoop against green shrubs",
   ),
   slide(
     "cafe",
-    "cafe-modern.jpg",
+    "cafe-modern.webp",
     "A modern café with dark wooden tables and warm ceiling lights",
   ),
   slide(
     "cafe",
-    "cafe-lights.jpg",
+    "cafe-lights.webp",
     "Woven bamboo pendant lights glowing over a café",
   ),
 ];
 
 export const heroContent = {
-  kicker: "Ahmedabad · Now live",
   titleLines: ["Every real visit", "counts."],
   description:
-    "Scan the QR at the counter, send one WhatsApp message, get Notched. Your city, ranked by where you actually go.",
-  secondary: "See how it works",
+    "A free passport for your city. Visit, scan on WhatsApp, get your monthly Notch Card. No app.",
   sampleNote: "Example",
 } as const;
 
 export const steps = [
   {
-    title: "Scan",
-    body: "Point your camera at the QR on the counter phone. No app to download.",
+    label: ["Scan", "QR code"],
+    body: "Point your camera at the QR on the counter phone. No app, no sign-up.",
   },
   {
-    title: "Send",
-    body: "WhatsApp opens with your message already typed. Just press send.",
+    label: ["Send", "message"],
+    body: "WhatsApp opens with your message already typed. Press send and you are checked in.",
   },
   {
-    title: "Notched",
-    body: "You get your proof back in seconds. That visit now counts.",
+    label: ["Get", "Notched"],
+    body: "Your proof comes back in seconds and the visit is saved to your passport.",
   },
 ] as const;
 
 export const howItWorksContent = {
   kicker: "How it works",
-  title: "One scan. One message. Notched.",
-  description: "No password, no forms. Your WhatsApp number is your login.",
-  replay: "Play again",
+  titleLines: ["Your visit,", " Just a message away."],
+  description:
+    "Scan the QR at the venue and send a quick message on WhatsApp to get your Notch.",
+  cta: "Learn more for customers",
   pickPlace: "Try it at",
   tryIt: "Try it",
 } as const;
@@ -265,6 +264,105 @@ export const chatContent = {
   placeholder: "Message",
   replyButtons: ["My Notchs", "What's next"],
 } as const;
+
+/** Labels for the hero's venue stats board. */
+export const heroBoardContent = {
+  label: "Places you can get Notched",
+  visits: "Visits this month",
+  rating: "Rating",
+  lastNotch: "Last Notch",
+} as const;
+
+type HeroStats = {
+  kind: VenueKind;
+  visits: number;
+  /** Change on last month, in percent. */
+  visitsChange: number;
+  rating: number;
+  ratingChange: number;
+  notch: number;
+  /** Visits per week over the last 12 weeks, for the sparkline. */
+  trend: readonly number[];
+};
+
+/**
+ * Example numbers for the hero board, one set per venue. They are not real
+ * data: the board always shows them with the "Example" label.
+ */
+export const heroStats: readonly HeroStats[] = [
+  {
+    kind: "cafe",
+    visits: 1284,
+    visitsChange: 12.4,
+    rating: 4.8,
+    ratingChange: 0.1,
+    notch: 145,
+    trend: [180, 195, 210, 204, 232, 246, 238, 262, 280, 274, 301, 322],
+  },
+  {
+    kind: "cricket",
+    visits: 864,
+    visitsChange: 21.7,
+    rating: 4.6,
+    ratingChange: 0.2,
+    notch: 88,
+    trend: [110, 98, 126, 140, 132, 158, 171, 166, 190, 205, 198, 226],
+  },
+  {
+    kind: "turf",
+    visits: 1912,
+    visitsChange: 9.3,
+    rating: 4.7,
+    ratingChange: 0,
+    notch: 231,
+    trend: [390, 402, 385, 420, 436, 428, 445, 462, 450, 471, 480, 494],
+  },
+  {
+    kind: "pickleball",
+    visits: 742,
+    visitsChange: 34.8,
+    rating: 4.9,
+    ratingChange: 0.1,
+    notch: 64,
+    trend: [60, 72, 85, 81, 104, 118, 126, 140, 151, 166, 172, 190],
+  },
+  {
+    kind: "snooker",
+    visits: 538,
+    visitsChange: -3.2,
+    rating: 4.5,
+    ratingChange: -0.1,
+    notch: 47,
+    trend: [140, 136, 142, 131, 128, 135, 126, 130, 122, 127, 124, 121],
+  },
+  {
+    kind: "bowling",
+    visits: 1046,
+    visitsChange: 6.8,
+    rating: 4.7,
+    ratingChange: 0.1,
+    notch: 112,
+    trend: [220, 214, 236, 228, 240, 252, 247, 258, 250, 266, 261, 272],
+  },
+  {
+    kind: "gym",
+    visits: 2367,
+    visitsChange: 15.9,
+    rating: 4.8,
+    ratingChange: 0.2,
+    notch: 309,
+    trend: [420, 446, 431, 468, 492, 485, 510, 534, 528, 556, 571, 598],
+  },
+  {
+    kind: "court",
+    visits: 693,
+    visitsChange: 18.2,
+    rating: 4.6,
+    ratingChange: 0,
+    notch: 73,
+    trend: [118, 124, 131, 127, 142, 150, 146, 158, 166, 161, 172, 184],
+  },
+];
 
 /** Sample proof shown in the hero card and the WhatsApp demo. */
 export const sampleProof = {
@@ -282,87 +380,86 @@ export const placesContent = {
     "Cafés, turfs, courts and game nights. The spots you already go to, where every visit you prove adds to your Notch count.",
 } as const;
 
-export const neighbourhoodsContent = {
-  kicker: "Neighbourhoods",
-  title: (city: string) => `${city}, area by area.`,
-  description:
-    "Every city is a set of neighbourhoods, each with its own spots. Pick yours and go.",
-  areaOf: (city: string) => `Area in ${city}`,
-} as const;
-
-export const communityContent = {
-  kicker: "Every city",
-  title: "One platform. Countless local stories.",
-  description:
-    "Notchs connects people with the places they love and the people they meet there. We're starting in Ahmedabad and growing one city at a time.",
-  live: "Live now",
-  next: "Not here yet",
-  ask: "Want Notchs in your city?",
-  askBody:
-    "Pick it from the list and ask. Every request tells us where to go next.",
-} as const;
-
 export const collectContent = {
   kicker: "What you collect",
   title: "Status you earn, not buy.",
+  description:
+    "You already go out. Notchs turns every real visit into something you keep, show off and share.",
+  example: "Example",
   items: [
     {
+      kind: "count",
       title: "Notch count",
       body: "Every verified visit, counted month by month.",
+      why: "Proof of where you actually go",
     },
     {
+      kind: "rank",
       title: "City rank",
       body: "See where you stand in your city from your 3rd Notch.",
+      why: "Become a known regular in your city",
+      podium: [2, 1, 3],
     },
     {
+      kind: "badges",
       title: "Badges",
       body: "First Notch, Café Hopper, Night Owl, Regular and more.",
+      why: "Show the kind of person you are",
+      badges: ["First Notch", "Night Owl", "Café Hopper"],
     },
     {
+      kind: "card",
       title: "Notch Card",
       body: "Your month in one card, ready for your story.",
+      why: "A month worth posting",
+      month: "Your month",
     },
   ],
 } as const;
-
-/** "Build your month": a live Notch Card the visitor fills in themselves. */
-export const builderContent = {
-  title: "Build your month.",
-  description:
-    "Tap + for the places you'd go this month. Your Notch Card fills up as you go.",
-  month: "Your month",
-  countLabel: "Notchs",
-  empty: "Add a place to start your card.",
-  rankLocked: "City rank unlocks at your 3rd Notch",
-  rankOpen: "Ranked in your city",
-  mostly: "Mostly",
-  reset: "Start over",
-  add: "Add one",
-  remove: "Remove one",
-  preview: "Preview. Real cards use real Notchs.",
-} as const;
-
-/** Badges the builder can unlock, checked in order. */
-export const builderBadges = [
-  { name: "First Notch", rule: "Your first verified visit" },
-  { name: "Café Hopper", rule: "3 café Notchs in a month" },
-  { name: "Night Owl", rule: "2 snooker or bowling nights" },
-  { name: "Regular", rule: "5 Notchs at one kind of place" },
-  { name: "Explorer", rule: "4 different kinds of places" },
-] as const;
 
 export const saturdayContent = {
   kicker: "City Pulse",
   title: "What's happening around your city?",
   description:
     "One Saturday in Ahmedabad: tap a stop to fly there. Every pin is a place where a real visit becomes a Notch.",
-  noMapDescription:
-    "Pick your city to see what's happening there. More cities fill in as Notchs goes live.",
-  cityLabel: "Your city",
   credit: "© OpenStreetMap contributors",
+  /** Credit for the live map's tiles (OpenFreeMap requires all three). */
+  liveCredit: "OpenFreeMap © OpenMapTiles © OpenStreetMap",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  cluster: (count: number) => `${count} places here, zoom in`,
   cta: "Notch it here",
   mapAlt:
     "Map of Ahmedabad with Notchs stops in Thaltej, Navrangpura, Satellite, Prahladnagar and Bodakdev",
+} as const;
+
+/** The API's kinds of place, as people say them. */
+const placeKinds: Record<string, string> = {
+  cafe: "Café",
+  restaurant: "Restaurant",
+  bar: "Bar",
+  hotel: "Hotel",
+  turf_gym: "Turf or gym",
+  theatre: "Theatre",
+};
+
+/**
+ * The City Pulse map once real places are live (from the API). Cafés are
+ * highlighted and ranked; ranks are the API's, from real verified visits.
+ * Visit counts are never shown.
+ */
+export const placeMapContent = {
+  description: (city: string) =>
+    `The places on Notchs in ${city}, with cafés ranked by real verified visits. Tap a pin to see one.`,
+  descriptionUnranked: (city: string) =>
+    `The places on Notchs in ${city}. Tap a pin to see one.`,
+  mapAlt: (city: string) => `Map of ${city} with the places on Notchs`,
+  kind: (category: string) => placeKinds[category] ?? "Place",
+  newPlace: "New on Notchs",
+  pinLabel: (name: string, kind: string, area: string, rank: number | null) =>
+    `${name}, ${kind}, ${area}${rank ? `, ranked #${rank}` : ""}`,
+  rankNote: (rank: number, city: string) =>
+    `#${rank} café in ${city} by real visits in the last 30 days.`,
 } as const;
 
 /** Stops on the map. x and y are percentages across the map image. */
@@ -410,7 +507,7 @@ export const momentsContent = {
       caption: "Scan at the counter",
       sticker: "Notched · Kahwa House",
       image: photo(
-        "people-cafe-phone.jpg",
+        "people-cafe-phone.webp",
         "A hand holding a phone next to a coffee at a café table",
       ),
     },
@@ -418,7 +515,7 @@ export const momentsContent = {
       caption: "Bring the gang",
       sticker: "Notched · Riverside Turf",
       image: photo(
-        "people-friends.jpg",
+        "people-friends.webp",
         "Four friends laughing together outdoors",
       ),
     },
@@ -426,7 +523,7 @@ export const momentsContent = {
       caption: "Post the moment",
       sticker: "Notch #0145",
       image: photo(
-        "people-selfie-group.jpg",
+        "people-selfie-group.webp",
         "Three friends taking a selfie together on a phone",
       ),
     },
@@ -434,20 +531,20 @@ export const momentsContent = {
       caption: "Make a whole Saturday of it",
       sticker: "Notched · Lane Nine",
       image: photo(
-        "people-hangout.jpg",
+        "people-hangout.webp",
         "Friends hanging out and dancing in the evening sun",
       ),
     },
     {
       caption: "Share your Notch Card",
       sticker: "Your month · [N] Notchs",
-      image: photo("people-selfie.jpg", "Two friends smiling for a selfie"),
+      image: photo("people-selfie.webp", "Two friends smiling for a selfie"),
     },
     {
       caption: "See who's ahead",
       sticker: "#[N] in your city",
       image: photo(
-        "people-table-phones.jpg",
+        "people-table-phones.webp",
         "A group of friends at a table looking at their phones",
       ),
     },
@@ -456,17 +553,18 @@ export const momentsContent = {
 
 export const venuesContent = {
   kicker: "For venues",
-  title: "Pay for customers, not clicks.",
+  title: "Know who comes back.",
   description:
-    "A spare phone at your counter shows the code. You see who comes back, without ever seeing their phone number.",
+    "A spare phone at your counter shows the code. You see first-timers and regulars, and reward the ones who keep coming back, without ever seeing a phone number.",
   points: [
     "First-timers and regulars, every week",
-    "Totals only. Never names or phone numbers",
-    "Free for your first 3 months",
+    "A Notch Card that rewards your regulars",
+    "Totals only. Never phone numbers",
+    "Free for your first months",
   ],
-  cta: "Bring Notchs to your venue",
+  cta: "Apply for your venue",
   image: photo(
-    "cafe-lights.jpg",
+    "cafe-lights.webp",
     "Woven bamboo pendant lights glowing over a café",
   ),
 } as const;
@@ -485,7 +583,7 @@ export const faqContent = {
     },
     {
       q: "Who can see my Notchs?",
-      a: "Your profile is private by default. You choose what to share. Venues only see totals, never your name or number.",
+      a: "Your profile is private by default. You choose what to share. Venues only see totals, never your phone number.",
     },
     {
       q: "Why can't I just Notch from home?",
@@ -501,7 +599,7 @@ export const faqContent = {
     },
     {
       q: "How can a venue join?",
-      a: "Apply from the venue page. The Notchs team checks every venue, then emails a link to set your password. Your first 3 months are free.",
+      a: "Apply from the venue page. The Notchs team checks every venue, then emails a link to set your password. Your first months are free.",
     },
   ],
 } as const;
@@ -534,4 +632,54 @@ export const landingMetadata: Metadata = {
 
 export const footerContent = {
   signOff: "Built for every city",
+  columns: [
+    {
+      title: "Notchs",
+      links: [
+        { label: "About", href: routes.about },
+        { label: "Mission", href: routes.mission },
+        { label: "Contact", href: routes.contact },
+      ],
+    },
+    {
+      title: "Use Notchs",
+      links: [
+        { label: "For customers", href: routes.customers },
+        { label: "For venues", href: routes.venues },
+      ],
+    },
+    {
+      title: "Business",
+      links: [
+        { label: "Venue log in", href: routes.venueLogin },
+        {
+          label: "Apply for your venue",
+          href: `${routes.venueLogin}?view=apply`,
+        },
+      ],
+    },
+  ],
+} as const;
+
+/** Right under the hero: sends each visitor to their own page. */
+export const audienceContent = {
+  heading: "Who is Notchs for?",
+  cards: [
+    {
+      kicker: "For customers",
+      title: "Prove where you go. Get ranked.",
+      body: "Scan at the counter, send one WhatsApp message, and every real visit counts.",
+      cta: "How it works for you",
+      href: routes.customers,
+      ink: true,
+    },
+    {
+      kicker: "For venues",
+      title: "Know who comes back.",
+      body: "Pay for customers, not clicks. See first-timers and regulars, with zero work for your staff.",
+      cta: "How it works for venues",
+      href: routes.venues,
+      ink: false,
+    },
+  ],
 } as const;

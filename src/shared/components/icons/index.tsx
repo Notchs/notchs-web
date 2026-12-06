@@ -130,6 +130,23 @@ export function PlusIcon(props: IconProps) {
   );
 }
 
+/** A coffee cup: a café on the map. */
+export function CupIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeWidth={2} strokeLinecap="round" {...props}>
+      <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M12 3.5v2" />
+    </OutlineIcon>
+  );
+}
+
+export function MinusIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeWidth={2} strokeLinecap="round" {...props}>
+      <path d="M5 12h14" />
+    </OutlineIcon>
+  );
+}
+
 export function MenuIcon(props: IconProps) {
   return (
     <OutlineIcon strokeWidth={2} strokeLinecap="round" {...props}>
@@ -231,6 +248,90 @@ export function CheckIcon(props: IconProps) {
   return (
     <OutlineIcon strokeWidth={2.25} strokeLinecap="round" {...props}>
       <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </OutlineIcon>
+  );
+}
+
+export function HomeIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeLinecap="round" {...props}>
+      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
+    </OutlineIcon>
+  );
+}
+
+export function TrophyIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeLinecap="round" {...props}>
+      <path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0zM7.5 6H4.5a3 3 0 0 0 3 4.5M16.5 6h3a3 3 0 0 1-3 4.5M12 13.5V17M8.5 20h7M9.5 17h5v3h-5z" />
+    </OutlineIcon>
+  );
+}
+
+export function BellIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeLinecap="round" {...props}>
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4" />
+    </OutlineIcon>
+  );
+}
+
+export function UserIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeLinecap="round" {...props}>
+      <circle cx="12" cy="8.5" r="3.75" />
+      <path d="M4.5 20c.8-3.6 3.8-5.75 7.5-5.75s6.7 2.15 7.5 5.75" />
+    </OutlineIcon>
+  );
+}
+
+export function ChartIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeLinecap="round" {...props}>
+      <path d="M4 20h16M7 16v-4M12 16V8M17 16V5" />
+    </OutlineIcon>
+  );
+}
+
+export function BadgeIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeLinecap="round" {...props}>
+      <circle cx="12" cy="9" r="5" />
+      <path d="m8.5 12.5-1.5 7.5 5-2.5 5 2.5-1.5-7.5" />
+    </OutlineIcon>
+  );
+}
+
+export function CardIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeLinecap="round" {...props}>
+      <rect x="6" y="3" width="12" height="18" rx="2.5" />
+      <path d="M9 15h6M9 18h3" />
+    </OutlineIcon>
+  );
+}
+
+export function ScanIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeLinecap="round" {...props}>
+      <path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M7.5 12h9" />
+    </OutlineIcon>
+  );
+}
+
+export function ChatIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeLinecap="round" {...props}>
+      <path d="M12 4a8 8 0 0 0-6.9 12.05L4 20l4.05-1.07A8 8 0 1 0 12 4z" />
+      <path d="M9 11h6M9 14h3.5" />
+    </OutlineIcon>
+  );
+}
+
+export function StarIcon(props: IconProps) {
+  return (
+    <OutlineIcon strokeLinecap="round" {...props}>
+      <path d="m12 3.5 2.6 5.3 5.9.85-4.25 4.15 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.65l5.9-.85z" />
     </OutlineIcon>
   );
 }

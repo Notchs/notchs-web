@@ -69,7 +69,7 @@ function SignCard({
         {signArt[sign.key]}
       </div>
       <div className="flex flex-col gap-1">
-        <h2 className="m-0 text-base font-bold">{sign.name}</h2>
+        <h2 className="m-0 text-base font-semibold">{sign.name}</h2>
         <span className="text-sm text-muted">{sign.line}</span>
         <span className="font-mono text-xs text-muted">{sign.size}</span>
       </div>

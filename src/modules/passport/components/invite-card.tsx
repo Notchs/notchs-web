@@ -7,9 +7,7 @@ import { ApiError } from "@/shared/lib/api-client";
 import { profileContent as copy } from "../content";
 import { addInviter, getReferral } from "../lib/api";
 import { useLoad } from "../lib/use-load";
-
-const fieldStyles =
-  "min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-background px-3 text-[.9375rem] text-foreground";
+import { fieldClass } from "./ui";
 
 /** My invite code and Star Points, and who invited me (once, early on). */
 export function InviteCard() {
@@ -49,7 +47,7 @@ export function InviteCard() {
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-card p-4 md:p-6">
+    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-card p-4 sm:p-6">
       <h2 className="font-display text-lg font-extrabold">
         {copy.inviteTitle}
       </h2>
@@ -70,7 +68,7 @@ export function InviteCard() {
       <button
         type="button"
         onClick={copyLink}
-        className="min-h-12 cursor-pointer self-start rounded-full border-[1.5px] border-foreground px-6 font-bold"
+        className="min-h-12 cursor-pointer self-start rounded-full border-[1.5px] border-foreground px-6 font-semibold"
       >
         {copy.inviteCopy}
       </button>
@@ -95,12 +93,12 @@ export function InviteCard() {
                 autoCapitalize="none"
                 spellCheck={false}
                 maxLength={31}
-                className={fieldStyles}
+                className={`${fieldClass} flex-1`}
               />
               <button
                 type="submit"
                 disabled={busy || !code.trim()}
-                className="min-h-12 cursor-pointer rounded-full bg-foreground px-5 font-bold text-background disabled:cursor-default disabled:opacity-60"
+                className="min-h-12 cursor-pointer rounded-full bg-foreground px-5 font-semibold text-background disabled:cursor-default disabled:opacity-60"
               >
                 {copy.inviterSave}
               </button>

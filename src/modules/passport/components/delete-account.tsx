@@ -45,7 +45,7 @@ export function DeleteAccountCard() {
   return (
     <form
       onSubmit={submit}
-      className="flex flex-col gap-3 rounded-[20px] border border-[#ff5b35] bg-card p-4 md:p-6"
+      className="flex flex-col gap-3 rounded-[20px] border border-[#ff5b35] bg-card p-4 sm:p-6"
     >
       <h2 className="font-display text-lg font-extrabold">{copy.title}</h2>
       <ul className="list-disc space-y-1 pl-5 text-[.9375rem] text-muted">
@@ -72,7 +72,7 @@ export function DeleteAccountCard() {
         <button
           type="submit"
           disabled={!confirmed || busy}
-          className="min-h-12 cursor-pointer rounded-full bg-[#c2410c] px-6 font-bold text-white disabled:cursor-default disabled:opacity-50"
+          className="min-h-12 cursor-pointer rounded-full bg-[#c2410c] px-6 font-semibold text-white disabled:cursor-default disabled:opacity-50"
         >
           {busy ? copy.deleting : copy.confirm}
         </button>
@@ -82,7 +82,7 @@ export function DeleteAccountCard() {
             setOpen(false);
             setTyped("");
           }}
-          className="min-h-12 cursor-pointer rounded-full border-[1.5px] border-foreground px-6 font-bold"
+          className="min-h-12 cursor-pointer rounded-full border-[1.5px] border-foreground px-6 font-semibold"
         >
           {copy.cancel}
         </button>

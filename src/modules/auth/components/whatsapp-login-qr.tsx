@@ -25,7 +25,7 @@ export function WhatsAppLoginQr() {
         bgColor="#f5f3ec"
         fgColor="#0f0f14"
         imageSettings={{
-          src: "/brand/notchs-icon.svg",
+          src: "/brand/notchs-icon-volt.svg",
           height: 52,
           width: 52,
           excavate: true,

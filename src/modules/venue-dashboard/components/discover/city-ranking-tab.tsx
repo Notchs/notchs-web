@@ -47,7 +47,7 @@ export function CityRankingTab({ data }: { data: DiscoverResponse }) {
         <SideGrid>
           <Card className="gap-0 p-0">
             <div className="flex flex-col gap-1 px-4 pt-4 pb-2">
-              <h2 className="m-0 text-base font-bold">
+              <h2 className="m-0 text-base font-semibold">
                 {copy.rankingTitle(label, data.rankingPeriod)}
               </h2>
               <span className="text-[13px] text-muted">

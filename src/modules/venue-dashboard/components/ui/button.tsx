@@ -5,13 +5,11 @@ import { cn } from "@/shared/lib/cn";
 import { GuardedLink } from "./guarded-link";
 import { Icon, type IconName } from "./icon";
 
-const NOTCHED = "clip-notch pr-7 focus-visible:[clip-path:none]";
-
 const variants = {
-  primary: `bg-ink font-bold text-volt ${NOTCHED}`,
-  dark: `bg-ink text-paper hover:bg-graphite ${NOTCHED}`,
-  volt: `bg-volt font-bold text-ink ${NOTCHED}`,
-  paper: `bg-paper text-ink ${NOTCHED}`,
+  primary: "bg-ink font-semibold text-volt",
+  dark: "bg-ink text-paper hover:bg-graphite",
+  volt: "bg-volt font-semibold text-ink",
+  paper: "bg-paper text-ink",
   ghost: "shadow-[inset_0_0_0_1.5px_rgb(15_15_20/0.16)] hover:bg-ink/5",
   ghostOnInk:
     "shadow-[inset_0_0_0_1.5px_rgb(245_243_236/0.18)] hover:bg-paper/10",

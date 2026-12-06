@@ -22,7 +22,7 @@ export function Chip({
       type="button"
       aria-pressed={selected}
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg bg-card px-2.5 text-[13px] font-medium shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)] transition-colors duration-150 hover:bg-block",
+        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg bg-card px-2.5 text-[13px] font-normal shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)] transition-colors duration-150 hover:bg-block",
         selected && "bg-ink font-semibold text-paper shadow-none hover:bg-ink",
         className,
       )}

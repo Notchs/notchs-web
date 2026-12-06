@@ -6,7 +6,7 @@ import { DateRangeProvider } from "../../hooks/use-date-range";
 import { SessionProvider } from "../../hooks/use-session";
 import { ToastProvider } from "../../hooks/use-toast";
 import { VenueDraftProvider } from "../../hooks/use-venue-draft";
-import { jetbrainsMono } from "../../fonts";
+import { jetbrainsMono } from "@/shared/lib/mono-font";
 import { NavigationDrawerContext } from "./navigation-drawer";
 import { VenueSidebar } from "./venue-sidebar";
 

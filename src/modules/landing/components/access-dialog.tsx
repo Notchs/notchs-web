@@ -8,7 +8,7 @@ import { GlassGroup } from "@/shared/components/glass/glass-group";
 import { CloseIcon } from "@/shared/components/icons";
 
 import { accessDialogContent } from "../content";
-import { jetbrainsMono } from "../fonts";
+import { jetbrainsMono } from "@/shared/lib/mono-font";
 import { AccessQr } from "./access-qr";
 
 type AccessDialogProps = {

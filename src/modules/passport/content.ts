@@ -10,6 +10,7 @@ export const passportMetadata = privatePage("Your passport");
 export const notchsMetadata = privatePage("My Notchs");
 export const leaderboardMetadata = privatePage("Leaderboard");
 export const profileMetadata = privatePage("Profile");
+export const claimMetadata = privatePage("Claim a Notch");
 
 export const shellContent = {
   nav: {
@@ -20,11 +21,18 @@ export const shellContent = {
     profile: "Profile",
   },
   accountMenu: "Account menu",
+  notifications: {
+    label: "Notifications",
+    empty: "You’re all caught up.",
+    emptyBody: "News about your Notchs and rewards will show up here.",
+  },
   logOut: "Log out",
   loggingOut: "Logging out…",
   loading: "Loading your passport…",
   loadError: "We couldn’t load this.",
   retry: "Try again",
+  /** Shown only in mock mode (lib/config.ts). */
+  mockData: "Example data",
 };
 
 export const homeContent = {
@@ -38,6 +46,10 @@ export const homeContent = {
     places: "Places",
     points: "Points",
   },
+  /** "December": the month /me/home counts. */
+  thisMonth: (count: number) =>
+    count === 1 ? "Notch this month" : "Notchs this month",
+  allTime: "All time",
   rank: (city: string) => `in ${city} this month`,
   unranked: "Get your first Notch this month to join the leaderboard.",
   seeLeaderboard: "Leaderboard",
@@ -55,6 +67,18 @@ export const homeContent = {
     title: "Your Notchs",
     seeAll: "See all",
     empty: "No Notchs yet. Your first one shows up here.",
+  },
+  nextStep: {
+    kicker: "Next step",
+    progress: (visits: number, regularAt: number) => `${visits} / ${regularAt}`,
+    progressLabel: (visits: number, regularAt: number) =>
+      `${visits} of ${regularAt} visits to become the Regular`,
+    toGo: (left: number) =>
+      `${left} more ${left === 1 ? "visit" : "visits"} to become the Regular here.`,
+  },
+  unnotched: {
+    kicker: "Unnotched",
+    trending: "Trending this week",
   },
   next: {
     title: "Get your next Notch",
@@ -80,9 +104,29 @@ export const notchsContent = {
   points: "Points",
   more: "Show more",
   colours: "Each kind of place keeps its colour.",
+  views: {
+    label: "Show my Notchs",
+    all: "All",
+    places: "By place",
+    locations: "By location",
+  },
+  /** Places and locations have nothing until the first Notch. */
+  noPlaces: "No places yet. Scan a Notchs QR at a counter to start.",
+  kind: (label: string, places: string, visits: string) =>
+    `${label} · ${places} · ${visits}`,
+  visits: (n: number) => (n === 1 ? "1 visit" : `${n} visits`),
+  places: (n: number) => (n === 1 ? "1 place" : `${n} places`),
+  notchs: (n: number) => (n === 1 ? "1 Notch" : `${n} Notchs`),
+  firstLast: (first: string, last: string) =>
+    first === last ? `on ${first}` : `first ${first} · last ${last}`,
+  city: (name: string, notchs: string, places: string) =>
+    `${name} · ${notchs} · ${places}`,
+  otherAreas: "Other areas",
 };
 
 export const claimsContent = {
+  add: "Add Notch",
+  back: "My Notchs",
   title: "Missed a Notch?",
   body: "If the counter phone wasn’t working, send us your bill instead. We check it and add the Notch. It works on the day of your visit only.",
   search: "Find the place",
@@ -133,6 +177,25 @@ export const leaderboardContent = {
   decaying: (percent: number, day: string | null) =>
     `${percent === 0 ? "Your points don’t count for rank right now" : `Only ${percent}% of your points count for rank right now`}. Your next Notch brings them all back${day ? `; it drops again on ${day}` : ""}.`,
   pointsLabel: "points",
+  kicker: "Leaderboard",
+  standingLabel: "Your rank",
+  standingPeriod: (period: "month" | "all", city: string) =>
+    `${period === "month" ? "This month" : "All time"} in ${city}`,
+  belowTop: (seenAs: string) => `Below the top 50 for now. ${seenAs}`,
+  nobodyYet: "Nobody has a Notch this month yet.",
+  toNext: (points: number, rank: number) => `${points} points to #${rank}`,
+  nextPoints: (points: number) => `${points} pts`,
+  seeMe: "See me in the list",
+  podium: "Top 3",
+  podiumPoints: (points: number) => `${points} points`,
+  youShort: "You",
+  nameHidden: "Name hidden",
+  columns: { rank: "Rank", name: "Name", points: "Points" },
+  firstOfMonth: "The first Notch of the month puts you at #1.",
+  goProfile: "Go to Profile",
+  count: (total: string, city: string, period: "month" | "all") =>
+    `${total} ${total === "1" ? "person" : "people"} ranked in ${city} ${period === "month" ? "this month" : "of all time"} · top 50 shown`,
+  howTitle: "How ranking works",
 };
 
 export const inactivityContent = {
@@ -158,32 +221,88 @@ export const deleteContent = {
 
 export const profileContent = {
   title: "Profile",
+  kicker: "Your profile",
+  noName: "Your profile",
+  location: (city: string | null, area: string | null) =>
+    [area, city].filter(Boolean).join(", "),
+  memberSince: (month: string) => `Member since ${month}`,
+  foundingMember: (no: number) => `Founding member #${no}`,
+  edit: {
+    title: "Edit profile",
+    theme: "Theme",
+    themes: { light: "Light", dark: "Dark" },
+    nothingChanged: "Nothing to save yet.",
+  },
   name: "Name",
   area: (city: string | null) => (city ? `Area in ${city}` : "Area"),
   chooseArea: "Choose your area",
+  instagramTitle: "Instagram",
   instagram: "Instagram (optional)",
   instagramPlaceholder: "@yourname",
-  showInstagram: "Show my Instagram to places I visit",
+  instagramNone: "No Instagram added. Add it in Edit profile.",
+  showInstagram: "Show my Instagram to venues",
   showInstagramNote:
     "Off by default. Places never see your name or number, only this if you turn it on.",
-  phoneNote: "WhatsApp number: the one you log in with. Never shown to venues.",
+  showInstagramFailed: "Couldn’t change that. Try again.",
   save: "Save",
   saving: "Saving…",
   saved: "Saved.",
   saveFailed: "Couldn’t save. Try again.",
-  phoneTitle: "Changed your WhatsApp number?",
+  photo: {
+    alt: "Your profile picture",
+    add: "Add photo",
+    change: "Change photo",
+    remove: "Remove photo",
+    removeQuestion: "Remove your photo?",
+    removeYes: "Remove",
+    cancel: "Cancel",
+    previewAlt: "Your new photo, as it will show",
+    use: "Use this photo",
+    uploading: "Uploading…",
+    removing: "Removing…",
+    hint: "JPG, PNG or WebP, up to 5 MB. It shows as a circle.",
+    wrongType: "Choose a JPG, PNG or WebP picture.",
+    tooBig: "That picture is over 5 MB. Choose a smaller one.",
+    failed: "Couldn’t save your photo. Try again.",
+  },
+  phoneLabel: "WhatsApp number",
+  phoneNote:
+    "The number you log in with. Only you see it here; venues never do.",
+  phoneTitle: "Change your WhatsApp number",
   phoneBody:
-    "Move your Notchs, rank and passport to your new number. You’ll get a code to send from it.",
+    "Move your Notchs, rank and passport to your new number. You’ll get a message to send from it.",
   phoneStart: "Change number",
   phoneStarting: "Getting a code…",
-  phoneSend: (message: string) =>
-    `From your new number, send “${message}” to Notchs on WhatsApp.`,
+  phoneSend:
+    "Open WhatsApp on your new number and send this message within 10 minutes:",
+  phoneCopy: "Copy message",
+  phoneCopied: "Copied.",
+  phoneCopyFailed: "Couldn’t copy. Type the message instead.",
   phoneOpen: "Open WhatsApp",
-  phoneExpires: (time: string) =>
-    `The code works once, until ${time}. Notchs replies on the new number when it’s done.`,
+  phoneTimeLeft: (time: string) => `Time left: ${time}`,
+  phoneExpired: "This code has expired. Get a new one.",
+  phoneAgain: "Get a new code",
+  phoneAfter:
+    "After you send it, your login moves to the new number. Then refresh this page.",
+  phoneRefresh: "Refresh",
   phoneNoLink: "Notchs’ WhatsApp number isn’t set up yet. Try again later.",
-  phoneTooMany: "Too many codes. Please try again in 15 minutes.",
   phoneFailed: "Couldn’t get a code. Try again.",
+  birthday: {
+    title: "Birthday",
+    none: "You haven’t added your birthday.",
+    add: "Add your birthday",
+    label: "Date of birth",
+    range: (range: string) => `Age group ${range}`,
+    adult: (date: string) => `18+ confirmed on ${date}`,
+    edit: "Edit",
+    remove: "Remove",
+    removeQuestion: "Remove your birthday?",
+    removeYes: "Remove",
+    save: "Save birthday",
+    saving: "Saving…",
+    cancel: "Cancel",
+    failed: "Couldn’t save your birthday. Try again.",
+  },
   inviteTitle: "Invite friends",
   inviteBody:
     "Get 50 Star Points for each friend who joins with your code and gets their first Notch at a Notchs place.",

@@ -110,7 +110,7 @@ export function CitySelector({ className, align = "end" }: CitySelectorProps) {
         aria-expanded={open}
         aria-label={`${cityContent.trigger}: ${city.name}`}
         onClick={() => (open ? close() : setOpen(true))}
-        className="relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[.9375rem] font-medium transition-colors duration-150 hover:text-foreground"
+        className="relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[.9375rem] font-normal transition-colors duration-150 hover:text-foreground"
       >
         <MapPinIcon className="size-4.5" />
         {city.name}
@@ -127,7 +127,7 @@ export function CitySelector({ className, align = "end" }: CitySelectorProps) {
           role="dialog"
           aria-label={cityContent.trigger}
           className={cn(
-            "absolute top-full z-50 mt-2 w-72 animate-pop rounded-[20px] glass p-2 text-foreground",
+            "absolute top-full z-50 mt-2 w-72 animate-pop rounded-[20px] glass p-2 text-foreground [--glass-fill:color-mix(in_srgb,var(--glass-solid)_94%,transparent)]",
             align === "end" ? "right-0" : "left-0",
           )}
         >
@@ -186,7 +186,7 @@ export function CitySelector({ className, align = "end" }: CitySelectorProps) {
                           )}
                         >
                           <span className="flex flex-col">
-                            <span className="font-medium">{option.name}</span>
+                            <span className="font-normal">{option.name}</span>
                             <span className="text-xs text-muted">
                               {option.state}
                             </span>
