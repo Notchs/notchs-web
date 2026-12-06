@@ -29,6 +29,7 @@ The app runs at [http://localhost:3000](http://localhost:3000).
 | `npm run typecheck`    | Type-check without emitting files |
 | `npm run format`       | Format the codebase with Prettier |
 | `npm run format:check` | Verify formatting                 |
+| `npm run cf:preview`   | Build for Cloudflare and run it locally |
 
 ## Project structure
 
@@ -69,3 +70,14 @@ Only the live site (Netlify production) is public. Every other Netlify build, me
 - Set `TEAM_USERNAME` and `TEAM_PASSWORD` in Netlify for the **Deploy Previews** and **Branch deploys** contexts only. Until they are set, test links stay locked.
 - Locally the site is public. Run with `SITE_ACCESS=team` plus the two variables to try the login.
 - `src/proxy.ts` runs `guardTeamAccess` first. Keep it first when adding more proxy logic.
+
+## Cloudflare
+
+The site is moving from Netlify to Cloudflare Workers, built with [OpenNext](https://opennext.js.org/cloudflare). Until the domain moves, both hosts work: `netlify.toml` stays as it is.
+
+- **Who is public:** a Cloudflare build is the live site only when built from `main`. Every other branch, or a build that doesn't say its branch, is a team build (`siteAccess()` in `next.config.ts`).
+- **Builds:** Cloudflare Workers Builds, connected to this repository. Worker name `notchs-web` (must match `wrangler.jsonc`). Build command `npm run cf:build`; deploy command (for `main`) `npm run cf:deploy`; preview command (other branches) `npm run cf:upload`. The last two refuse to run anywhere else, so nobody deploys from their own machine.
+- **Build variables** (Settings → Build → Variables and secrets): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. They are built into the site.
+- **Secrets** (Settings → Variables and Secrets, type Secret): `TEAM_USERNAME`, `TEAM_PASSWORD`, `API_PROXY_SECRET` (the API's `PROXY_SECRET`). Never in code or `wrangler.jsonc`.
+- **Storage:** R2 bucket `notchs-web-cache` (for `"use cache"`); the background-refresh Durable Object is created on deploy. `next/image` uses Cloudflare Images.
+- **Try it locally:** `npm run cf:preview` builds the site and runs it in Cloudflare's runtime on <http://localhost:8787>. OpenNext doesn't fully support Windows, so a problem seen only there may be local; check it on a preview link.
