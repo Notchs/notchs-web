@@ -99,7 +99,11 @@ function DeckCard({
       <div className="absolute top-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 text-sm font-semibold text-paper">
         {venue.label}
       </div>
-      <div className="absolute inset-x-3 bottom-3">
+      {/* Only the front card shows its proof; side cards would clip it. */}
+      <div
+        aria-hidden={!front}
+        className={`absolute inset-x-3 bottom-3 transition-opacity duration-(--deck-speed) ease-notch motion-reduce:transition-none ${front ? "" : "opacity-0"}`}
+      >
         <div className="rounded-2xl bg-ink p-4 pt-6 text-paper notch-lg">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p className="flex items-center gap-2 font-display text-lg font-extrabold tracking-[-.02em] text-volt sm:text-xl">
@@ -274,6 +278,20 @@ export function HeroShowcase() {
       onPointerCancel={onPointerEnd}
       onKeyDown={onKeyDown}
     >
+      {/* Volt spark lines off the front card's top-right corner. */}
+      <svg
+        viewBox="0 0 40 40"
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-8 right-[calc(18.75%-2.75rem)] z-40 size-10 text-btn sm:-top-10 sm:right-[calc(18.75%-3.25rem)] sm:size-12 lg:right-[calc(22.5%-3.25rem)]"
+      >
+        <path
+          d="M6 24 5 11M13 28l10-12M17 35l13-2"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+      </svg>
       <div className="relative size-full [--fan-step:22.5%] lg:[--fan-step:29%]">
         {deck.map(({ place, slideIndex }) => (
           <div

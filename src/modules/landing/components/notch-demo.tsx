@@ -101,7 +101,7 @@ export function NotchDemo() {
     );
 
   return (
-    <div className="relative grid reveal gap-10 overflow-hidden rounded-3xl bg-ink p-5 py-9 text-paper sm:gap-12 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16 lg:p-14 lg:pr-20">
+    <div className="relative grid reveal gap-10 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16 lg:px-6">
       <div className="relative">
         <SectionHeading
           kicker={howItWorksContent.kicker}
@@ -111,7 +111,6 @@ export function NotchDemo() {
             </span>
           ))}
           description={howItWorksContent.description}
-          onInk
         />
 
         {/* The steps: icons joined by arrows. The current one lights up. */}
@@ -127,7 +126,9 @@ export function NotchDemo() {
                     <ArrowRightIcon
                       className={cn(
                         "size-4 transition-colors duration-300",
-                        done || current ? "text-paper" : "text-paper/35",
+                        done || current
+                          ? "text-foreground"
+                          : "text-foreground/35",
                       )}
                     />
                   </li>
@@ -143,10 +144,10 @@ export function NotchDemo() {
                       className={cn(
                         "grid size-14 place-items-center rounded-full border-2 transition-colors duration-300 sm:size-16",
                         current
-                          ? "border-volt bg-volt/10 text-volt"
+                          ? "border-ink bg-ink text-volt in-light:border-volt in-light:bg-volt/10"
                           : done
-                            ? "border-paper/60 text-paper"
-                            : "border-paper/20 text-paper/70 group-hover:border-paper/50",
+                            ? "border-foreground/60 text-foreground"
+                            : "border-foreground/20 text-foreground/70 group-hover:border-foreground/50",
                       )}
                     >
                       <Icon className="size-6 sm:size-7" />
@@ -180,7 +181,7 @@ export function NotchDemo() {
         <svg
           aria-hidden="true"
           viewBox="0 0 40 40"
-          className="absolute -top-8 -right-8 size-12 text-volt"
+          className="absolute -top-8 -right-8 size-12 text-ink in-light:text-volt"
           fill="none"
           stroke="currentColor"
           strokeWidth={3.5}

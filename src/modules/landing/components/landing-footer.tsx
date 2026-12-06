@@ -1,14 +1,29 @@
 import Link from "next/link";
 
+import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { BrandLockup } from "@/shared/components/brand/brand-lockup";
-import { SiteFooter } from "@/shared/components/layout/site-footer";
+import {
+  InstagramIcon,
+  LinkedInIcon,
+  YouTubeIcon,
+} from "@/shared/components/icons";
 
 import { closingContent, footerContent } from "../content";
 import { withBase } from "../lib/link-base";
 import { AccessButton } from "./access-button";
 
-/** Closing call to action, page links, then the shared socials footer. */
+const socials = [
+  {
+    label: "Instagram",
+    href: siteConfig.social.instagram,
+    Icon: InstagramIcon,
+  },
+  { label: "YouTube", href: siteConfig.social.youtube, Icon: YouTubeIcon },
+  { label: "LinkedIn", href: siteConfig.social.linkedin, Icon: LinkedInIcon },
+];
+
+/** Closing call to action, then an Ink footer card with links and socials. */
 export function LandingFooter({
   linkBase = "",
 }: {
@@ -32,52 +47,92 @@ export function LandingFooter({
         </div>
       </section>
 
-      <div className="border-t border-line">
-        <div className="mx-auto grid max-w-[1440px] gap-10 px-gutter py-12 sm:py-16 lg:grid-cols-[1.2fr_3fr] lg:gap-16">
-          <div className="flex flex-col gap-3 max-sm:items-center max-sm:text-center">
-            <BrandLockup
-              className="h-6.5 self-start max-sm:self-center"
-              role="img"
-              aria-hidden={false}
-              aria-label={siteConfig.name}
-            />
-            <p className="max-w-[30ch] text-[.9375rem] leading-relaxed text-muted">
-              {siteConfig.description}
-            </p>
-            <p className="text-sm font-semibold">{footerContent.signOff}</p>
-          </div>
-          <nav
-            aria-label="Footer"
-            className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3"
-          >
-            {footerContent.columns.map((column) => (
-              <div
-                key={column.title}
-                className="flex flex-col gap-2 max-sm:items-center max-sm:text-center"
-              >
-                <p className="text-xs font-semibold tracking-[.14em] text-muted uppercase">
-                  {column.title}
+      <div className="mx-auto max-w-[1440px] px-gutter pb-5 sm:pb-8">
+        <footer className="relative overflow-hidden rounded-3xl bg-ink text-paper [--logo-mark:var(--volt)]">
+          <div className="relative">
+            <div className="grid gap-10 py-12 sm:py-14 lg:grid-cols-[auto_1fr] lg:gap-0">
+              <div className="flex flex-col gap-4 max-sm:items-center max-sm:text-center lg:border-r lg:border-white/12 lg:pr-16">
+                <BrandLockup
+                  className="h-7 self-start max-sm:self-center"
+                  role="img"
+                  aria-hidden={false}
+                  aria-label={siteConfig.name}
+                />
+                <p className="max-w-[30ch] text-[.9375rem] leading-relaxed text-paper/70">
+                  {siteConfig.description}
                 </p>
-                <ul className="flex flex-col">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        href={withBase(link.href, linkBase)}
-                        className="inline-flex min-h-11 items-center text-[.9375rem] font-normal transition-colors duration-150 hover:text-muted"
+                <ul
+                  aria-label={footerContent.socialLabel}
+                  className="mt-2 flex gap-3"
+                >
+                  {socials.map(({ label, href, Icon }) => (
+                    <li key={label}>
+                      <a
+                        href={href}
+                        aria-label={label}
+                        target="_blank"
+                        rel="noopener"
+                        className="inline-flex size-11 items-center justify-center rounded-full bg-white/4 text-paper ring-1 ring-white/12 transition-colors duration-150 hover:bg-volt hover:text-ink hover:ring-volt"
                       >
-                        {link.label}
-                      </Link>
+                        <Icon className="size-5" />
+                      </a>
                     </li>
                   ))}
                 </ul>
               </div>
-            ))}
-          </nav>
-        </div>
-      </div>
 
-      <div className="mx-auto max-w-[1440px]">
-        <SiteFooter />
+              <nav
+                aria-label="Footer"
+                className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:pl-16"
+              >
+                {footerContent.columns.map((column) => (
+                  <div
+                    key={column.title}
+                    className="flex flex-col gap-2 max-sm:items-center max-sm:text-center"
+                  >
+                    <p className="text-xs font-semibold tracking-[.14em] text-paper/60 uppercase">
+                      {column.title}
+                    </p>
+                    <ul className="flex flex-col">
+                      {column.links.map((link) => (
+                        <li key={link.label}>
+                          <Link
+                            href={withBase(link.href, linkBase)}
+                            className="inline-flex min-h-11 items-center text-[.9375rem] font-normal transition-colors duration-150 hover:text-volt"
+                          >
+                            {link.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </nav>
+            </div>
+
+            <div className="flex flex-col items-center justify-between gap-2 border-t border-white/12 py-5 text-[.8125rem] text-paper/70 sm:flex-row">
+              <p>
+                © {siteConfig.copyrightYear} {siteConfig.name}™.{" "}
+                {footerContent.rights}
+              </p>
+              <span className="flex items-center gap-3">
+                <Link
+                  href={routes.privacy}
+                  className="inline-flex min-h-11 items-center underline-offset-4 hover:text-paper hover:underline"
+                >
+                  Privacy
+                </Link>
+                <span aria-hidden="true" className="h-3.5 w-px bg-white/25" />
+                <Link
+                  href={routes.terms}
+                  className="inline-flex min-h-11 items-center underline-offset-4 hover:text-paper hover:underline"
+                >
+                  Terms
+                </Link>
+              </span>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   );
