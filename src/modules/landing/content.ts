@@ -230,6 +230,12 @@ export const heroContent = {
   description:
     "A free passport for your city. Visit, scan on WhatsApp, get your monthly Notch Card. No app.",
   sampleNote: "Example",
+  /** Chips under the button: the loop in three words. */
+  steps: [
+    { icon: "scan", title: "Scan", body: "At the counter" },
+    { icon: "visit", title: "Visit", body: "New places" },
+    { icon: "collect", title: "Collect", body: "Your Notch Card" },
+  ],
 } as const;
 
 export const steps = [
@@ -563,10 +569,34 @@ export const venuesContent = {
     "Free for your first months",
   ],
   cta: "Apply for your venue",
-  image: photo(
-    "cafe-lights.webp",
-    "Woven bamboo pendant lights glowing over a café",
-  ),
+  /** Photo collage beside the pitch: one photo per kind of venue. */
+  stackLabel: "Places that use Notchs",
+  photos: [
+    {
+      label: "Cafés",
+      icon: "cafe",
+      image: photo(
+        "cafe-lights.webp",
+        "Woven bamboo pendant lights glowing over a café",
+      ),
+    },
+    {
+      label: "Courts",
+      icon: "court",
+      image: photo(
+        "pickleball-courts.webp",
+        "Rows of blue pickleball courts seen from above",
+      ),
+    },
+    {
+      label: "Snooker",
+      icon: "snooker",
+      image: photo(
+        "snooker-indoor.webp",
+        "A green snooker table in a quiet indoor room",
+      ),
+    },
+  ],
 } as const;
 
 export const faqContent = {
@@ -631,7 +661,8 @@ export const landingMetadata: Metadata = {
 };
 
 export const footerContent = {
-  signOff: "Built for every city",
+  rights: "All rights reserved.",
+  socialLabel: "Notchs on social media",
   columns: [
     {
       title: "Notchs",

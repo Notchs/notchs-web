@@ -245,6 +245,22 @@
   --notch-d: 17px;
 }
 
+/* Photos ease from a slight zoom to their normal size as they scroll through
+   the screen. Browsers without scroll-driven animations show them still. */
+@keyframes scroll-zoom {
+  from {
+    scale: 1.18;
+  }
+}
+
+@utility scroll-zoom {
+  @supports (animation-timeline: view()) {
+    animation: scroll-zoom linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 60%;
+  }
+}
+
 /* Fades content up as it scrolls into view. Browsers without scroll-driven
    animations simply show it. */
 @utility reveal {
