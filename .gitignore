@@ -63,3 +63,8 @@ next-env.d.ts
 
 # Lighthouse reports from the SEO quality bar (CLAUDE.md §3)
 lh.json
+
+# Cloudflare (OpenNext build output, local Wrangler state and local vars)
+.open-next/
+.wrangler/
+.dev.vars

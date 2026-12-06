@@ -6,16 +6,39 @@ import { env } from "./src/config/env";
 /** Icons and images change rarely, so browsers may keep them for a week. */
 const WEEK_CACHE = [{ key: "Cache-Control", value: "public, max-age=604800" }];
 
+/** The branch whose Cloudflare build is the live site. */
+const CLOUDFLARE_PRODUCTION_BRANCH = "main";
+
 /**
- * Who may open this build: "public" on the live site, "team" on every Netlify
- * test link (deploy previews and branch deploys), which then asks for the team
- * login (see src/proxy.ts). Netlify sets NETLIFY and CONTEXT during its builds.
+ * Where this build will run. Netlify sets NETLIFY during its builds;
+ * Cloudflare Workers Builds sets WORKERS_CI and WORKERS_CI_BRANCH.
+ */
+function hosting() {
+  if (process.env.WORKERS_CI === "1") return "cloudflare";
+  if (process.env.NETLIFY === "true") return "netlify";
+  return "local";
+}
+
+const HOSTING = hosting();
+
+/**
+ * Who may open this build: "public" on the live site, "team" on every test
+ * link, which then asks for the team login (see src/proxy.ts).
+ * - Netlify: public only for the production deploy (CONTEXT).
+ * - Cloudflare: public only when built from `main`; every other branch, or a
+ *   build that doesn't say its branch, is a team build.
+ * - Your own machine: public, so `npm run dev` just works.
  * Set SITE_ACCESS to override, e.g. SITE_ACCESS=team to try the login locally.
  */
 function siteAccess() {
   if (process.env.SITE_ACCESS) return process.env.SITE_ACCESS;
-  if (process.env.NETLIFY === "true") {
+  if (HOSTING === "netlify") {
     return process.env.CONTEXT === "production" ? "public" : "team";
+  }
+  if (HOSTING === "cloudflare") {
+    return process.env.WORKERS_CI_BRANCH === CLOUDFLARE_PRODUCTION_BRANCH
+      ? "public"
+      : "team";
   }
   return "public";
 }
@@ -44,7 +67,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Fixed at build time, so the live site can never switch to "team" at runtime.
-  env: { SITE_ACCESS },
+  env: { SITE_ACCESS, HOSTING },
   images: {
     // AVIF where the browser supports it (smallest), WebP otherwise.
     formats: ["image/avif", "image/webp"],

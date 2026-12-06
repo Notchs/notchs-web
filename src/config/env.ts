@@ -19,4 +19,9 @@ export const env = {
     process.env.SITE_ACCESS === "public"
       ? ("public" as const)
       : ("team" as const),
+  /** Where this build runs: "cloudflare", "netlify" or "local". Set by next.config.ts. */
+  hosting:
+    process.env.HOSTING === "cloudflare" || process.env.HOSTING === "netlify"
+      ? process.env.HOSTING
+      : ("local" as const),
 } as const;
