@@ -11,6 +11,11 @@
     "binding": "ASSETS",
   },
   "compatibility_date": "2026-11-20",
+  // No public copy of the live site at notchs-web.<account>.workers.dev: only
+  // www.notchs.com serves it. Preview links (other branches) keep working and
+  // ask for the team login.
+  "workers_dev": false,
+  "preview_urls": true,
   // nodejs_compat: Next.js needs Node APIs. global_fetch_strictly_public: the
   // server may fetch only public addresses, never the Worker's own network.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
