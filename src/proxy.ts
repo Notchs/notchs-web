@@ -59,6 +59,10 @@ function proxyToApi(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.delete(PROXY_SECRET_HEADER);
   headers.delete(PROXY_CLIENT_IP_HEADER);
+  // The API must get its own address as Host, not this site's. On Cloudflare
+  // the browser's Host would be passed on, and the API's Cloudflare refuses a
+  // request whose Host doesn't match (error 1003).
+  headers.delete("host");
   const visitor = CLIENT_IP_HEADER && request.headers.get(CLIENT_IP_HEADER);
   if (serverEnv.apiProxySecret && visitor) {
     headers.set(PROXY_SECRET_HEADER, serverEnv.apiProxySecret);
