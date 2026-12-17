@@ -1,5 +1,5 @@
 /** Date ranges the dashboard can show. */
-export type DateRangeKey = "7d" | "30d";
+export type DateRangeKey = "month" | "7d" | "30d";
 
 /** ISO 8601 timestamp with its IST offset, as the API will send it. */
 export type IsoDateTime = string;
@@ -35,8 +35,30 @@ export type VenueNotification = {
   read: boolean;
 };
 
+export type VenueTrial = {
+  daysLeft: number;
+  startedOn: string;
+  endsOn: string;
+  /** With its year, where the date stands alone. */
+  endsOnLong: string;
+  percentUsed: number;
+};
+
+/** What the sidebar badges and the trial line need, on every page. */
+export type VenueAccount = {
+  /** False once Notchs is off here: no notching, and the numbers are hidden. */
+  active: boolean;
+  trial: VenueTrial | null;
+  /** Since the venue joined. */
+  soFar: { visits: number; sales: number };
+  waitingCodes: number;
+  hasNewCard: boolean;
+};
+
 export type SessionResponse = {
   session: VenueSession;
+  /** Missing while the API can't send it: no badges and no trial line then. */
+  account?: VenueAccount;
   notifications: VenueNotification[];
   ranges: DateRangeOption[];
 };

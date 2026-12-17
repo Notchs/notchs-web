@@ -77,6 +77,14 @@ export const venueRoutes = {
   reviews: `${dashboardBase}/reviews`,
   discover: `${dashboardBase}/discover`,
   rewards: `${dashboardBase}/rewards`,
+  /** Counter staff enter a customer's 4-digit reward code here. */
+  verify: `${dashboardBase}/verify`,
+  revenue: `${dashboardBase}/revenue`,
+  /** The venue's tile on the Notchs map. */
+  listing: `${dashboardBase}/listing`,
+  complaints: `${dashboardBase}/complaints`,
+  /** Phones only: every page that isn't in the tab bar. */
+  more: `${dashboardBase}/more`,
   counter: `${dashboardBase}/counter`,
   counterSigns: `${dashboardBase}/counter/signs`,
   billing: `${dashboardBase}/billing`,

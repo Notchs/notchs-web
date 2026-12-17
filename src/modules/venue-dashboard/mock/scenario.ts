@@ -13,6 +13,10 @@ export type ScenarioPage =
   | "reviews"
   | "discover"
   | "rewards"
+  | "verify"
+  | "revenue"
+  | "listing"
+  | "complaints"
   | "counter"
   | "venue-page"
   | "team"
@@ -22,14 +26,21 @@ export type ScenarioPage =
 const MOCK_LATENCY_MS = 350;
 const COMMON_STATES = ["Loading", "Error"] as const;
 
+/** Notchs has stopped here. Set on Overview; every page follows it. */
+export const NOTCHS_OFF = "Notchs off";
+
 const pageStates: Record<ScenarioPage, readonly string[]> = {
-  overview: ["First days", "Counter off"],
+  overview: ["First days", "Counter off", NOTCHS_OFF],
   customers: ["Empty"],
   visits: ["Card not ready"],
   analytics: [],
   reviews: ["No ratings yet"],
   discover: ["Map error"],
   rewards: ["Not available yet"],
+  verify: [],
+  revenue: [],
+  listing: [],
+  complaints: [],
   counter: ["Offline", "Not paired"],
   "venue-page": [],
   team: ["Not available yet"],

@@ -1,11 +1,20 @@
-import type { ActivitySeries, DateRangeKey, DateRangeOption } from "../types";
+import type {
+  ActivitySeries,
+  CityStanding,
+  DateRangeKey,
+  DateRangeOption,
+  VenueTrial,
+} from "../types";
 
-/** Every example timestamp is relative to this moment. */
+/** "Now" on the main screens: the example venue's trial ends on 14 Jan. */
+export const MOCK_NOW = "2026-12-16T12:33:30+05:30";
+/** "Now" for the older example guests, reviews and analytics. */
 export const MOCK_AS_OF = "2026-11-01T18:13:00+05:30";
 export const MOCK_VENUE_NAME = "Kahwa House";
 export const MOCK_COUNTER_NAME = "Till phone";
 
 export const dateRanges: DateRangeOption[] = [
+  { key: "month", label: "November 2026", comparisonLabel: "vs October" },
   { key: "7d", label: "Last 7 days", comparisonLabel: "vs previous 7 days" },
   { key: "30d", label: "Last 30 days", comparisonLabel: "vs previous 30 days" },
 ];
@@ -31,7 +40,83 @@ const series30 = (value: (index: number) => number) =>
 const growingVisits = (index: number) =>
   WEEK_VISITS[(index + 5) % 7] * (0.78 + index * 0.009);
 
+/** November, day by day. Every November total on every screen comes from here. */
+const NOVEMBER_VISITS = [
+  11, 5, 7, 8, 9, 11, 13, 12, 7, 8, 9, 10, 11, 14, 13, 8, 8, 10, 11, 11, 15, 14,
+  9, 9, 10, 11, 12, 15, 13, 8,
+];
+const NOVEMBER_NEW = [
+  5, 3, 3, 3, 4, 5, 6, 5, 3, 3, 4, 4, 4, 6, 5, 3, 3, 4, 4, 5, 6, 5, 4, 4, 4, 4,
+  5, 6, 5, 3,
+];
+const total = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+export const novemberWeeks = [
+  ["1–7 Nov", 0, 7],
+  ["8–14", 7, 14],
+  ["15–21", 14, 21],
+  ["22–28", 21, 28],
+  ["29–30", 28, 30],
+].map(([label, from, to]) => ({
+  label: String(label),
+  visits: total(NOVEMBER_VISITS.slice(Number(from), Number(to))),
+  newVisits: total(NOVEMBER_NEW.slice(Number(from), Number(to))),
+  partial: Number(to) - Number(from) < 7,
+}));
+
+export const november = {
+  visits: total(NOVEMBER_VISITS),
+  newCustomers: total(NOVEMBER_NEW),
+  customers: 214,
+  returningPeople: 86,
+  rewardsGiven: 18,
+  pointsSpent: 820,
+  rewardsCost: 538,
+};
+
+export const AVERAGE_BILL = 240;
+export const POINTS_HELD = 4860;
+export const GUESTS_WITH_POINTS = 187;
+
+export const trial: VenueTrial = {
+  daysLeft: 29,
+  startedOn: "14 Oct",
+  endsOn: "14 Jan",
+  endsOnLong: "14 Jan 2027",
+  percentUsed: 68,
+};
+
+export const standing: CityStanding = {
+  topPercent: 12,
+  rank: 7,
+  of: 58,
+  move: 2,
+  city: "Ahmedabad",
+  category: "cafés",
+};
+
+/** Since the venue joined: October, November and December so far. */
+export const soFar = { october: 264, november: november.visits, december: 165 };
+export const soFarVisits = total(Object.values(soFar));
+
 export const activityByRange: Record<DateRangeKey, ActivitySeries> = {
+  month: {
+    labels: NOVEMBER_VISITS.map((_, index) => `${index + 1} Nov`),
+    visits: NOVEMBER_VISITS,
+    previousVisits: series30((i) => (i % 5 === 4 ? 8 : 9)),
+    newVisitors: NOVEMBER_NEW,
+    newVisitorsPrevious: 117,
+    uniqueGuests: november.customers,
+    returningRate: 40,
+    returningRatePrevious: 36,
+    profileViews: series30((i) =>
+      Math.round(WEEK_VIEWS[(i + 6) % 7] * (0.42 + i * 0.004)),
+    ),
+    profileViewsPrevious: 2100,
+    rating: 4.6,
+    ratingPrevious: 4.4,
+    ratingCount: 38,
+  },
   "7d": {
     labels: dayLabels(7, { weekday: "short", day: "numeric" }),
     visits: WEEK_VISITS,
@@ -82,6 +167,7 @@ export const returningWeekly = [
 ];
 
 export const discoveryByRange = {
+  month: { seen: 33900, directions: 742, saves: 281 },
   "7d": { seen: 8420, directions: 186, saves: 74 },
   "30d": { seen: 33900, directions: 742, saves: 281 },
 } as const;

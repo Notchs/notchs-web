@@ -62,3 +62,13 @@ export function formatWindow(start: string | null, end: string | null) {
     });
   return `${label(start)} – ${label(end)}`;
 }
+
+/** "₹1,77,840" */
+export const formatRupees = (value: number) =>
+  `₹${formatNumber(Math.round(value))}`;
+
+/** The digits in what someone typed, as a number. Null when there are none. */
+export function digitsToNumber(text: string, maxDigits: number) {
+  const digits = text.replace(/\D/g, "").slice(0, maxDigits);
+  return digits ? Number(digits) : null;
+}

@@ -6,6 +6,20 @@ import { Delta, InfoTip } from "./badges";
 import { GuardedLink } from "./guarded-link";
 import { Icon, type IconName } from "./icon";
 
+const tones = {
+  card: {
+    frame: "border border-line bg-card",
+    label: "text-muted",
+    value: "",
+  },
+  soft: { frame: "bg-block", label: "text-muted", value: "" },
+  ink: {
+    frame: "bg-ink text-paper",
+    label: "text-stone-light",
+    value: "text-volt",
+  },
+} as const;
+
 export type MetricCardProps = {
   label: string;
   value: ReactNode;
@@ -17,6 +31,8 @@ export type MetricCardProps = {
   foot?: string;
   href?: string;
   unavailable?: boolean;
+  tone?: keyof typeof tones;
+  className?: string;
 };
 
 export function MetricCard({
@@ -30,16 +46,25 @@ export function MetricCard({
   foot,
   href,
   unavailable,
+  tone = "card",
+  className,
 }: MetricCardProps) {
+  const colors = tones[tone];
   const body = (
     <>
-      <span className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
+      <span
+        className={cn(
+          "flex items-center gap-1.5 text-[13px] font-semibold",
+          colors.label,
+        )}
+      >
         {icon && <Icon name={icon} size={16} />}
         <span className="min-w-0 flex-1">{label}</span>
       </span>
       <span
         className={cn(
-          "font-display text-[28px] leading-none tracking-[-.02em] whitespace-nowrap",
+          "font-display text-[22px] leading-none tracking-[-.02em] whitespace-nowrap sm:text-[26px]",
+          colors.value,
           unavailable && "text-xl text-muted",
         )}
       >
@@ -50,16 +75,23 @@ export function MetricCard({
           </small>
         )}
       </span>
-      <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
+      <span
+        className={cn(
+          "flex flex-wrap items-center gap-2 text-xs",
+          colors.label,
+        )}
+      >
         {delta != null && <Delta value={delta} unit={deltaUnit} />}
         {foot}
       </span>
     </>
   );
-  const frame =
-    "flex min-w-0 flex-col gap-2 rounded-[14px] border border-line bg-card px-[18px] py-4";
+  const frame = cn(
+    "flex min-w-0 flex-col gap-2 rounded-[14px] px-4 py-3.5 sm:px-[18px] sm:py-4",
+    colors.frame,
+  );
   return (
-    <div className="relative min-w-0">
+    <div className={cn("relative min-w-0", className)}>
       {href ? (
         <GuardedLink
           href={href}

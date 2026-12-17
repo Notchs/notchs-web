@@ -1,4 +1,4 @@
-import type { Customer, VisitRecord } from "../types";
+import type { Customer, RevenueResponse, VisitRecord } from "../types";
 import { downloadCsv } from "./browser-actions";
 
 /** Exports only ever hold pseudonymous guest IDs. */
@@ -27,6 +27,31 @@ export function exportVisitsCsv(visits: VisitRecord[]) {
       row.detail,
       row.code,
       row.reference,
+    ]),
+  ]);
+}
+
+/** The weekly estimates and the rewards, as on the Revenue page. */
+export function exportRevenueCsv(data: RevenueResponse, averageBill: number) {
+  downloadCsv("notchs-revenue.csv", [
+    ["Estimated from verified visits and your average bill", data.period],
+    ["Average bill", averageBill],
+    [],
+    ["Week", "Visits", "New visits", "Estimated sales"],
+    ...data.weeks.map((week) => [
+      week.label,
+      week.visits,
+      week.newVisits,
+      week.visits * averageBill,
+    ]),
+    [],
+    ["Reward", "Points", "Given", "Your cost", "Average visits before"],
+    ...data.rewards.map((row) => [
+      row.name,
+      row.points,
+      row.given,
+      row.cost,
+      row.averageVisits,
     ]),
   ]);
 }

@@ -26,11 +26,9 @@ export function RangePicker() {
           <Icon name="calendar" size={16} />
           <span className="hidden sm:inline">{current?.label}</span>
           <small className="hidden font-normal text-muted wide:inline">
-            {compare
-              ? content.shell.versusPrevious
-              : content.shell.noComparison}
+            {compare ? current?.comparisonLabel : content.shell.noComparison}
           </small>
-          <Icon name="chevD" size={14} />
+          <Icon name="chevD" size={14} className="max-sm:hidden" />
         </button>
       )}
     >

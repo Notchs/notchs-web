@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { content } from "../../content";
+import { Overline } from "./card";
 import { Icon, type IconName } from "./icon";
 
 /**
@@ -11,6 +12,7 @@ import { Icon, type IconName } from "./icon";
  */
 export function Modal({
   title,
+  overline,
   icon,
   danger,
   closable,
@@ -19,6 +21,8 @@ export function Modal({
   children,
 }: {
   title: string;
+  /** Small line above the title, e.g. "Step 1 of 2". */
+  overline?: string;
   icon?: IconName;
   danger?: boolean;
   closable?: boolean;
@@ -47,6 +51,7 @@ export function Modal({
           <Icon name={icon} size={28} />
         </span>
       )}
+      {overline && <Overline>{overline}</Overline>}
       <div className="flex items-center gap-3">
         <h2 className="m-0 min-w-0 flex-1 font-display text-xl leading-[1.2] tracking-[-.02em]">
           {title}

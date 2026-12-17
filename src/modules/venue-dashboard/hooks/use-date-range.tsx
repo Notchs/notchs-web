@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { DEFAULT_RANGE } from "../services/config";
 import type { DateRangeKey } from "../types";
 
 type DateRangeState = {
@@ -21,7 +22,7 @@ const DateRangeContext = createContext<DateRangeState | null>(null);
 
 /** The range stays selected while moving between dashboard pages. */
 export function DateRangeProvider({ children }: { children: ReactNode }) {
-  const [range, setRange] = useState<DateRangeKey>("7d");
+  const [range, setRange] = useState<DateRangeKey>(DEFAULT_RANGE);
   const [compare, setCompare] = useState(true);
   const value = useMemo(
     () => ({ range, setRange, compare, setCompare }),

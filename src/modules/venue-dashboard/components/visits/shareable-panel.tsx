@@ -8,15 +8,19 @@ import { useToast } from "../../hooks/use-toast";
 import {
   copyText,
   downloadElementPng,
-  shareText,
+  openWhatsApp,
+  shareElementPng,
 } from "../../lib/browser-actions";
 import { Button } from "../ui/button";
 
 const copy = content.visits.card;
+/** Instagram's width for posts and stories; the height follows the card. */
+const PNG_WIDTH = 1080;
 
 /** A shareable card beside its text, with working share and download. */
 export function ShareablePanel({
   art,
+  artNote,
   intro,
   footer,
   filename,
@@ -24,6 +28,7 @@ export function ShareablePanel({
   shareBody,
 }: {
   art: ReactNode;
+  artNote?: string;
   intro: ReactNode;
   footer?: ReactNode;
   filename: string;
@@ -35,38 +40,65 @@ export function ShareablePanel({
   const artRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="flex flex-wrap items-center gap-8">
-      <div ref={artRef} className="max-w-full">
-        {art}
+    <div className="flex flex-wrap items-start gap-5 sm:gap-8">
+      <div className="flex max-w-full flex-col items-center gap-3 max-sm:w-full">
+        <div
+          ref={artRef}
+          role="group"
+          aria-label={copy.previewLabel}
+          className="max-w-full"
+        >
+          {art}
+        </div>
+        {artNote && <span className="text-[13px] text-muted">{artNote}</span>}
       </div>
-      <div className="flex max-w-105 min-w-60 flex-1 flex-col gap-5">
+      <div className="flex min-w-60 flex-1 flex-col gap-5">
         {intro}
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5">
           <Button
-            variant="dark"
-            size="lg"
-            icon="share"
-            onClick={async () => {
-              if (await shareText(shareTitle, shareBody)) return;
-              const copied = await copyText(shareBody);
-              toast(copied ? content.common.copied : content.common.copyFailed);
-            }}
+            variant="primary"
+            disabled={isBusy}
+            className="max-sm:w-full"
+            onClick={() =>
+              run(async () => {
+                const element = artRef.current;
+                if (!element) return;
+                const shared = await shareElementPng(
+                  element,
+                  filename,
+                  PNG_WIDTH,
+                  { title: shareTitle, text: shareBody },
+                );
+                if (shared) return;
+                await downloadElementPng(element, filename, PNG_WIDTH);
+                toast(copy.shareFallback);
+              })
+            }
           >
             {copy.share}
           </Button>
           <Button
-            size="lg"
-            icon="download"
             disabled={isBusy}
             onClick={() =>
               run(async () => {
                 if (artRef.current) {
-                  await downloadElementPng(artRef.current, filename);
+                  await downloadElementPng(artRef.current, filename, PNG_WIDTH);
                 }
               }, copy.downloaded)
             }
           >
             {copy.download}
+          </Button>
+          <Button onClick={() => openWhatsApp(shareBody)}>
+            {copy.whatsapp}
+          </Button>
+          <Button
+            onClick={async () => {
+              const copied = await copyText(shareBody);
+              toast(copied ? content.common.copied : content.common.copyFailed);
+            }}
+          >
+            {copy.copyCaption}
           </Button>
         </div>
         {footer}
