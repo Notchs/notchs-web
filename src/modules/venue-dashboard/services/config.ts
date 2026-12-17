@@ -9,7 +9,7 @@ export type VenueDataMode = "mock" | "api";
  * Visits and Guests show real numbers, other screens say "Opens soon".
  * "mock" shows the example data, for design work only.
  */
-export const VENUE_DATA_MODE = "api" as VenueDataMode;
+export const VENUE_DATA_MODE = "mock" as VenueDataMode;
 
 /** The range each page opens on. The API has no calendar months yet. */
 export const DEFAULT_RANGE: DateRangeKey =

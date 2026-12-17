@@ -40,7 +40,7 @@ export function VenueSidebar() {
         <span className="grid size-8 flex-none place-items-center rounded-lg bg-ink text-volt wide:hidden">
           <NotchGlyph className="size-4.5" />
         </span>
-        <BrandLockup className="hidden h-8 wide:block" />
+        <BrandLockup className="hidden h-8 [--logo-mark:var(--volt)] wide:block" />
       </div>
 
       <nav
