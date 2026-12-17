@@ -136,8 +136,6 @@ export const content = {
     },
   },
   shell: {
-    brand: "notchs",
-    forVenues: "FOR VENUES",
     navigationLabel: "Venue navigation",
     mainNavigation: "Main",
     backToMore: "Back to More",

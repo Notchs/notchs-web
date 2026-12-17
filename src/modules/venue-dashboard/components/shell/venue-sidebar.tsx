@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { env } from "@/config/env";
+import { BrandLockup } from "@/shared/components/brand/brand-lockup";
 import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import { cn } from "@/shared/lib/cn";
 
@@ -35,17 +36,11 @@ export function VenueSidebar() {
       className="flex min-h-0 flex-col gap-px border-r border-line bg-card px-2.5 py-3.5 max-sm:hidden"
     >
       <div className="mb-2 flex items-center justify-center gap-2.5 border-b border-line pb-3.5 wide:justify-start wide:px-2">
-        <span className="grid size-8 flex-none place-items-center rounded-lg bg-ink text-volt">
+        {/* Tablets: the icon rail has room for the mark only. */}
+        <span className="grid size-8 flex-none place-items-center rounded-lg bg-ink text-volt wide:hidden">
           <NotchGlyph className="size-4.5" />
         </span>
-        <span className="hidden flex-col gap-0.5 wide:flex">
-          <b className="block font-display text-lg leading-none tracking-[-.02em]">
-            {content.shell.brand}
-          </b>
-          <span className="block font-mono text-[10px] tracking-[.08em] text-muted">
-            {content.shell.forVenues}
-          </span>
-        </span>
+        <BrandLockup className="hidden h-8 wide:block" />
       </div>
 
       <nav
