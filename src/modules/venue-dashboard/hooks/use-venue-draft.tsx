@@ -25,7 +25,6 @@ import { useVenueQuery } from "./use-venue-query";
 const EDITOR_PATHS: readonly string[] = [
   venueRoutes.profile,
   venueRoutes.content,
-  venueRoutes.listing,
 ];
 
 type DraftState = {
@@ -42,7 +41,8 @@ type DraftState = {
   isPublishing: boolean;
   update: (changes: Partial<VenueProfile>) => void;
   discard: () => void;
-  publish: () => Promise<void>;
+  /** Saves the draft; true once it is saved (or there was nothing to save). */
+  publish: () => Promise<boolean>;
   /** True when leaving must wait for the unsaved-changes question. */
   holdNavigation: (href: string) => boolean;
 };
@@ -80,7 +80,8 @@ export function VenueDraftProvider({ children }: { children: ReactNode }) {
   const discard = useCallback(() => setDraft(null), []);
 
   const publish = useCallback(async () => {
-    if (!draft || isPublishing) return;
+    if (!draft || !isDirty) return true;
+    if (isPublishing) return false;
     setIsPublishing(true);
     try {
       await venueData.saveVenueProfile(draft);
@@ -91,12 +92,14 @@ export function VenueDraftProvider({ children }: { children: ReactNode }) {
           ? content.venuePage.toastReview
           : content.venuePage.toastPublished,
       );
+      return true;
     } catch {
       toast(content.common.actionFailed);
+      return false;
     } finally {
       setIsPublishing(false);
     }
-  }, [draft, isPublishing, needsReview, toast]);
+  }, [draft, isDirty, isPublishing, needsReview, toast]);
 
   const holdNavigation = useCallback(
     (href: string) => {

@@ -20,13 +20,6 @@ export const sessionDummyData: SessionResponse = {
       whenLabel: "1 Dec · 09:00",
       read: false,
     },
-    {
-      id: "n2",
-      kind: "rating",
-      title: "3 new ratings this week",
-      whenLabel: "Yesterday",
-      read: false,
-    },
   ],
   ranges: dateRanges,
 };

@@ -10,12 +10,10 @@ export type ScenarioPage =
   | "customers"
   | "visits"
   | "analytics"
-  | "reviews"
   | "discover"
   | "rewards"
   | "verify"
   | "revenue"
-  | "listing"
   | "complaints"
   | "counter"
   | "venue-page"
@@ -34,12 +32,10 @@ const pageStates: Record<ScenarioPage, readonly string[]> = {
   customers: ["Empty"],
   visits: ["Card not ready"],
   analytics: [],
-  reviews: ["No ratings yet"],
   discover: ["Map error"],
   rewards: ["Not available yet"],
   verify: [],
   revenue: [],
-  listing: [],
   complaints: [],
   counter: ["Offline", "Not paired"],
   "venue-page": [],

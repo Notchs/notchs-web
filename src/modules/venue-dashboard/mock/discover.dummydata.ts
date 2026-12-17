@@ -4,13 +4,7 @@ export const discoverDummyData: DiscoverResponse = {
   mapAvailable: true,
   myVenueId: "v07",
   rankingPeriod: "October 2026",
-  myUniqueGuests: 312,
   minimumRankedVenues: 5,
-  sources: [
-    { label: "Discover feed", value: 5210 },
-    { label: "Map pin taps", value: 640 },
-    { label: "Search results", value: 2570 },
-  ],
   venues: [
     {
       id: "v07",

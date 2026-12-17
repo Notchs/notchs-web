@@ -9,11 +9,11 @@ import { SegmentedTabs } from "../ui/controls";
 import { QueryBoundary } from "../ui/query-boundary";
 import { CityMapTab } from "./city-map-tab";
 import { CityRankingTab } from "./city-ranking-tab";
-import { DiscoverPreviewTab } from "./discover-preview-tab";
 
 const copy = content.discover;
 type Tab = (typeof copy.tabs)[number]["value"];
 
+/** The city map with the list of places beside it, and the city ranking. */
 export function DiscoverScreen() {
   const query = useDiscover();
   const [tab, setTab] = useState<Tab>("map");
@@ -28,15 +28,13 @@ export function DiscoverScreen() {
         />
       </div>
       <QueryBoundary query={query}>
-        {(data) => (
-          <>
-            {tab === "preview" && <DiscoverPreviewTab data={data} />}
-            {tab === "map" && (
-              <CityMapTab data={data} onRetry={query.refresh} />
-            )}
-            {tab === "ranking" && <CityRankingTab data={data} />}
-          </>
-        )}
+        {(data) =>
+          tab === "map" ? (
+            <CityMapTab data={data} onRetry={query.refresh} />
+          ) : (
+            <CityRankingTab data={data} />
+          )
+        }
       </QueryBoundary>
     </VenuePage>
   );

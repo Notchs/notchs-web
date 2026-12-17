@@ -1,15 +1,11 @@
 export { isVenueDashboardAvailable } from "./availability";
-export { AnalyticsScreen } from "./components/analytics/analytics-screen";
 export { BillingScreen } from "./components/billing/billing-screen";
 export { ComplaintsScreen } from "./components/complaints/complaints-screen";
 export { CounterScreen } from "./components/counter/counter-screen";
 export { SignsScreen } from "./components/counter/signs-screen";
-export { CustomersScreen } from "./components/customers/customers-screen";
 export { DiscoverScreen } from "./components/discover/discover-screen";
-export { ListingScreen } from "./components/listing/listing-screen";
 export { OverviewScreen } from "./components/overview/overview-screen";
 export { RevenueScreen } from "./components/revenue/revenue-screen";
-export { ReviewsScreen } from "./components/reviews/reviews-screen";
 export { RewardsScreen } from "./components/rewards/rewards-screen";
 export { SettingsScreen } from "./components/settings/settings-screen";
 export { MoreScreen } from "./components/shell/more-screen";
