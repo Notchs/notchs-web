@@ -25,7 +25,7 @@ export type VenueSession = {
   firstName: string;
 };
 
-export type NotificationKind = "card" | "rating";
+export type NotificationKind = "card";
 
 export type VenueNotification = {
   id: string;

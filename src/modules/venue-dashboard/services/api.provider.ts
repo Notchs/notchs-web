@@ -84,9 +84,6 @@ export const apiProvider: VenueDataProvider = {
   getRevenue: exampleOr("getRevenue", "Revenue"),
   saveSales: exampleOr("saveSales", "Revenue"),
 
-  getReviews: exampleOr("getReviews", "Reviews"),
-  replyToReview: exampleOr("replyToReview", "Replying to reviews"),
-
   getDiscover: exampleOr("getDiscover", "Discover"),
 
   getRewards: exampleOr("getRewards", "Rewards"),
@@ -98,9 +95,6 @@ export const apiProvider: VenueDataProvider = {
   checkCode: exampleOr("checkCode", "Reward codes"),
   confirmRedemption: exampleOr("confirmRedemption", "Reward codes"),
   rejectRedemption: exampleOr("rejectRedemption", "Reward codes"),
-
-  getListing: exampleOr("getListing", "The map listing"),
-  uploadTilePhoto: exampleOr("uploadTilePhoto", "The tile photo"),
 
   getComplaints: exampleOr("getComplaints", "Complaints"),
   submitComplaint: exampleOr("submitComplaint", "Complaints"),

@@ -1,3 +1,5 @@
+import { stateOfCity } from "../lib/locations";
+import { instagramHandle } from "../lib/venue-profile";
 import type {
   BillingResponse,
   CohortRow,
@@ -482,10 +484,19 @@ export function toVenueProfile(
       description: api.about ?? "",
       menuUrl: api.menu_url ?? "",
       websiteUrl: api.website_url ?? "",
-      instagram: api.instagram_handle ?? "",
-      address: api.address ?? "",
-      area: api.area ?? "",
+      instagram: api.instagram_handle
+        ? `https://instagram.com/${api.instagram_handle}`
+        : "",
+      // Not stored by the API yet: the form shows these as "Soon".
+      email: "",
+      whatsapp: "",
+      country: "India",
+      state: stateOfCity(api.city),
       city: api.city,
+      area: api.area ?? "",
+      address: api.address ?? "",
+      pincode: "",
+      mapsUrl: "",
       phone: api.contact_phone ?? "",
       amenities: api.amenities,
       visibleOnDiscover: api.visible_on_discover,
@@ -529,7 +540,7 @@ export function toVenueProfileBody(
     about: blank(profile.description),
     menu_url: blank(profile.menuUrl),
     website_url: blank(profile.websiteUrl),
-    instagram_handle: blank(profile.instagram),
+    instagram_handle: instagramHandle(profile.instagram),
     contact_phone: blank(profile.phone),
     address: blank(profile.address),
     area_id: areas.find((area) => area.name === profile.area)?.id ?? null,

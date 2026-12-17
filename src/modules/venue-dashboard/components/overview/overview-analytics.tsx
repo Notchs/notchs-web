@@ -2,39 +2,47 @@
 
 import { useState } from "react";
 
-import { content, pageTitles } from "../../content";
+import { content } from "../../content";
 import { useDateRange } from "../../hooks/use-date-range";
-import { useSession } from "../../hooks/use-session";
 import { useAnalytics } from "../../hooks/use-venue-data";
 import { formatNumber, percentChange, sum } from "../../lib/format";
+import { SHOWS_EXAMPLES, VENUE_DATA_MODE } from "../../services/config";
 import type { AnalyticsResponse } from "../../types";
-import { ChartLegend, chartColors } from "../charts/chart-frame";
+import { chartColors } from "../charts/chart-frame";
 import { Heatmap } from "../charts/heatmap";
 import { LineChart } from "../charts/line-chart";
-import { CohortTable } from "../customers/cohort-table";
-import { RangePicker } from "../shell/range-picker";
-import { VenuePage } from "../shell/venue-page";
+import { CohortTable } from "../analytics/cohort-table";
+import { ExampleTag } from "../ui/badges";
 import { Card, Grid, SectionHead } from "../ui/card";
 import { SegmentedTabs } from "../ui/controls";
 import { MetricCard } from "../ui/metric-card";
 import { QueryBoundary } from "../ui/query-boundary";
-import { Banner } from "../ui/states";
+import { Banner, Skeleton } from "../ui/states";
 
 const copy = content.analytics;
 type Tab = (typeof copy.tabs)[number]["value"];
 
-export function AnalyticsScreen() {
+/**
+ * What used to be the Analytics page, at the bottom of Overview: when guests
+ * come, how many come back, and how people find the venue.
+ */
+export function OverviewAnalytics() {
   const query = useAnalytics();
   const [tab, setTab] = useState<Tab>("visits");
+  // The API doesn't send these yet: team builds fill them with example data.
+  const isExample = VENUE_DATA_MODE === "mock" || SHOWS_EXAMPLES;
+
   return (
-    <VenuePage
-      example
-      hiddenWhenOff
-      title={pageTitles.analytics}
-      scenarioPage="analytics"
-      actions={<RangePicker />}
-    >
-      <div>
+    <section aria-labelledby="overview-analytics" className="contents">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2
+          id="overview-analytics"
+          className="m-0 font-display text-xl tracking-[-.02em]"
+        >
+          {copy.title}
+        </h2>
+        {isExample && <ExampleTag />}
+        <span className="flex-1" />
         <SegmentedTabs
           options={copy.tabs}
           value={tab}
@@ -42,39 +50,27 @@ export function AnalyticsScreen() {
           label={copy.tabsLabel}
         />
       </div>
-      <QueryBoundary query={query}>
+      <QueryBoundary query={query} skeleton={<Skeleton className="h-80" />}>
         {(data) => (
           <>
-            {tab === "visits" && <VisitsTab data={data} />}
-            {tab === "retention" && <RetentionTab data={data} />}
-            {tab === "discovery" && <DiscoveryTab data={data} />}
+            {tab === "visits" && <VisitTimes data={data} />}
+            {tab === "retention" && <Retention data={data} />}
+            {tab === "discovery" && <Discovery data={data} />}
           </>
         )}
       </QueryBoundary>
-    </VenuePage>
+    </section>
   );
 }
 
-function VisitsTab({ data }: { data: AnalyticsResponse }) {
-  const { compare, range } = useDateRange();
-  const rangeLabel =
-    useSession().data?.ranges.find((item) => item.key === range)?.label ?? "";
+function VisitTimes({ data }: { data: AnalyticsResponse }) {
   const { activity } = data;
-  const visits = sum(activity.visits);
   return (
     <>
-      <Grid columns={4}>
-        <MetricCard
-          label={copy.visitsMetric}
-          value={formatNumber(visits)}
-          delta={
-            compare ? percentChange(visits, sum(activity.previousVisits)) : null
-          }
-          foot={rangeLabel}
-        />
+      <Grid columns={3}>
         <MetricCard
           label={copy.perDay}
-          value={(visits / activity.visits.length).toFixed(1)}
+          value={(sum(activity.visits) / activity.visits.length).toFixed(1)}
           foot={copy.average}
         />
         <MetricCard
@@ -90,43 +86,6 @@ function VisitsTab({ data }: { data: AnalyticsResponse }) {
         />
       </Grid>
       <Card>
-        <SectionHead title={copy.byDay}>
-          <ChartLegend
-            className="text-muted"
-            items={[
-              { label: rangeLabel, color: chartColors.ink },
-              ...(compare
-                ? [{ label: copy.previous, color: chartColors.stoneLight }]
-                : []),
-            ]}
-          />
-        </SectionHead>
-        <LineChart
-          height={220}
-          label={copy.byDay}
-          labels={activity.labels}
-          series={[
-            {
-              name: copy.visitsMetric,
-              data: activity.visits,
-              color: chartColors.ink,
-              area: true,
-            },
-            ...(compare
-              ? [
-                  {
-                    name: copy.previous,
-                    data: activity.previousVisits,
-                    color: chartColors.stoneLight,
-                    dashed: true,
-                    strokeWidth: 1.5,
-                  },
-                ]
-              : []),
-          ]}
-        />
-      </Card>
-      <Card>
         <SectionHead title={copy.whenTitle}>
           <span className="text-xs text-muted">{copy.whenNote}</span>
         </SectionHead>
@@ -141,7 +100,7 @@ function VisitsTab({ data }: { data: AnalyticsResponse }) {
   );
 }
 
-function RetentionTab({ data }: { data: AnalyticsResponse }) {
+function Retention({ data }: { data: AnalyticsResponse }) {
   const labels = copy.retention;
   return (
     <>
@@ -187,7 +146,7 @@ function RetentionTab({ data }: { data: AnalyticsResponse }) {
   );
 }
 
-function DiscoveryTab({ data }: { data: AnalyticsResponse }) {
+function Discovery({ data }: { data: AnalyticsResponse }) {
   const { compare } = useDateRange();
   const { activity, discovery } = data;
   const views = sum(activity.profileViews);

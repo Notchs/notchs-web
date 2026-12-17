@@ -207,16 +207,21 @@ export function TextAreaField({
 
 export function SelectField({
   label,
+  error,
   hint,
   aside,
   options,
   ...props
-}: Omit<FieldShell, "error"> & {
+}: FieldShell & {
   options: readonly (string | { value: string; label: string })[];
 } & ComponentProps<"select">) {
   return (
-    <Field label={label} hint={hint} aside={aside}>
-      <select className={inputStyles} {...props}>
+    <Field label={label} error={error} hint={hint} aside={aside}>
+      <select
+        aria-invalid={error ? true : undefined}
+        className={inputStyles}
+        {...props}
+      >
         {options.map((option) => {
           const { value, label: text } =
             typeof option === "string"

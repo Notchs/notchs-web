@@ -38,6 +38,7 @@ import { Banner } from "../ui/states";
 import { VENUE_DATA_MODE } from "../../services/config";
 import { FirstDays } from "./first-days";
 import { OffBar, OffOverview } from "./off-overview";
+import { OverviewAnalytics } from "./overview-analytics";
 
 const copy = content.overview;
 const LATEST_COUNT = 5;
@@ -261,6 +262,8 @@ function OverviewBody({ data }: { data: OverviewResponse }) {
       ) : (
         latest
       )}
+
+      <OverviewAnalytics />
     </>
   );
 }
@@ -319,7 +322,7 @@ function Metrics({
           value: activity.returningRate,
           unit: "%",
           foot: labels.returningFoot,
-          href: venueRoutes.customers,
+          href: venueRoutes.visits,
         },
   ];
   if (rewards) {

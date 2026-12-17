@@ -8,17 +8,17 @@ const MONTH_COLUMNS = [0, 1, 2];
 
 /** Shared by Customers and the Retention tab of Analytics. */
 export function CohortTable({ cohorts }: { cohorts: CohortRow[] }) {
-  const copy = content.customers;
+  const copy = content.cohorts;
   return (
     <Card>
-      <SectionHead title={copy.cohortTitle}>
-        <InfoTip text={copy.cohortTip} />
+      <SectionHead title={copy.title}>
+        <InfoTip text={copy.tip} />
       </SectionHead>
       <TableWrap>
         <Table className="min-w-90">
           <thead>
             <tr>
-              {copy.cohortColumns.map((column) => (
+              {copy.columns.map((column) => (
                 <Th key={column}>{column}</Th>
               ))}
             </tr>
@@ -54,7 +54,7 @@ export function CohortTable({ cohorts }: { cohorts: CohortRow[] }) {
           </tbody>
         </Table>
       </TableWrap>
-      <span className="text-[13px] text-muted">{copy.cohortNote}</span>
+      <span className="text-[13px] text-muted">{copy.note}</span>
     </Card>
   );
 }

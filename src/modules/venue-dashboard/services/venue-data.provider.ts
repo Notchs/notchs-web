@@ -9,7 +9,6 @@ import type {
   DateRangeKey,
   DiscoverResponse,
   FoundingVenueResponse,
-  ListingResponse,
   NotchCardResponse,
   NotificationPreferences,
   PairingLink,
@@ -18,7 +17,6 @@ import type {
   RedemptionsResponse,
   RejectReason,
   RevenueResponse,
-  ReviewsResponse,
   RewardsResponse,
   RewardSuggestion,
   SessionResponse,
@@ -51,9 +49,6 @@ export type VenueDataProvider = {
     totalSales: number | null,
   ): Promise<void>;
 
-  getReviews(): Promise<ReviewsResponse>;
-  replyToReview(id: string, reply: string): Promise<void>;
-
   getDiscover(range: DateRangeKey): Promise<DiscoverResponse>;
 
   getRewards(): Promise<RewardsResponse>;
@@ -67,9 +62,6 @@ export type VenueDataProvider = {
   confirmRedemption(id: string): Promise<void>;
   /** The points go straight back to the customer. */
   rejectRedemption(id: string, reason: RejectReason): Promise<void>;
-
-  getListing(): Promise<ListingResponse>;
-  uploadTilePhoto(photo: File): Promise<void>;
 
   getComplaints(): Promise<ComplaintsResponse>;
   submitComplaint(input: ComplaintInput): Promise<void>;

@@ -7,7 +7,7 @@ import { useSession } from "../../hooks/use-session";
 import { useVenueDraft } from "../../hooks/use-venue-draft";
 import { formatNumber } from "../../lib/format";
 import type { VenueOff } from "../../types";
-import { MapPreview } from "../listing/map-preview";
+import { MapPreview } from "./map-preview";
 import { Badge } from "../ui/badges";
 import { ButtonLink } from "../ui/button";
 import { Card, Grid, Overline, SideGrid } from "../ui/card";

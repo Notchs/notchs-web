@@ -18,13 +18,11 @@ import {
   regularsCount,
 } from "../mock/customers.dummydata";
 import { discoverDummyData } from "../mock/discover.dummydata";
-import { listingDummyData } from "../mock/listing.dummydata";
 import {
   overviewDummyData,
   venueOffDummyData,
 } from "../mock/overview.dummydata";
 import { revenueDummyData } from "../mock/revenue.dummydata";
-import { reviews, reviewsSummaryDummyData } from "../mock/reviews.dummydata";
 import {
   exampleCodes,
   redemptions,
@@ -69,7 +67,6 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
  */
 const store = {
   session: copy(sessionDummyData),
-  reviews: copy(reviews),
   rewards: copy(rewards),
   redemptions: copy(redemptions).map((row) =>
     row.status === "waiting"
@@ -80,7 +77,6 @@ const store = {
       : row,
   ),
   revenue: copy(revenueDummyData),
-  listing: copy(listingDummyData),
   complaints: copy(complaintsDummyData),
   plan: null as PlanChoice | null,
   counter: copy(counterDummyData),
@@ -221,34 +217,9 @@ export const mockProvider: VenueDataProvider = {
     Object.assign(store.revenue, { averageBill, totalSales });
   },
 
-  getReviews: () =>
-    respond("reviews", () => {
-      if (getScenario("reviews") === "No ratings yet") {
-        return {
-          average: 0,
-          total: 0,
-          distribution: [],
-          topics: [],
-          reviews: [],
-        };
-      }
-      return { ...reviewsSummaryDummyData, reviews: store.reviews };
-    }),
-  async replyToReview(id, reply) {
-    const review = store.reviews.find((row) => row.id === id);
-    if (review) Object.assign(review, { status: "replied", reply });
-  },
-
-  getDiscover: (range) =>
+  getDiscover: () =>
     respond("discover", () => ({
       ...discoverDummyData,
-      sources: [
-        ...discoverDummyData.sources,
-        {
-          label: "Profile views",
-          value: sum(activityByRange[range].profileViews),
-        },
-      ],
       mapAvailable: getScenario("discover") !== "Map error",
     })),
 
@@ -303,11 +274,6 @@ export const mockProvider: VenueDataProvider = {
   },
   async rejectRedemption(id, reason) {
     settleRedemption(id, "rejected", reason);
-  },
-
-  getListing: () => respond("listing", () => store.listing),
-  async uploadTilePhoto() {
-    store.listing.photo.inReview = true;
   },
 
   getComplaints: () => respond("complaints", () => store.complaints),

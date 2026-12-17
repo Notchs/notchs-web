@@ -46,7 +46,7 @@ export function MapPreview({
         {venue}
       </span>
       <article
-        aria-label={content.listing.previewLabel}
+        aria-label={content.overview.off.mapLabel}
         className="relative overflow-hidden rounded-[14px] bg-card shadow-[0_14px_34px_-12px_rgb(15_15_20/0.45)]"
       >
         {children}

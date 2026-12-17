@@ -13,7 +13,6 @@ import { MenuPopover, menuItemStyles } from "./menu-popover";
 const destination: Record<NotificationKind, { href: string; icon: IconName }> =
   {
     card: { href: venueRoutes.notchCard, icon: "image" },
-    rating: { href: venueRoutes.reviews, icon: "star" },
   };
 
 export function NotificationsMenu() {
