@@ -232,8 +232,8 @@ export const heroContent = {
   sampleNote: "Example",
   /** Chips under the button: the loop in three words. */
   steps: [
-    { icon: "scan", title: "Scan", body: "At the counter" },
     { icon: "visit", title: "Visit", body: "New places" },
+    { icon: "scan", title: "Scan", body: "At the counter" },
     { icon: "collect", title: "Collect", body: "Your Notch Card" },
   ],
 } as const;

@@ -4,6 +4,8 @@ import Image, { type StaticImageData } from "next/image";
 import { TrophyIcon } from "@/shared/components/icons";
 import { cn } from "@/shared/lib/cn";
 
+import { StaggerReveal } from "./stagger-reveal";
+
 type BentoIcon = "cafe" | "court" | "snooker";
 
 type BentoPhoto = {
@@ -52,22 +54,26 @@ const icons = { cafe: CafeIcon, court: TrophyIcon, snooker: SnookerIcon };
 
 /**
  * Where each photo card sits in the collage, how far it tilts, and where its
- * tag pins on. Later cards overlap earlier ones.
+ * tag pins on. Later cards overlap earlier ones. `deck` is where it starts
+ * before the collage spreads: stacked near the middle, like a deck of cards.
  */
 const layouts = [
   {
     card: "left-[5%] top-[6%] h-[46%] w-[54%] -rotate-6",
     tag: "-left-5 -top-5 -rotate-6",
+    deck: "group-data-[reveal=hidden]/reveal:translate-x-[33%] group-data-[reveal=hidden]/reveal:translate-y-[46%] group-data-[reveal=hidden]/reveal:rotate-3",
     sizes: "(min-width: 1024px) 300px, 50vw",
   },
   {
     card: "right-[3%] top-[24%] h-[40%] w-[50%] rotate-3",
     tag: "-right-3 -top-5 rotate-3",
+    deck: "group-data-[reveal=hidden]/reveal:-translate-x-[44%] group-data-[reveal=hidden]/reveal:translate-y-[15%] group-data-[reveal=hidden]/reveal:-rotate-6",
     sizes: "(min-width: 1024px) 280px, 48vw",
   },
   {
     card: "bottom-[5%] left-[8%] h-[42%] w-[82%] rotate-2",
     tag: "-left-2 -top-5 -rotate-3",
+    deck: "group-data-[reveal=hidden]/reveal:translate-x-[1%] group-data-[reveal=hidden]/reveal:-translate-y-[57%] group-data-[reveal=hidden]/reveal:-rotate-2",
     sizes: "(min-width: 1024px) 460px, 80vw",
   },
 ] as const;
@@ -75,8 +81,10 @@ const layouts = [
 /**
  * A playful collage of venue photos, one per kind of place: tilted
  * white-framed cards with a Volt tag each, plus a few hand-drawn marks.
- * Each photo eases out of a slight zoom as it scrolls through the screen
- * (CSS only) and lifts a little on hover. Nothing moves on its own.
+ * When the collage scrolls into view the cards spread out from a stacked
+ * deck, one after another. Each photo also eases out of a slight zoom as it
+ * scrolls through the screen (CSS only) and lifts a little on hover. Without
+ * JavaScript or with reduced motion the cards simply sit spread out.
  */
 export function VenueBento({
   photos,
@@ -88,43 +96,54 @@ export function VenueBento({
   return (
     <div className="relative h-full min-h-[26rem] sm:aspect-16/11 sm:min-h-0 lg:aspect-auto lg:min-h-[34rem]">
       <Doodles />
-      <ul aria-label={label} className="absolute inset-0 m-4 sm:m-8 lg:m-10">
-        {photos.slice(0, layouts.length).map((photo, index) => {
-          const layout = layouts[index];
-          const Icon = icons[photo.icon];
-          return (
-            <li
-              key={photo.label}
-              className={cn(
-                "group absolute transition-transform duration-500 ease-(--ease-notch) hover:-translate-y-1.5 motion-reduce:transition-none",
-                layout.card,
-              )}
-            >
-              <div className="relative size-full overflow-hidden rounded-2xl border-[5px] border-white bg-graphite shadow-[0_24px_48px_-12px_rgba(0,0,0,.6)]">
-                <div className="absolute inset-0 scroll-zoom">
-                  <Image
-                    src={photo.image.src}
-                    alt={photo.image.alt}
-                    fill
-                    sizes={layout.sizes}
-                    placeholder="blur"
-                    className="object-cover transition-transform duration-700 ease-(--ease-notch) group-hover:scale-105 motion-reduce:transition-none"
-                  />
-                </div>
-              </div>
-              <span
+      <StaggerReveal className="absolute inset-0 m-4 sm:m-8 lg:m-10">
+        <ul aria-label={label} className="relative size-full">
+          {photos.slice(0, layouts.length).map((photo, index) => {
+            const layout = layouts[index];
+            const Icon = icons[photo.icon];
+            return (
+              <li
+                key={photo.label}
                 className={cn(
-                  "absolute inline-flex items-center gap-2 rounded-xl bg-volt px-3.5 py-2 font-display text-xs font-bold tracking-wide text-ink uppercase shadow-[3px_4px_0_rgba(0,0,0,.45)] sm:text-sm",
-                  layout.tag,
+                  "group absolute transition-transform duration-500 ease-(--ease-notch) hover:-translate-y-1.5 motion-reduce:transition-none",
+                  layout.card,
                 )}
               >
-                <Icon className="size-4.5 sm:size-5" />
-                {photo.label}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+                {/* Spreads out of the deck; the li keeps the hover lift. */}
+                <div
+                  style={{ transitionDelay: `${index * 140}ms` }}
+                  className={cn(
+                    "relative size-full transition-[translate,rotate,scale] duration-900 ease-(--ease-notch) group-data-[reveal=hidden]/reveal:scale-90 group-data-[reveal=hidden]/reveal:transition-none motion-reduce:transition-none",
+                    layout.deck,
+                  )}
+                >
+                  <div className="relative size-full overflow-hidden rounded-2xl border-[5px] border-white bg-graphite shadow-[0_24px_48px_-12px_rgba(0,0,0,.6)]">
+                    <div className="absolute inset-0 scroll-zoom">
+                      <Image
+                        src={photo.image.src}
+                        alt={photo.image.alt}
+                        fill
+                        sizes={layout.sizes}
+                        placeholder="blur"
+                        className="object-cover transition-transform duration-700 ease-(--ease-notch) group-hover:scale-105 motion-reduce:transition-none"
+                      />
+                    </div>
+                  </div>
+                  <span
+                    className={cn(
+                      "absolute inline-flex items-center gap-2 rounded-xl bg-volt px-3.5 py-2 font-display text-xs font-bold tracking-wide text-ink uppercase shadow-[3px_4px_0_rgba(0,0,0,.45)] sm:text-sm",
+                      layout.tag,
+                    )}
+                  >
+                    <Icon className="size-4.5 sm:size-5" />
+                    {photo.label}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </StaggerReveal>
     </div>
   );
 }
