@@ -8,6 +8,7 @@ import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import { cn } from "@/shared/lib/cn";
 
 import { content, venueMenuItems, venueNavItems } from "../../content";
+import { navBadge } from "../../lib/nav-badge";
 import { useDismiss } from "@/shared/lib/use-dismiss";
 import { useLogOut } from "../../hooks/use-log-out";
 import { useSession } from "../../hooks/use-session";
@@ -20,32 +21,24 @@ const isActive = (pathname: string, href: string, exact?: boolean) =>
     : pathname === href || pathname.startsWith(`${href}/`);
 
 /**
- * Full width on desktop, an icon rail on tablets, and a slide-in drawer on
- * phones. Labels hide on the rail only.
+ * Full width on desktop and an icon rail, without labels, on tablets. Phones
+ * use the tab bar instead.
  */
-export function VenueSidebar({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+export function VenueSidebar() {
   const pathname = usePathname();
-  const label = "sm:hidden wide:inline";
+  const account = useSession().data?.account;
+  const label = "hidden wide:inline";
 
   return (
     <aside
       aria-label={content.shell.navigationLabel}
-      className={cn(
-        "fixed inset-y-0 left-0 z-40 flex w-[272px] -translate-x-[102%] flex-col gap-px border-r border-line bg-card px-2.5 py-3.5 transition-transform duration-260 ease-notch sm:static sm:w-auto sm:translate-x-0",
-        open && "translate-x-0 shadow-[0_0_60px_-10px_rgb(15_15_20/0.4)]",
-      )}
+      className="flex min-h-0 flex-col gap-px border-r border-line bg-card px-2.5 py-3.5 max-sm:hidden"
     >
-      <div className="mb-2 flex items-center gap-2.5 border-b border-line px-2 pb-3.5 sm:justify-center sm:px-0 wide:justify-start wide:px-2">
+      <div className="mb-2 flex items-center justify-center gap-2.5 border-b border-line pb-3.5 wide:justify-start wide:px-2">
         <span className="grid size-8 flex-none place-items-center rounded-lg bg-ink text-volt">
           <NotchGlyph className="size-4.5" />
         </span>
-        <span className={cn("flex flex-col", label)}>
+        <span className="hidden flex-col gap-0.5 wide:flex">
           <b className="block font-display text-lg leading-none tracking-[-.02em]">
             {content.shell.brand}
           </b>
@@ -61,27 +54,47 @@ export function VenueSidebar({
       >
         {venueNavItems.map((item) => {
           const active = isActive(pathname, item.href, item.exact);
+          const badge = navBadge(item.href, account);
           return (
             <GuardedLink
               key={item.href}
               href={item.href}
               title={item.label}
               aria-current={active ? "page" : undefined}
-              onClick={onClose}
               className={cn(
-                "flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-sm whitespace-nowrap transition-colors duration-150 hover:bg-ink/5 sm:justify-center sm:px-0 wide:justify-start wide:px-3",
-                active &&
-                  "bg-ink font-semibold text-volt shadow-[inset_3px_0_0_var(--volt)] hover:bg-ink",
+                "flex min-h-11 items-center justify-center gap-3 rounded-[10px] text-sm whitespace-nowrap transition-colors duration-150 hover:bg-ink/5 wide:justify-start wide:px-3",
+                active && "bg-ink font-semibold text-paper hover:bg-ink",
               )}
             >
-              <Icon name={item.icon} size={18} />
-              <span className={cn("truncate", label)}>{item.label}</span>
+              <Icon
+                name={item.icon}
+                size={18}
+                className={active ? "text-volt" : undefined}
+              />
+              <span className={cn("min-w-0 flex-1 truncate", label)}>
+                {item.label}
+              </span>
+              {badge && (
+                <span
+                  aria-label={badge.label}
+                  title={badge.label}
+                  className={cn(
+                    "rounded-md px-[7px] py-[3px] text-[11px] leading-none font-semibold",
+                    label,
+                    badge.loud || active
+                      ? "bg-volt text-ink"
+                      : "bg-block text-ink",
+                  )}
+                >
+                  {badge.text}
+                </span>
+              )}
             </GuardedLink>
           );
         })}
       </nav>
 
-      <VenueMenu pathname={pathname} labelClass={label} onNavigate={onClose} />
+      <VenueMenu pathname={pathname} labelClass={label} />
     </aside>
   );
 }
@@ -89,11 +102,9 @@ export function VenueSidebar({
 function VenueMenu({
   pathname,
   labelClass,
-  onNavigate,
 }: {
   pathname: string;
   labelClass: string;
-  onNavigate: () => void;
 }) {
   const { data } = useSession();
   const session = data?.session;
@@ -104,10 +115,7 @@ function VenueMenu({
   const inMenu = venueMenuItems.some((item) => isActive(pathname, item.href));
   const menuItem =
     "flex cursor-pointer items-center gap-2.5 rounded-lg p-2.5 text-sm hover:bg-ink/5";
-  const close = () => {
-    setOpen(false);
-    onNavigate();
-  };
+  const close = () => setOpen(false);
 
   return (
     <div
@@ -125,7 +133,7 @@ function VenueMenu({
         title={content.shell.venueMenu(session?.venueName ?? "")}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "flex w-full cursor-pointer items-center gap-2.5 rounded-xl p-2 text-left hover:bg-ink/5 aria-expanded:bg-ink/5 sm:justify-center sm:px-0 wide:justify-start wide:px-2",
+          "flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl py-2 text-left hover:bg-ink/5 aria-expanded:bg-ink/5 wide:justify-start wide:px-2",
           inMenu && "shadow-[inset_0_0_0_1.5px_var(--ink)]",
         )}
       >
@@ -135,8 +143,7 @@ function VenueMenu({
         <span className={cn("min-w-0 flex-1", labelClass)}>
           <b className="block truncate text-sm">{session?.venueName}</b>
           <span className="block truncate text-xs text-muted">
-            {session &&
-              [session.area, session.city].filter(Boolean).join(" · ")}
+            {session && `${session.memberName} · ${session.memberRole}`}
           </span>
         </span>
         <span className={cn("text-muted", labelClass)}>
@@ -147,7 +154,7 @@ function VenueMenu({
       {open && (
         <div
           role="menu"
-          className="absolute bottom-[calc(100%+8px)] left-1.5 z-50 flex w-[calc(100%-12px)] min-w-55 animate-pop flex-col gap-0.5 rounded-xl border border-ink/16 bg-card p-1.5 shadow-[0_16px_40px_-16px_rgb(15_15_20/0.35)] sm:bottom-0 sm:left-[calc(100%+12px)] sm:w-62 wide:bottom-[calc(100%+8px)] wide:left-1.5 wide:w-[calc(100%-12px)]"
+          className="absolute bottom-0 left-[calc(100%+12px)] z-50 flex max-h-[80svh] w-62 animate-pop flex-col gap-0.5 overflow-y-auto rounded-xl border border-ink/16 bg-card p-1.5 shadow-[0_16px_40px_-16px_rgb(15_15_20/0.35)] *:flex-none wide:bottom-[calc(100%+8px)] wide:left-0 wide:w-full"
         >
           <div className="p-2.5">
             <b className="block text-sm">

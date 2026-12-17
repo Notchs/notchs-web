@@ -25,6 +25,7 @@ import { useVenueQuery } from "./use-venue-query";
 const EDITOR_PATHS: readonly string[] = [
   venueRoutes.profile,
   venueRoutes.content,
+  venueRoutes.listing,
 ];
 
 type DraftState = {

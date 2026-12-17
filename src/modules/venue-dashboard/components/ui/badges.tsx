@@ -10,6 +10,7 @@ const badgeTones = {
   ink: "bg-ink text-paper",
   line: "bg-transparent shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)]",
   warn: "bg-unnotched/8 text-unnotched",
+  volt: "bg-volt text-ink",
 } as const;
 
 export type BadgeTone = keyof typeof badgeTones;

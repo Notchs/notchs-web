@@ -5,10 +5,15 @@ import { cn } from "@/shared/lib/cn";
 import { GuardedLink } from "./guarded-link";
 import { Icon, type IconName } from "./icon";
 
+/** The notched corner of a page's main button. Its focus ring sits inside,
+ * because the cut would hide one outside. */
+const CUT =
+  "pr-7 [clip-path:polygon(0_0,100%_0,100%_calc(100%-14px),calc(100%-8px)_100%,0_100%)] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current";
+
 const variants = {
-  primary: "bg-ink font-semibold text-volt",
+  primary: `bg-ink font-semibold text-volt hover:bg-graphite ${CUT}`,
   dark: "bg-ink text-paper hover:bg-graphite",
-  volt: "bg-volt font-semibold text-ink",
+  volt: `bg-volt font-semibold text-ink ${CUT}`,
   paper: "bg-paper text-ink",
   ghost: "shadow-[inset_0_0_0_1.5px_rgb(15_15_20/0.16)] hover:bg-ink/5",
   ghostOnInk:

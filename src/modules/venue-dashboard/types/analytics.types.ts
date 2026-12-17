@@ -24,13 +24,31 @@ export type AnalyticsResponse = {
   discovery: DiscoveryStats;
 };
 
+export type RevenueWeek = { label: string; visits: number; newVisits: number };
+
+export type RevenueReward = {
+  name: string;
+  points: number;
+  given: number;
+  /** For all of them, at the venue's own cost. */
+  cost: number;
+  averageVisits: number;
+};
+
 /**
- * Notchs verifies visits, not bills, so every figure stays null until a
- * billing system is connected. We never estimate spend from visits.
+ * Notchs verifies visits, not bills. Sales are the verified visits times the
+ * average bill the venue enters, and every screen calls them an estimate.
  */
 export type RevenueResponse = {
-  connection: "not_connected" | "connected";
-  revenue: number | null;
-  averageOrderValue: number | null;
-  transactions: number | null;
+  /** "November 2026" */
+  period: string;
+  month: string;
+  visits: number;
+  newVisits: number;
+  customers: number;
+  /** Both typed in by the venue; null until then. */
+  averageBill: number | null;
+  totalSales: number | null;
+  weeks: RevenueWeek[];
+  rewards: RevenueReward[];
 };

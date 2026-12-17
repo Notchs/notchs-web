@@ -3,12 +3,10 @@
 import { useState } from "react";
 
 import { content, pageTitles } from "../../content";
-import { useAction } from "../../hooks/use-action";
 import { useDateRange } from "../../hooks/use-date-range";
 import { useSession } from "../../hooks/use-session";
-import { useAnalytics, useRevenue } from "../../hooks/use-venue-data";
+import { useAnalytics } from "../../hooks/use-venue-data";
 import { formatNumber, percentChange, sum } from "../../lib/format";
-import { venueData } from "../../services/venue-data.service";
 import type { AnalyticsResponse } from "../../types";
 import { ChartLegend, chartColors } from "../charts/chart-frame";
 import { Heatmap } from "../charts/heatmap";
@@ -16,14 +14,11 @@ import { LineChart } from "../charts/line-chart";
 import { CohortTable } from "../customers/cohort-table";
 import { RangePicker } from "../shell/range-picker";
 import { VenuePage } from "../shell/venue-page";
-import { Badge } from "../ui/badges";
-import { Button } from "../ui/button";
 import { Card, Grid, SectionHead } from "../ui/card";
 import { SegmentedTabs } from "../ui/controls";
-import { Icon } from "../ui/icon";
 import { MetricCard } from "../ui/metric-card";
 import { QueryBoundary } from "../ui/query-boundary";
-import { Banner, UnavailableBox } from "../ui/states";
+import { Banner } from "../ui/states";
 
 const copy = content.analytics;
 type Tab = (typeof copy.tabs)[number]["value"];
@@ -34,6 +29,7 @@ export function AnalyticsScreen() {
   return (
     <VenuePage
       example
+      hiddenWhenOff
       title={pageTitles.analytics}
       scenarioPage="analytics"
       actions={<RangePicker />}
@@ -52,7 +48,6 @@ export function AnalyticsScreen() {
             {tab === "visits" && <VisitsTab data={data} />}
             {tab === "retention" && <RetentionTab data={data} />}
             {tab === "discovery" && <DiscoveryTab data={data} />}
-            {tab === "revenue" && <RevenueTab />}
           </>
         )}
       </QueryBoundary>
@@ -173,14 +168,14 @@ function RetentionTab({ data }: { data: AnalyticsResponse }) {
       <Grid columns={2}>
         <CohortTable cohorts={data.cohorts} />
         <Card>
-          <SectionHead title={content.overview.returningWeekly} />
+          <SectionHead title={copy.returningWeekly} />
           <LineChart
             unit="%"
-            label={content.overview.returningWeekly}
+            label={copy.returningWeekly}
             labels={data.returningWeekly.map((point) => point.label)}
             series={[
               {
-                name: content.overview.returningSeries,
+                name: copy.returningSeries,
                 data: data.returningWeekly.map((point) => point.value),
                 color: chartColors.ink,
               },
@@ -247,61 +242,5 @@ function DiscoveryTab({ data }: { data: AnalyticsResponse }) {
         body={copy.viewsNotVisitsBody}
       />
     </>
-  );
-}
-
-function RevenueTab() {
-  const query = useRevenue();
-  const { run, isBusy } = useAction();
-  const labels = copy.revenue;
-  return (
-    <QueryBoundary query={query}>
-      {(revenue) => {
-        const values = [
-          revenue.revenue,
-          revenue.averageOrderValue,
-          revenue.transactions,
-        ];
-        return (
-          <UnavailableBox
-            badge={
-              <Badge tone="warn">
-                <Icon name="lock" size={12} />
-                {labels.badge}
-              </Badge>
-            }
-            title={labels.title}
-            body={labels.body}
-          >
-            <Grid columns={3} className="w-full">
-              {labels.metrics.map((label, index) => (
-                <MetricCard
-                  key={label}
-                  label={label}
-                  unavailable={values[index] == null}
-                  value={
-                    values[index] == null ? "—" : formatNumber(values[index])
-                  }
-                  foot={labels.foot}
-                />
-              ))}
-            </Grid>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                variant="dark"
-                icon="link"
-                disabled={isBusy}
-                onClick={() =>
-                  run(venueData.requestPosIntegration, labels.thanks)
-                }
-              >
-                {labels.cta}
-              </Button>
-              <span className="text-[13px] text-muted">{labels.note}</span>
-            </div>
-          </UnavailableBox>
-        );
-      }}
-    </QueryBoundary>
   );
 }

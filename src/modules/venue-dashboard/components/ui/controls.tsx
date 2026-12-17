@@ -162,16 +162,27 @@ export function TextField({
   error,
   hint,
   aside,
+  unit,
   className,
   ...props
-}: FieldShell & ComponentProps<"input">) {
+}: FieldShell & ComponentProps<"input"> & { unit?: string }) {
   return (
     <Field label={label} error={error} hint={hint} aside={aside}>
-      <input
-        aria-invalid={error ? true : undefined}
-        className={cn(inputStyles, className)}
-        {...props}
-      />
+      <span className="relative block">
+        {unit && (
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 left-3.5 -translate-y-1/2 font-mono text-muted"
+          >
+            {unit}
+          </span>
+        )}
+        <input
+          aria-invalid={error ? true : undefined}
+          className={cn(inputStyles, unit && "pl-8 font-mono", className)}
+          {...props}
+        />
+      </span>
     </Field>
   );
 }
@@ -196,17 +207,51 @@ export function TextAreaField({
 
 export function SelectField({
   label,
+  hint,
+  aside,
   options,
   ...props
-}: { label: string; options: readonly string[] } & ComponentProps<"select">) {
+}: Omit<FieldShell, "error"> & {
+  options: readonly (string | { value: string; label: string })[];
+} & ComponentProps<"select">) {
   return (
-    <Field label={label}>
+    <Field label={label} hint={hint} aside={aside}>
       <select className={inputStyles} {...props}>
-        {options.map((option) => (
-          <option key={option}>{option}</option>
-        ))}
+        {options.map((option) => {
+          const { value, label: text } =
+            typeof option === "string"
+              ? { value: option, label: option }
+              : option;
+          return (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          );
+        })}
       </select>
     </Field>
+  );
+}
+
+export function CheckboxField({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px]">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="m-0 size-5 flex-none cursor-pointer accent-ink"
+      />
+      {label}
+    </label>
   );
 }
 

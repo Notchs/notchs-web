@@ -14,6 +14,7 @@ import { Modal } from "../ui/modal";
 import { QueryBoundary } from "../ui/query-boundary";
 import { Banner } from "../ui/states";
 import { Table, TableWrap, Td, Th } from "../ui/table";
+import { PlanOfferScreen } from "./plan-offer";
 
 const copy = content.billing;
 
@@ -25,7 +26,11 @@ export function BillingScreen() {
         {(data) => {
           if (data.state === "failed") return <FailedPayment data={data} />;
           if (data.state === "paying") return <PayingPlan data={data} />;
-          return <FreeMonths data={data} />;
+          // Real data has no trial dates or plans to choose from yet.
+          if (!data.offer) return <FreeMonths data={data} />;
+          return (
+            <PlanOfferScreen offer={data.offer} onChanged={query.refresh} />
+          );
         }}
       </QueryBoundary>
     </VenuePage>

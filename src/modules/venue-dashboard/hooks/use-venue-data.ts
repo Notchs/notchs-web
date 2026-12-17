@@ -47,6 +47,9 @@ export function useDiscover() {
 }
 
 export const useRewards = () => useVenueQuery(venueData.getRewards);
+export const useRedemptions = () => useVenueQuery(venueData.getRedemptions);
+export const useListing = () => useVenueQuery(venueData.getListing);
+export const useComplaints = () => useVenueQuery(venueData.getComplaints);
 export const useCounter = () => useVenueQuery(venueData.getCounter);
 export const useTeam = () => useVenueQuery(venueData.getTeam);
 export const useBilling = () => useVenueQuery(venueData.getBilling);
