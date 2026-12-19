@@ -105,14 +105,9 @@
   /* Landing: the place cards rail, scrolling one full set to the left. */
   --animate-rail: rail 45s linear infinite;
 
-  /* Brand loader (NotchLoader). Each one rests on the finished mark, because
-     reduced motion turns every animation off. */
+  /* Brand loader (NotchLoader): the appear delay and the busy-button Tally.
+     The carved-tally mark has its own classes below. */
   --animate-loader-appear: loader-appear 1ms linear 0.3s backwards;
-  --animate-loader-block: loader-block 2.2s var(--ease-notch) infinite;
-  --animate-loader-notch-top: loader-notch-top 2.2s cubic-bezier(0.7, 0, 0.2, 1)
-    infinite;
-  --animate-loader-notch-bottom: loader-notch-bottom 2.2s
-    cubic-bezier(0.7, 0, 0.2, 1) infinite;
   --animate-loader-tally: loader-tally 2s ease-out infinite backwards;
 
   /* Important secondary text on Ink, where Stone is too faint. */
@@ -121,43 +116,6 @@
   @keyframes loader-appear {
     from {
       opacity: 0;
-    }
-  }
-
-  @keyframes loader-block {
-    0% {
-      opacity: 0;
-      transform: scale(0.85);
-    }
-    10%,
-    88% {
-      opacity: 1;
-      transform: none;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-
-  @keyframes loader-notch-top {
-    0%,
-    14% {
-      transform: scaleY(0);
-    }
-    32%,
-    100% {
-      transform: scaleY(1);
-    }
-  }
-
-  @keyframes loader-notch-bottom {
-    0%,
-    34% {
-      transform: scaleY(0);
-    }
-    52%,
-    100% {
-      transform: scaleY(1);
     }
   }
 
@@ -448,6 +406,210 @@
 
   &[open]::details-content {
     block-size: auto;
+  }
+}
+
+/* ---- Brand loader: the carved tally (NotchLoader) -------------------------
+   A knife cuts four tally marks and a strike into the block, the cuts heal,
+   then the two notches of the N slide in. Loops every 3 s. Every cut is a
+   hole in an SVG mask, so the page shows through. The block takes
+   --logo-mark: Volt on Ink, Ink on Paper. Without animation (reduced motion)
+   every part rests as the finished N. */
+.carved-loader-block,
+.carved-loader-shake,
+.carved-loader-tally,
+.carved-loader-strike,
+.carved-loader-top-notch,
+.carved-loader-bottom-notch {
+  animation-duration: 3s;
+  animation-iteration-count: infinite;
+  animation-delay: 0.3s;
+  animation-fill-mode: backwards;
+  animation-timing-function: linear;
+}
+.carved-loader-block {
+  fill: var(--logo-mark);
+  animation-name: carved-loader-block;
+}
+.carved-loader-shake {
+  animation-name: carved-loader-shake;
+}
+.carved-loader-tally {
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.carved-loader-tally1 {
+  animation-name: carved-loader-tally1;
+}
+.carved-loader-tally2 {
+  animation-name: carved-loader-tally2;
+}
+.carved-loader-tally3 {
+  animation-name: carved-loader-tally3;
+}
+.carved-loader-tally4 {
+  animation-name: carved-loader-tally4;
+}
+.carved-loader-strike {
+  stroke-width: 0;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  animation-name: carved-loader-strike;
+}
+.carved-loader-top-notch {
+  animation-name: carved-loader-top-notch;
+}
+.carved-loader-bottom-notch {
+  animation-name: carved-loader-bottom-notch;
+}
+@keyframes carved-loader-block {
+  0%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  86% {
+    opacity: 1;
+  }
+}
+@keyframes carved-loader-shake {
+  0%,
+  9%,
+  11.1%,
+  16%,
+  18.1%,
+  23%,
+  25.1%,
+  30%,
+  32.1%,
+  38%,
+  40.1%,
+  58%,
+  60.1%,
+  65%,
+  67.1%,
+  100% {
+    transform: none;
+  }
+  9.7%,
+  16.7%,
+  23.7%,
+  30.7%,
+  38.7%,
+  58.7%,
+  65.7% {
+    transform: translateX(0.7px);
+  }
+  10.4%,
+  17.4%,
+  24.4%,
+  31.4%,
+  39.4%,
+  59.4%,
+  66.4% {
+    transform: translateX(-0.7px);
+  }
+}
+@keyframes carved-loader-tally1 {
+  0%,
+  5% {
+    transform: scale(1, 0);
+  }
+  9%,
+  44% {
+    transform: scale(1, 1);
+  }
+  50%,
+  100% {
+    transform: scale(0, 1);
+  }
+}
+@keyframes carved-loader-tally2 {
+  0%,
+  12% {
+    transform: scale(1, 0);
+  }
+  16%,
+  44% {
+    transform: scale(1, 1);
+  }
+  50%,
+  100% {
+    transform: scale(0, 1);
+  }
+}
+@keyframes carved-loader-tally3 {
+  0%,
+  19% {
+    transform: scale(1, 0);
+  }
+  23%,
+  44% {
+    transform: scale(1, 1);
+  }
+  50%,
+  100% {
+    transform: scale(0, 1);
+  }
+}
+@keyframes carved-loader-tally4 {
+  0%,
+  26% {
+    transform: scale(1, 0);
+  }
+  30%,
+  44% {
+    transform: scale(1, 1);
+  }
+  50%,
+  100% {
+    transform: scale(0, 1);
+  }
+}
+@keyframes carved-loader-strike {
+  0%,
+  33% {
+    stroke-width: 1.8;
+    stroke-dashoffset: 1.02;
+  }
+  38%,
+  44% {
+    stroke-width: 1.8;
+    stroke-dashoffset: 0;
+  }
+  50%,
+  100% {
+    stroke-width: 0;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes carved-loader-top-notch {
+  0%,
+  52%,
+  97%,
+  100% {
+    transform: translateY(-16.5px);
+    animation-timing-function: cubic-bezier(0.8, 0, 0.2, 1);
+  }
+  58%,
+  96.9% {
+    transform: none;
+  }
+}
+@keyframes carved-loader-bottom-notch {
+  0%,
+  59%,
+  97%,
+  100% {
+    transform: translateY(16.5px);
+    animation-timing-function: cubic-bezier(0.8, 0, 0.2, 1);
+  }
+  65%,
+  96.9% {
+    transform: none;
   }
 }
 

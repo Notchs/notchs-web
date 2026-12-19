@@ -39,7 +39,6 @@ import {
 import { QueryBoundary } from "../ui/query-boundary";
 import { Banner } from "@/shared/components/dashboard/states";
 import { VENUE_DATA_MODE } from "../../services/config";
-import { FirstDays } from "./first-days";
 import { OffBar, OffOverview } from "./off-overview";
 import { OverviewAnalytics } from "./overview-analytics";
 
@@ -84,14 +83,6 @@ export function OverviewScreen() {
       <QueryBoundary query={query}>
         {(data) => {
           if (data.off) return <OffOverview off={data.off} />;
-          if (data.stage === "firstDays") {
-            return (
-              <>
-                <TrialCard />
-                <FirstDays data={data} />
-              </>
-            );
-          }
           return <OverviewBody data={data} />;
         }}
       </QueryBoundary>
@@ -308,6 +299,14 @@ function Metrics({
       ),
       href: venueRoutes.visits,
     },
+    {
+      label: labels.returning,
+      value: activity.returningRate,
+      unit: "%",
+      foot: labels.returningFoot,
+      href: venueRoutes.visits,
+    },
+    // City rank comes only from the API; until then say it plainly.
     standing
       ? {
           label: labels.standing,
@@ -318,14 +317,14 @@ function Metrics({
             standing.city,
             standing.category,
           ),
-          href: venueRoutes.notchCard,
+          href: venueRoutes.discover,
         }
       : {
-          label: labels.returning,
-          value: activity.returningRate,
-          unit: "%",
-          foot: labels.returningFoot,
-          href: venueRoutes.visits,
+          label: labels.standing,
+          value: labels.notRanked,
+          unavailable: true,
+          foot: labels.notRankedFoot,
+          href: venueRoutes.discover,
         },
   ];
   if (rewards) {
@@ -350,7 +349,7 @@ function Metrics({
   }
 
   return (
-    <Grid columns={cards.length > 3 ? 5 : 3} className="gap-3">
+    <Grid columns={cards.length as 4 | 5 | 6} className="gap-3">
       {cards.map((card) => (
         <MetricCard key={card.label} {...card} />
       ))}

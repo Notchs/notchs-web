@@ -17,7 +17,7 @@ function Underline() {
       viewBox="0 0 300 24"
       preserveAspectRatio="none"
       aria-hidden="true"
-      className="absolute -bottom-[.14em] left-0 h-[.2em] w-full text-btn"
+      className="absolute -bottom-[.14em] left-0 h-[.2em] w-full text-volt"
     >
       <path
         d="M4 16C70 7 160 5 296 10"
