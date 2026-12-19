@@ -18,7 +18,7 @@ import { useLoad } from "../lib/use-load";
 import { AccountMenu } from "./account-menu";
 import { MeContext } from "./me-context";
 import { NotificationsMenu } from "./notifications-menu";
-import { LoadError, Loading } from "./states";
+import { LoadError, PageLoading } from "./states";
 
 const { nav } = shellContent;
 
@@ -97,7 +97,7 @@ export function PassportShell({ children }: { children: ReactNode }) {
           ) : me.error && !loggedOut ? (
             <LoadError onRetry={me.reload} />
           ) : (
-            <Loading />
+            <PageLoading />
           )}
         </div>
       </main>

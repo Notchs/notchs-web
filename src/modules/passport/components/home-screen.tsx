@@ -180,7 +180,7 @@ function Reward() {
   const reward = useLoad(getReward);
   if (reward.data) return <RewardCard reward={reward.data} />;
   if (reward.error) return <LoadError onRetry={reward.reload} />;
-  return <Loading className="min-h-48 py-6 text-muted" />;
+  return <Loading className="min-h-48 py-6" />;
 }
 
 function Recent() {

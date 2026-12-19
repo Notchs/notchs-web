@@ -2,6 +2,8 @@
 
 import { useId, useState, type FormEvent } from "react";
 
+import { BusyLabel } from "@/shared/components/ui/notch-loader";
+
 import { profileContent } from "../content";
 import { errorMessage, updateMe, type Age } from "../lib/api";
 import { fullDate, todayInIndia } from "../lib/format";
@@ -90,7 +92,7 @@ function Birthday({ age }: { age: Age }) {
           </p>
           <div className="flex flex-wrap gap-2">
             <PillButton type="submit" variant="solid" disabled={busy || !value}>
-              {busy ? copy.saving : copy.save}
+              {busy ? <BusyLabel>{copy.saving}</BusyLabel> : copy.save}
             </PillButton>
             <PillButton onClick={() => setEditing(false)} disabled={busy}>
               {copy.cancel}
