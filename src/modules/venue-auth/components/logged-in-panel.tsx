@@ -5,6 +5,7 @@ import { useState } from "react";
 import { routes } from "@/config/routes";
 import { AuthSuccess } from "@/shared/components/auth";
 import { ButtonLink } from "@/shared/components/ui/button";
+import { BusyLabel } from "@/shared/components/ui/notch-loader";
 
 import { flowContent } from "../content";
 import { logoutVenue, venueNameOf, type VenueMember } from "../lib/api";
@@ -56,7 +57,7 @@ export function LoggedInPanel({
         disabled={busy}
         className="h-12 cursor-pointer font-semibold underline underline-offset-[3px] disabled:cursor-default disabled:text-muted"
       >
-        {busy ? copy.loggingOut : copy.logout}
+        {busy ? <BusyLabel>{copy.loggingOut}</BusyLabel> : copy.logout}
       </button>
     </AuthSuccess>
   );

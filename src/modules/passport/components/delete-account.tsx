@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { routes } from "@/config/routes";
+import { BusyLabel } from "@/shared/components/ui/notch-loader";
 
 import { deleteContent as copy } from "../content";
 import { deleteAccount } from "../lib/api";
@@ -74,7 +75,7 @@ export function DeleteAccountCard() {
           disabled={!confirmed || busy}
           className="min-h-12 cursor-pointer rounded-full bg-[#c2410c] px-6 font-semibold text-white disabled:cursor-default disabled:opacity-50"
         >
-          {busy ? copy.deleting : copy.confirm}
+          {busy ? <BusyLabel>{copy.deleting}</BusyLabel> : copy.confirm}
         </button>
         <button
           type="button"
