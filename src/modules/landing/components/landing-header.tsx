@@ -1,3 +1,4 @@
+import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { TopBar } from "@/shared/components/layout/top-bar";
 
@@ -18,7 +19,7 @@ export function LandingHeader({
 }) {
   return (
     <TopBar
-      homeHref={linkBase || "#top"}
+      homeHref={routes.home}
       homeLabel={`${siteConfig.name} home`}
       links={navLinks.map((link) => ({
         label: link.label,
