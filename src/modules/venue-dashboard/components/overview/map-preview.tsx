@@ -29,7 +29,7 @@ export function MapPreview({
   children: ReactNode;
 }) {
   return (
-    <div className="relative flex h-130 flex-col justify-end overflow-hidden rounded-[14px] border border-line p-3.5 sm:p-4">
+    <div className="relative flex h-130 flex-col justify-end overflow-hidden rounded-[10px] border border-line p-3.5 sm:p-4">
       <CityMapArt />
       {neighbours.slice(0, NEIGHBOUR_SPOTS.length).map((name, index) => (
         <span key={name} className={pinStyles} style={NEIGHBOUR_SPOTS[index]}>
@@ -47,7 +47,7 @@ export function MapPreview({
       </span>
       <article
         aria-label={content.overview.off.mapLabel}
-        className="relative overflow-hidden rounded-[14px] bg-card shadow-[0_14px_34px_-12px_rgb(15_15_20/0.45)]"
+        className="relative overflow-hidden rounded-[10px] bg-card shadow-[0_14px_34px_-12px_rgb(15_15_20/0.45)]"
       >
         {children}
       </article>

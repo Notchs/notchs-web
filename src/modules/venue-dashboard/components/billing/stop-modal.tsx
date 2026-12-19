@@ -7,9 +7,9 @@ import { useSession } from "../../hooks/use-session";
 import { useToast } from "../../hooks/use-toast";
 import { formatNumber } from "../../lib/format";
 import type { PlanChoice, PlanOffer } from "../../types";
-import { Button } from "../ui/button";
-import { Chip } from "../ui/controls";
-import { Modal } from "../ui/modal";
+import { Button } from "@/shared/components/dashboard/button";
+import { Chip } from "@/shared/components/dashboard/controls";
+import { Modal } from "@/shared/components/dashboard/modal";
 
 const copy = content.billing.stop;
 

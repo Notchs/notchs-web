@@ -15,8 +15,8 @@ import {
 
 import { content } from "../../content";
 import type { CityVenue } from "../../types";
-import { ButtonLink } from "../ui/button";
-import { Icon } from "../ui/icon";
+import { ButtonLink } from "@/shared/components/dashboard/button";
+import { Icon } from "@/shared/components/dashboard/icon";
 import { venueShade } from "./venue-thumb";
 
 const copy = content.discover;

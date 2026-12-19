@@ -47,7 +47,12 @@ export const routes = {
   passportNotchs: "/passport/notchs",
   /** Claim a missed Notch with a bill photo. */
   passportClaim: "/passport/notchs/claim",
+  /** City rank (City XP). The path keeps its first name. */
   passportLeaderboard: "/passport/leaderboard",
+  passportRewards: "/passport/rewards",
+  /** One place's page: `${passportPlaces}/<id>`. */
+  passportPlaces: "/passport/places",
+  passportNotifications: "/passport/notifications",
   passportProfile: "/passport/profile",
   venueLogin: `${venueBase}/login`,
   venueSetPassword: `${venueBase}/set-password`,

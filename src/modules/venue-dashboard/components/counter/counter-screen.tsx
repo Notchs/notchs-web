@@ -17,13 +17,18 @@ import { formatTime } from "../../lib/format";
 import { venueData } from "../../services/venue-data.service";
 import type { CounterResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Badge, KeyValues } from "../ui/badges";
-import { Button, ButtonLink } from "../ui/button";
-import { Card, Overline, SectionHead, SideGrid } from "../ui/card";
-import { Icon } from "../ui/icon";
-import { Modal } from "../ui/modal";
+import { Badge, KeyValues } from "@/shared/components/dashboard/badges";
+import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  Overline,
+  SectionHead,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
+import { Icon } from "@/shared/components/dashboard/icon";
+import { Modal } from "@/shared/components/dashboard/modal";
 import { QueryBoundary } from "../ui/query-boundary";
-import { Banner, EmptyState } from "../ui/states";
+import { Banner, EmptyState } from "@/shared/components/dashboard/states";
 import { CounterPreview } from "./counter-preview";
 import { CounterTabs } from "./counter-tabs";
 

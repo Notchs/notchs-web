@@ -1,8 +1,8 @@
 import { content } from "../../content";
 import type { CohortRow } from "../../types";
-import { InfoTip } from "../ui/badges";
-import { Card, SectionHead } from "../ui/card";
-import { Table, TableWrap, Td, Th } from "../ui/table";
+import { InfoTip } from "@/shared/components/dashboard/badges";
+import { Card, SectionHead } from "@/shared/components/dashboard/card";
+import { Table, TableWrap, Td, Th } from "@/shared/components/dashboard/table";
 
 const MONTH_COLUMNS = [0, 1, 2];
 

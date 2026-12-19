@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-import { GuardedLink } from "./guarded-link";
+import { DashLink } from "./link";
 import { Icon, type IconName } from "./icon";
 
 /** The notched corner of a page's main button. Its focus ring sits inside,
@@ -92,13 +92,13 @@ export function ButtonLink({
   href,
 }: OwnProps & { href: string; className?: string }) {
   return (
-    <GuardedLink
+    <DashLink
       href={href}
       className={styles({ variant, size, full, className, children })}
     >
       {icon && <Icon name={icon} size={iconSize(size)} />}
       {children}
       {iconRight && <Icon name={iconRight} size={iconSize(size)} />}
-    </GuardedLink>
+    </DashLink>
   );
 }

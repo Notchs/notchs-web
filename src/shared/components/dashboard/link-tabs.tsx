@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/cn";
 
-import { GuardedLink } from "./guarded-link";
+import { DashLink } from "./link";
 
 /** Tabs that are real pages, so each has its own URL. */
 export function LinkTabs({
@@ -18,7 +18,7 @@ export function LinkTabs({
       className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-xl bg-block p-1"
     >
       {tabs.map((tab) => (
-        <GuardedLink
+        <DashLink
           key={tab.href}
           href={tab.href}
           aria-current={tab.href === current ? "page" : undefined}
@@ -29,7 +29,7 @@ export function LinkTabs({
           )}
         >
           {tab.label}
-        </GuardedLink>
+        </DashLink>
       ))}
     </nav>
   );

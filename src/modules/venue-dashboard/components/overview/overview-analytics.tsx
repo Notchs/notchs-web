@@ -12,12 +12,12 @@ import { chartColors } from "../charts/chart-frame";
 import { Heatmap } from "../charts/heatmap";
 import { LineChart } from "../charts/line-chart";
 import { CohortTable } from "../analytics/cohort-table";
-import { ExampleTag } from "../ui/badges";
-import { Card, Grid, SectionHead } from "../ui/card";
-import { SegmentedTabs } from "../ui/controls";
-import { MetricCard } from "../ui/metric-card";
+import { ExampleTag } from "@/shared/components/dashboard/badges";
+import { Card, Grid, SectionHead } from "@/shared/components/dashboard/card";
+import { SegmentedTabs } from "@/shared/components/dashboard/controls";
+import { MetricCard } from "@/shared/components/dashboard/metric-card";
 import { QueryBoundary } from "../ui/query-boundary";
-import { Banner, Skeleton } from "../ui/states";
+import { Banner, Skeleton } from "@/shared/components/dashboard/states";
 
 const copy = content.analytics;
 type Tab = (typeof copy.tabs)[number]["value"];

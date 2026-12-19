@@ -9,15 +9,15 @@ import { useTeam } from "../../hooks/use-venue-data";
 import { venueData } from "../../services/venue-data.service";
 import type { MemberRole, TeamMember, TeamResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Badge } from "../ui/badges";
-import { Button } from "../ui/button";
-import { Card } from "../ui/card";
-import { SelectField, TextField } from "../ui/controls";
-import { Icon } from "../ui/icon";
-import { Modal } from "../ui/modal";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Button } from "@/shared/components/dashboard/button";
+import { Card } from "@/shared/components/dashboard/card";
+import { SelectField, TextField } from "@/shared/components/dashboard/controls";
+import { Icon } from "@/shared/components/dashboard/icon";
+import { Modal } from "@/shared/components/dashboard/modal";
 import { QueryBoundary } from "../ui/query-boundary";
-import { Banner, UnavailableBox } from "../ui/states";
-import { Table, TableWrap, Td, Th } from "../ui/table";
+import { Banner, UnavailableBox } from "@/shared/components/dashboard/states";
+import { Table, TableWrap, Td, Th } from "@/shared/components/dashboard/table";
 
 const copy = content.team;
 

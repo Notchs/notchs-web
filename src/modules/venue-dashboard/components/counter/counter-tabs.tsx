@@ -1,7 +1,7 @@
 import { venueRoutes } from "@/config/routes";
 
 import { content } from "../../content";
-import { LinkTabs } from "../ui/link-tabs";
+import { LinkTabs } from "@/shared/components/dashboard/link-tabs";
 
 const tabs = [
   { href: venueRoutes.counter, label: content.counter.tabs.status },

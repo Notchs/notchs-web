@@ -12,13 +12,19 @@ import { formatNumber, formatRupees } from "../../lib/format";
 import { venueData } from "../../services/venue-data.service";
 import type { Reward, RewardsResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Badge, type BadgeTone } from "../ui/badges";
-import { Button } from "../ui/button";
-import { Card, Grid, InkCard, Overline, SideGrid } from "../ui/card";
-import { Toggle } from "../ui/controls";
-import { MetricCard } from "../ui/metric-card";
+import { Badge, type BadgeTone } from "@/shared/components/dashboard/badges";
+import { Button } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  Grid,
+  InkCard,
+  Overline,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
+import { Toggle } from "@/shared/components/dashboard/controls";
+import { MetricCard } from "@/shared/components/dashboard/metric-card";
 import { QueryBoundary } from "../ui/query-boundary";
-import { UnavailableBox } from "../ui/states";
+import { UnavailableBox } from "@/shared/components/dashboard/states";
 import { SuggestRewardForm } from "./suggest-reward-form";
 
 const copy = content.rewards;

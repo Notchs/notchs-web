@@ -6,7 +6,11 @@ import { routes } from "@/config/routes";
 import { chooseTheme } from "@/shared/components/layout/theme-toggle";
 import { Button } from "@/shared/components/ui/button";
 
-import { profileContent as copy, shellContent } from "../content";
+import {
+  dashboardContent,
+  profileContent as copy,
+  shellContent,
+} from "../content";
 import {
   errorMessage,
   getAreas,
@@ -19,6 +23,8 @@ import {
 import { monthYear } from "../lib/format";
 import { useLoad } from "../lib/use-load";
 import { BirthdayCard } from "./birthday-card";
+import { BadgesCard } from "./dashboard/badges-card";
+import { PassportPage } from "./dashboard/passport-page";
 import { DeleteAccountCard } from "./delete-account";
 import { InactivityNote } from "./inactivity-note";
 import { InviteCard } from "./invite-card";
@@ -51,9 +57,9 @@ function ProfileHeader({ onExpired }: { onExpired: () => void }) {
         <p className="flex items-center gap-3.5 text-xs font-semibold tracking-[.18em] text-muted uppercase before:h-px before:w-8 before:bg-current">
           {copy.kicker}
         </p>
-        <h1 className="font-display text-[2rem] leading-[1.05] font-extrabold tracking-[-.03em] break-words sm:text-5xl">
+        <h2 className="font-display text-[2rem] leading-[1.05] font-extrabold tracking-[-.03em] break-words sm:text-5xl">
           {me.name ?? copy.noName}
-        </h1>
+        </h2>
         <p className="text-[.9375rem] text-muted">{details.join(" · ")}</p>
       </div>
       <div className="rounded-[24px] bg-panel px-5 py-5 text-paper sm:px-6">
@@ -266,14 +272,37 @@ export function ProfileScreen() {
     window.location.assign(routes.login);
   }
 
-  if (!fresh.data) {
-    return fresh.error ? <LoadError onRetry={fresh.reload} /> : <Loading />;
-  }
+  return (
+    <PassportPage title={dashboardContent.titles.profile}>
+      {fresh.data ? (
+        <ProfileBody
+          onExpired={photoExpired}
+          onLeave={leave}
+          leaving={leaving}
+        />
+      ) : fresh.error ? (
+        <LoadError onRetry={fresh.reload} />
+      ) : (
+        <Loading />
+      )}
+    </PassportPage>
+  );
+}
 
+function ProfileBody({
+  onExpired,
+  onLeave,
+  leaving,
+}: {
+  onExpired: () => void;
+  onLeave: () => void;
+  leaving: boolean;
+}) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
       <div className="flex min-w-0 flex-col gap-5">
-        <ProfileHeader onExpired={photoExpired} />
+        <ProfileHeader onExpired={onExpired} />
+        <BadgesCard />
         <InactivityNote />
         <PhoneCard />
         <InstagramCard />
@@ -283,7 +312,7 @@ export function ProfileScreen() {
         <EditProfileForm />
         <InviteCard />
         <VisibilitySwitch />
-        <PillButton onClick={leave} disabled={leaving}>
+        <PillButton onClick={onLeave} disabled={leaving}>
           {leaving ? shellContent.loggingOut : shellContent.logOut}
         </PillButton>
         <DeleteAccountCard />

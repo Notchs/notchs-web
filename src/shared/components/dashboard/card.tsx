@@ -6,7 +6,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-[14px] border border-line bg-card p-6",
+        "flex min-w-0 flex-col gap-3 rounded-[10px] border border-line bg-card p-6",
         className,
       )}
       {...props}
@@ -19,7 +19,7 @@ export function InkCard({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-[14px] bg-ink p-6 text-paper",
+        "flex min-w-0 flex-col gap-3 rounded-[10px] bg-ink p-6 text-paper",
         className,
       )}
       {...props}

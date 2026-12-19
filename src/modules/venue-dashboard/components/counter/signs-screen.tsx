@@ -11,10 +11,10 @@ import { useToast } from "../../hooks/use-toast";
 import { downloadElementPng } from "../../lib/browser-actions";
 import { VENUE_DATA_MODE } from "../../services/config";
 import { VenuePage } from "../shell/venue-page";
-import { Button } from "../ui/button";
-import { Card, Grid } from "../ui/card";
-import { Icon } from "../ui/icon";
-import { Banner } from "../ui/states";
+import { Button } from "@/shared/components/dashboard/button";
+import { Card, Grid } from "@/shared/components/dashboard/card";
+import { Icon } from "@/shared/components/dashboard/icon";
+import { Banner } from "@/shared/components/dashboard/states";
 import { CounterTabs } from "./counter-tabs";
 
 const copy = content.counter;
@@ -45,7 +45,7 @@ const signArt: Record<string, ReactNode> = {
   sticker: (
     <div className="grid h-full place-items-center rounded-[10px] border border-ink/16 bg-white text-ink">
       <div className="flex flex-col items-center gap-2">
-        <span className="grid size-14 place-items-center rounded-[14px] bg-ink text-volt">
+        <span className="grid size-14 place-items-center rounded-[10px] bg-ink text-volt">
           <NotchGlyph className="size-8" />
         </span>
         <b className="font-display text-base">{art.brand}</b>

@@ -6,10 +6,10 @@ import { cn } from "@/shared/lib/cn";
 
 import { content } from "../../content";
 import type { DiscoverResponse, VenueCategory } from "../../types";
-import { Badge } from "../ui/badges";
-import { Card } from "../ui/card";
-import { SegmentedTabs } from "../ui/controls";
-import { UnavailableBox } from "../ui/states";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Card } from "@/shared/components/dashboard/card";
+import { SegmentedTabs } from "@/shared/components/dashboard/controls";
+import { UnavailableBox } from "@/shared/components/dashboard/states";
 import { VenueThumb } from "./venue-thumb";
 
 const copy = content.discover;

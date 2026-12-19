@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-import { content } from "../../content";
+import { dashboardCopy } from "./copy";
 import { Button } from "./button";
 import { PanelTitle } from "./card";
 import { Icon, type IconName } from "./icon";
@@ -11,7 +11,7 @@ export function Skeleton({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "block animate-skeleton rounded-[14px] bg-block",
+        "block animate-skeleton rounded-[10px] bg-block",
         className,
       )}
       {...props}
@@ -24,7 +24,7 @@ export function PageSkeleton() {
   return (
     <div
       aria-busy="true"
-      aria-label={content.common.loading}
+      aria-label={dashboardCopy.loading}
       className="flex flex-col gap-5"
     >
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 wide:grid-cols-5">
@@ -45,8 +45,8 @@ export function PageSkeleton() {
 
 export function ErrorState({
   onRetry,
-  title = content.common.errorTitle,
-  body = content.common.errorBody,
+  title = dashboardCopy.errorTitle,
+  body = dashboardCopy.errorBody,
 }: {
   onRetry: () => void;
   title?: string;
@@ -55,7 +55,7 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="m-auto flex w-full max-w-140 flex-col gap-4 rounded-[14px] border border-line bg-card p-8"
+      className="m-auto flex w-full max-w-140 flex-col gap-4 rounded-[10px] border border-line bg-card p-8"
     >
       <span className="text-unnotched">
         <Icon name="alert" size={32} />
@@ -64,7 +64,7 @@ export function ErrorState({
       <p className="m-0 text-muted">{body}</p>
       <div>
         <Button variant="dark" icon="refresh" onClick={onRetry}>
-          {content.common.retry}
+          {dashboardCopy.retry}
         </Button>
       </div>
     </div>
@@ -83,7 +83,7 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex max-w-155 flex-col items-start gap-4 rounded-[14px] border border-line bg-card p-10">
+    <div className="flex max-w-155 flex-col items-start gap-4 rounded-[10px] border border-line bg-card p-10">
       <Icon name={icon} size={36} />
       <PanelTitle>{title}</PanelTitle>
       <p className="m-0 text-muted">{body}</p>
@@ -105,7 +105,7 @@ export function UnavailableBox({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-[14px] border-[1.5px] border-dashed border-ink/16 p-7">
+    <div className="flex flex-col items-start gap-3 rounded-[10px] border-[1.5px] border-dashed border-ink/16 p-7">
       {badge}
       <h2 className="m-0 font-display text-xl leading-[1.2] tracking-[-.02em]">
         {title}
@@ -133,7 +133,7 @@ export function Banner({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-start gap-4 rounded-[14px] bg-card px-5 py-[18px]",
+        "flex flex-wrap items-start gap-4 rounded-[10px] bg-card px-5 py-[18px]",
         isAlert
           ? "shadow-[inset_0_0_0_1.5px_var(--unnotched)]"
           : "shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)]",
