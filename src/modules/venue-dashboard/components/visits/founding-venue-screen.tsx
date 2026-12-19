@@ -3,8 +3,8 @@
 import { content, pageTitles } from "../../content";
 import { useFoundingVenue } from "../../hooks/use-venue-data";
 import { VenuePage } from "../shell/venue-page";
-import { PanelTitle, Overline } from "../ui/card";
-import { Icon } from "../ui/icon";
+import { PanelTitle, Overline } from "@/shared/components/dashboard/card";
+import { Icon } from "@/shared/components/dashboard/icon";
 import { QueryBoundary } from "../ui/query-boundary";
 import { ShareablePanel } from "./shareable-panel";
 

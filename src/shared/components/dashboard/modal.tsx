@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { content } from "../../content";
+import { dashboardCopy } from "./copy";
 import { Overline } from "./card";
 import { Icon, type IconName } from "./icon";
 
@@ -59,7 +59,7 @@ export function Modal({
         {closable && (
           <button
             type="button"
-            aria-label={content.common.close}
+            aria-label={dashboardCopy.close}
             onClick={onClose}
             className="grid size-10 flex-none cursor-pointer place-items-center rounded-[10px] hover:bg-ink/5"
           >

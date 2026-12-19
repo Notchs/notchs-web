@@ -7,7 +7,7 @@ import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 
 import { content } from "../../content";
 import type { CounterDevice } from "../../types";
-import { Icon } from "../ui/icon";
+import { Icon } from "@/shared/components/dashboard/icon";
 
 const copy = content.counter.screen;
 

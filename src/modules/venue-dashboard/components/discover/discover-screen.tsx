@@ -5,7 +5,7 @@ import { useState } from "react";
 import { content, pageTitles } from "../../content";
 import { useDiscover } from "../../hooks/use-venue-data";
 import { VenuePage } from "../shell/venue-page";
-import { SegmentedTabs } from "../ui/controls";
+import { SegmentedTabs } from "@/shared/components/dashboard/controls";
 import { QueryBoundary } from "../ui/query-boundary";
 import { CityMapTab } from "./city-map-tab";
 import { CityRankingTab } from "./city-ranking-tab";

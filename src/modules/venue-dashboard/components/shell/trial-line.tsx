@@ -5,9 +5,9 @@ import { venueRoutes } from "@/config/routes";
 import { content } from "../../content";
 import { useSession } from "../../hooks/use-session";
 import { formatNumber, formatRupees } from "../../lib/format";
-import { ButtonLink } from "../ui/button";
+import { ButtonLink } from "@/shared/components/dashboard/button";
 import { GuardedLink } from "../ui/guarded-link";
-import { Icon } from "../ui/icon";
+import { Icon } from "@/shared/components/dashboard/icon";
 
 const copy = content.shell.trial;
 

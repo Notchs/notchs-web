@@ -8,12 +8,17 @@ import { useBilling } from "../../hooks/use-venue-data";
 import { formatNumber } from "../../lib/format";
 import type { BillingResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Button } from "../ui/button";
-import { Card, Grid, InkCard, Overline } from "../ui/card";
-import { Modal } from "../ui/modal";
+import { Button } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  Grid,
+  InkCard,
+  Overline,
+} from "@/shared/components/dashboard/card";
+import { Modal } from "@/shared/components/dashboard/modal";
 import { QueryBoundary } from "../ui/query-boundary";
-import { Banner } from "../ui/states";
-import { Table, TableWrap, Td, Th } from "../ui/table";
+import { Banner } from "@/shared/components/dashboard/states";
+import { Table, TableWrap, Td, Th } from "@/shared/components/dashboard/table";
 import { PlanOfferScreen } from "./plan-offer";
 
 const copy = content.billing;

@@ -17,10 +17,15 @@ import type {
   RejectReason,
 } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Badge } from "../ui/badges";
-import { Button, ButtonLink } from "../ui/button";
-import { Card, InkCard, SectionHead, SideGrid } from "../ui/card";
-import { Icon } from "../ui/icon";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  InkCard,
+  SectionHead,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
+import { Icon } from "@/shared/components/dashboard/icon";
 import { QueryBoundary } from "../ui/query-boundary";
 import { CODE_LENGTH, CodeEntry } from "./code-entry";
 import { RedemptionCard } from "./redemption-card";
@@ -220,7 +225,7 @@ function Problem({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-2 rounded-[14px] bg-card p-5 shadow-[inset_0_0_0_1.5px_var(--unnotched)] max-sm:-order-1"
+      className="flex flex-col gap-2 rounded-[10px] bg-card p-5 shadow-[inset_0_0_0_1.5px_var(--unnotched)] max-sm:-order-1"
     >
       <b className="text-[17px] text-unnotched">{title}</b>
       {body && <span className="text-[15px] text-muted">{body}</span>}

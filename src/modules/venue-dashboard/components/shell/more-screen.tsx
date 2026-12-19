@@ -10,11 +10,11 @@ import {
 import { useLogOut } from "../../hooks/use-log-out";
 import { useSession } from "../../hooks/use-session";
 import { navBadge } from "../../lib/nav-badge";
-import { Badge } from "../ui/badges";
-import { Button } from "../ui/button";
-import { Overline } from "../ui/card";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Button } from "@/shared/components/dashboard/button";
+import { Overline } from "@/shared/components/dashboard/card";
 import { GuardedLink } from "../ui/guarded-link";
-import { Icon } from "../ui/icon";
+import { Icon } from "@/shared/components/dashboard/icon";
 import { TrialCard } from "./trial-line";
 import { VenuePage } from "./venue-page";
 
@@ -63,7 +63,7 @@ function PageList({
   return (
     <nav
       aria-label={label}
-      className="flex flex-col divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-card"
+      className="flex flex-col divide-y divide-line overflow-hidden rounded-[10px] border border-line bg-card"
     >
       {items.map((item) => {
         const badge = navBadge(item.href, account);

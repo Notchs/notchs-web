@@ -17,14 +17,20 @@ import type { RevenueResponse } from "../../types";
 import { ChartLegend, chartColors } from "../charts/chart-frame";
 import { Columns } from "../charts/columns";
 import { VenuePage } from "../shell/venue-page";
-import { Badge } from "../ui/badges";
-import { Button, ButtonLink } from "../ui/button";
-import { Card, Grid, Overline, SectionHead, SideGrid } from "../ui/card";
-import { TextField } from "../ui/controls";
-import { MetricCard } from "../ui/metric-card";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  Grid,
+  Overline,
+  SectionHead,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
+import { TextField } from "@/shared/components/dashboard/controls";
+import { MetricCard } from "@/shared/components/dashboard/metric-card";
 import { QueryBoundary } from "../ui/query-boundary";
-import { Banner } from "../ui/states";
-import { Table, TableWrap, Td, Th } from "../ui/table";
+import { Banner } from "@/shared/components/dashboard/states";
+import { Table, TableWrap, Td, Th } from "@/shared/components/dashboard/table";
 
 const copy = content.revenue;
 const BILL_DIGITS = 5;

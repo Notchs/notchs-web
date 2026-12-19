@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-import { content } from "../../content";
+import { dashboardCopy } from "./copy";
 import { Button } from "./button";
 import { Icon } from "./icon";
 
@@ -119,7 +119,7 @@ export function Pager({
   total: number;
   onPage: (page: number) => void;
 }) {
-  const { pager } = content.common;
+  const { pager } = dashboardCopy;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[13px] text-muted">
       <span>

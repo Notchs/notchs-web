@@ -3,8 +3,8 @@
 import { cn } from "@/shared/lib/cn";
 
 import { content } from "../../content";
-import { Button } from "../ui/button";
-import { Card } from "../ui/card";
+import { Button } from "@/shared/components/dashboard/button";
+import { Card } from "@/shared/components/dashboard/card";
 
 const copy = content.verify;
 export const CODE_LENGTH = 4;
@@ -58,7 +58,7 @@ export function CodeEntry({
           placeholder="0000"
           value={code}
           onChange={(event) => change(event.target.value)}
-          className="h-18 min-w-0 flex-1 rounded-[14px] bg-card px-5 font-mono text-[40px] font-bold tracking-[.35em] shadow-[inset_0_0_0_2px_var(--ink)] outline-none focus:shadow-[inset_0_0_0_3px_var(--ink),0_0_0_4px_var(--volt)] aria-invalid:shadow-[inset_0_0_0_2px_var(--unnotched)]"
+          className="h-18 min-w-0 flex-1 rounded-[10px] bg-card px-5 font-mono text-[40px] font-bold tracking-[.35em] shadow-[inset_0_0_0_2px_var(--ink)] outline-none focus:shadow-[inset_0_0_0_3px_var(--ink),0_0_0_4px_var(--volt)] aria-invalid:shadow-[inset_0_0_0_2px_var(--unnotched)]"
         />
         <Button
           type="submit"

@@ -7,10 +7,14 @@ import { cn } from "@/shared/lib/cn";
 
 import { content } from "../../content";
 import type { CityVenue, DiscoverResponse, VenueCategory } from "../../types";
-import { Button } from "../ui/button";
-import { Card } from "../ui/card";
-import { Chip, FilterSelect, SearchField } from "../ui/controls";
-import { Icon } from "../ui/icon";
+import { Button } from "@/shared/components/dashboard/button";
+import { Card } from "@/shared/components/dashboard/card";
+import {
+  Chip,
+  FilterSelect,
+  SearchField,
+} from "@/shared/components/dashboard/controls";
+import { Icon } from "@/shared/components/dashboard/icon";
 import { VenueThumb } from "./venue-thumb";
 
 const copy = content.discover;

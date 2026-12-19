@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { venueRoutes } from "@/config/routes";
 
-import type { IconName } from "./components/ui/icon";
+import type { IconName } from "@/shared/components/dashboard/icon";
 import type {
   AttentionKind,
   ComplaintStatus,
