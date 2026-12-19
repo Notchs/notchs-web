@@ -16,10 +16,10 @@ export function AuthFormPanel({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-1 items-center justify-center py-8">
+    <div className="flex flex-1 items-center justify-center py-8 [@media(max-height:30rem)]:py-2">
       <div
         key={screenKey}
-        className="flex w-full max-w-115 animate-rise flex-col gap-7"
+        className="flex w-full max-w-115 animate-rise flex-col gap-7 [@media(max-height:30rem)]:gap-4"
       >
         <AuthLogo />
         {children}
@@ -148,7 +148,7 @@ export function AuthTextButton({
     <button
       type="button"
       onClick={onClick}
-      className="cursor-pointer text-[.9375rem] font-semibold underline underline-offset-[3px] hover:text-muted"
+      className="-my-2.5 cursor-pointer py-2.5 text-[.9375rem] font-semibold underline underline-offset-[3px] hover:text-muted"
     >
       {children}
     </button>
