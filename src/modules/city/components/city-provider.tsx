@@ -10,16 +10,43 @@ import {
   type ReactNode,
 } from "react";
 
-import { cities as allCities } from "../content";
-import type { City } from "../types";
+import { mapConfig } from "@/config/map";
+import { wasSignedIn } from "@/shared/lib/signed-in";
 
+import { fetchCities, fetchHomeCityId } from "../lib/cities";
+import { isLocationBlocked } from "../lib/locate";
+import type { City, LngLat } from "../types";
+
+/** Holds the chosen city's slug, and nothing else. */
 const STORAGE_KEY = "notchs-city";
-const PARAM = "city";
+
+/** Give up on the API after this long and open the default city. */
+const TIMEOUT_MS = 15_000;
+
+/** Shown until the API's cities arrive, so the server and browser agree. */
+const defaultCity: City = {
+  id: "",
+  slug: mapConfig.city.slug,
+  name: mapConfig.city.name,
+  center: null,
+};
 
 type CityState = {
-  city: City;
+  /** The live cities. */
   cities: readonly City[];
-  setCity: (slug: string) => void;
+  /** The city the map shows. */
+  city: City;
+  /** They picked this city or found it with their location. */
+  chosen: boolean;
+  /** The right city is known; before this, `city` is only the default. */
+  ready: boolean;
+  /** Where the visitor is, only while the map shows the city it found. */
+  near: LngLat | null;
+  /** "Use my location" can work here. */
+  canLocate: boolean;
+  openCity: (slug: string, near?: LngLat) => void;
+  /** They said no: don't offer location again. */
+  blockLocation: () => void;
 };
 
 const CityContext = createContext<CityState | null>(null);
@@ -30,10 +57,7 @@ export function useCity() {
   return state;
 }
 
-const findCity = (cities: readonly City[], slug: string | null) =>
-  slug ? cities.find((city) => city.slug === slug) : undefined;
-
-function readStored() {
+function readSaved() {
   try {
     return window.localStorage.getItem(STORAGE_KEY);
   } catch {
@@ -41,50 +65,79 @@ function readStored() {
   }
 }
 
+function save(slug: string) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, slug);
+  } catch {
+    // Private mode or blocked storage: the choice lasts for this visit.
+  }
+}
+
 /**
- * Holds the chosen city for the page. It starts on the first live city (so
- * the server and the first paint agree), then switches to `?city=` or the
- * visitor's last choice. Picking a city remembers it and puts it in the URL,
- * so the link can be shared.
+ * Which city the page shows: the one chosen here (now or on an earlier
+ * visit), else a signed-in customer's home city, else the default. Opening a
+ * city never changes the home city, because the customer's rank depends on it.
  */
-export function CityProvider({
-  children,
-  cities = allCities,
-}: {
-  children: ReactNode;
-  cities?: readonly City[];
-}) {
-  const fallback = cities.find((city) => city.status === "active") ?? cities[0];
-  const [slug, setSlug] = useState(fallback.slug);
+export function CityProvider({ children }: { children: ReactNode }) {
+  const [cities, setCities] = useState<readonly City[]>([defaultCity]);
+  const [choice, setChoice] = useState<string | null>(null);
+  const [homeId, setHomeId] = useState<string | null>(null);
+  const [near, setNear] = useState<LngLat | null>(null);
+  const [blocked, setBlocked] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const fromUrl = new URL(window.location.href).searchParams.get(PARAM);
-    const saved = findCity(cities, fromUrl) ?? findCity(cities, readStored());
-    // Reading the address bar and storage once, after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (saved) setSlug(saved.slug);
-  }, [cities]);
+    let live = true;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    const saved = readSaved();
+    const askHome = !saved && wasSignedIn();
 
-  const setCity = useCallback(
-    (next: string) => {
-      if (!findCity(cities, next)) return;
-      setSlug(next);
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // Private mode or blocked storage: the choice lasts for this visit.
-      }
-      const url = new URL(window.location.href);
-      url.searchParams.set(PARAM, next);
-      window.history.replaceState(window.history.state, "", url);
-    },
-    [cities],
-  );
+    Promise.all([
+      fetchCities(controller.signal).catch(() => []),
+      askHome ? fetchHomeCityId(controller.signal) : null,
+      isLocationBlocked(),
+    ]).then(([list, home, denied]) => {
+      clearTimeout(timer);
+      if (!live) return;
+      if (list.length > 0) setCities(list);
+      setHomeId(home);
+      if (denied) setBlocked(true);
+      // A city picked while this loaded wins over the saved one.
+      setChoice((current) => current ?? saved);
+      setReady(true);
+    });
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
 
-  const value = useMemo(
-    () => ({ city: findCity(cities, slug) ?? fallback, cities, setCity }),
-    [cities, slug, fallback, setCity],
-  );
+  const openCity = useCallback((slug: string, at?: LngLat) => {
+    setChoice(slug);
+    setNear(at ?? null);
+    save(slug);
+  }, []);
+  const blockLocation = useCallback(() => setBlocked(true), []);
+
+  const value = useMemo<CityState>(() => {
+    const picked = cities.find((city) => city.slug === choice);
+    return {
+      cities,
+      city:
+        picked ??
+        cities.find((city) => city.id === homeId) ??
+        cities.find((city) => city.slug === defaultCity.slug) ??
+        cities[0],
+      chosen: Boolean(picked),
+      ready,
+      near: picked ? near : null,
+      canLocate: !blocked && cities.some((city) => city.center),
+      openCity,
+      blockLocation,
+    };
+  }, [cities, choice, homeId, near, blocked, ready, openCity, blockLocation]);
 
   return <CityContext value={value}>{children}</CityContext>;
 }

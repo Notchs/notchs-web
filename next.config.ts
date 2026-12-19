@@ -48,7 +48,8 @@ const SITE_ACCESS = siteAccess();
 /**
  * On every response. No other site may show Notchs inside a frame (stops
  * click-tricking on login and admin pages), other sites never get a full Notchs
- * address (login links carry a token), and the site asks for no device features.
+ * address (login links carry a token), and the only device feature the site
+ * may ask for is location ("Use my location" on the city map).
  */
 const SECURITY = [
   { key: "X-Frame-Options", value: "DENY" },
@@ -56,7 +57,7 @@ const SECURITY = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=()",
+    value: "camera=(), microphone=(), geolocation=(self), payment=()",
   },
 ];
 

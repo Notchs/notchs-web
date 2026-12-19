@@ -1,6 +1,6 @@
 /**
- * The area the still map image (assets/ahmedabad-map.webp) covers, so points
- * can move between % on the image and [longitude, latitude] on the live map.
+ * The area the still map image (assets/ahmedabad-map.webp) covers, so a
+ * place's [longitude, latitude] can be put on it.
  */
 export const MAP_IMAGE = {
   width: 1280,
@@ -13,12 +13,6 @@ export const MAP_IMAGE = {
 
 const spanLng = MAP_IMAGE.east - MAP_IMAGE.west;
 const spanLat = MAP_IMAGE.north - MAP_IMAGE.south;
-
-/** % across and down the still image to [longitude, latitude]. */
-export const imageToLngLat = (x: number, y: number): [number, number] => [
-  MAP_IMAGE.west + (spanLng * x) / 100,
-  MAP_IMAGE.north - (spanLat * y) / 100,
-];
 
 /** [longitude, latitude] to % across and down the still image. */
 export const lngLatToImage = ([lng, lat]: [number, number]) => ({

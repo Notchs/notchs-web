@@ -1,5 +1,6 @@
 import { ApiError, type ApiRequestOptions } from "@/shared/lib/api-client";
 import { endSession, sessionRequest } from "@/shared/lib/session";
+import { forgetSignedIn } from "@/shared/lib/signed-in";
 import type { ApiSuccess, Paginated } from "@/shared/types/api";
 
 import { USES_MOCK } from "./config";
@@ -296,10 +297,14 @@ export const getAreas = (cityId: string) =>
 
 /** Deletes the account for good; the backend clears the login cookies. */
 export const deleteAccount = () =>
-  call<null>("/me/delete", { method: "POST", body: { confirm: "DELETE" } });
+  call<null>("/me/delete", {
+    method: "POST",
+    body: { confirm: "DELETE" },
+  }).then(forgetSignedIn);
 
 /** Ends the session; the backend clears its cookies. */
 export function logOut() {
+  forgetSignedIn();
   if (USES_MOCK) return Promise.resolve();
   return endSession("user");
 }
