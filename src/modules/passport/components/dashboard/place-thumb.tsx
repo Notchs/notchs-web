@@ -1,28 +1,22 @@
 import { cn } from "@/shared/lib/cn";
 
-import type { PlaceKind } from "../../mock/dashboard.dummydata";
+import { safeColour } from "../../lib/format";
 
-/** Place colours by type, as on the city map. */
-export const kindColour: Record<PlaceKind, string> = {
-  cafe: "#2f5bd3",
-  turf: "#2f8f4e",
-  event: "#7a4fd3",
-};
-
-/** A place's initial on its type colour, until places have photos. */
+/** A place's initial on the colour of its kind, until places have photos. */
 export function PlaceThumb({
   name,
-  kind,
+  colour,
   size = "md",
 }: {
   name: string;
-  kind: PlaceKind;
+  /** The kind's colour, from the API. */
+  colour: string;
   size?: "sm" | "md" | "lg";
 }) {
   return (
     <span
       aria-hidden="true"
-      style={{ backgroundColor: kindColour[kind] }}
+      style={{ backgroundColor: safeColour(colour) }}
       className={cn(
         "grid flex-none place-items-center font-display text-white",
         size === "sm" && "size-10 rounded-[10px] text-sm",
@@ -30,7 +24,7 @@ export function PlaceThumb({
         size === "lg" && "size-16 rounded-2xl text-2xl",
       )}
     >
-      {name.charAt(0)}
+      {name.charAt(0).toUpperCase()}
     </span>
   );
 }
