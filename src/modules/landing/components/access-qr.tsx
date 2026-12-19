@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import { cn } from "@/shared/lib/cn";
-import { THEME_CHANGE_EVENT } from "@/shared/lib/theme";
 
 import { QR_MODULES, buildQrPattern } from "../lib/qr-pattern";
 
@@ -33,8 +32,8 @@ function shuffle(items: number[]) {
  * straight onto the glass in the theme's text colour (dark on light, or
  * light on dark, which phone cameras read too), with a clear gap in the
  * middle for the logo. Then the logo drops in and a scan line sweeps up and
- * down. Switching theme repaints it
- * at once; reduced motion shows the finished code straight away.
+ * down. If the device changes
+ * theme it repaints at once; reduced motion shows the finished code straight away.
  */
 export function AccessQr() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -102,11 +101,9 @@ export function AccessQr() {
     // A theme change swaps the colours; repaint what is shown so far.
     const repaint = () => requestAnimationFrame(() => paint(painted));
     const scheme = window.matchMedia("(prefers-color-scheme: light)");
-    window.addEventListener(THEME_CHANGE_EVENT, repaint);
     scheme.addEventListener("change", repaint);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener(THEME_CHANGE_EVENT, repaint);
       scheme.removeEventListener("change", repaint);
     };
   }, [pattern]);

@@ -6,11 +6,11 @@ import { siteConfig } from "@/config/site";
 import { TopBar } from "./top-bar";
 
 type SiteHeaderProps = {
-  /** Optional content shown beside the theme toggle. */
+  /** Optional content shown on the right. */
   children?: ReactNode;
 };
 
-/** The site's one top bar with only the logo, theme toggle and `children`. */
+/** The site's one top bar with only the logo and `children`. */
 export function SiteHeader({ children }: SiteHeaderProps) {
   return (
     <TopBar

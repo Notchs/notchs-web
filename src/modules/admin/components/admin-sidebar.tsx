@@ -7,7 +7,6 @@ import { adminRoutes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { BrandLockup } from "@/shared/components/brand/brand-lockup";
 import { CloseIcon, MenuIcon } from "@/shared/components/icons";
-import { ThemeToggle } from "@/shared/components/layout/theme-toggle";
 import { cn } from "@/shared/lib/cn";
 
 import { adminContent } from "../content";
@@ -30,7 +29,7 @@ function AdminBrand({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 /**
- * Desktop: a fixed column with the brand, section links and theme toggle.
+ * Desktop: a fixed column with the brand and section links.
  * Phones and tablets: a top bar whose menu slides the links open.
  */
 export function AdminSidebar() {
@@ -41,8 +40,7 @@ export function AdminSidebar() {
     <aside className="sticky top-0 z-40 border-b border-line bg-background lg:flex lg:h-svh lg:flex-col lg:border-r lg:border-b-0">
       <div className="flex h-16 items-center justify-between gap-3 px-gutter lg:h-20 lg:px-5">
         <AdminBrand onNavigate={closeMenu} />
-        <div className="flex items-center gap-1 lg:hidden">
-          <ThemeToggle />
+        <div className="flex items-center lg:hidden">
           <button
             type="button"
             aria-expanded={menuOpen}
@@ -79,9 +77,8 @@ export function AdminSidebar() {
       {/* Desktop column. */}
       <div className="hidden flex-1 flex-col px-3 pb-4 lg:flex">
         <AdminNav />
-        <div className="mt-auto flex items-center justify-between border-t border-line px-3 pt-4 text-sm text-muted">
+        <div className="mt-auto flex min-h-15 items-center border-t border-line px-3 pt-4 text-sm text-muted">
           {siteConfig.name} {adminContent.badge}
-          <ThemeToggle />
         </div>
       </div>
     </aside>

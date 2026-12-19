@@ -4,7 +4,7 @@ import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
 type PageShellProps = {
-  /** Extra header content, shown beside the theme toggle. */
+  /** Extra header content, shown on the right. */
   headerMeta?: ReactNode;
   /** The `<main>` element of the page. */
   children: ReactNode;

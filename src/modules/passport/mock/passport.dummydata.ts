@@ -37,7 +37,6 @@ let me: Me = {
   city,
   area: { id: "area-navrangpura", name: "Navrangpura" },
   is_public: true,
-  theme: "light",
   founding_member_no: 128,
   instagram_handle: "abhishek.eats",
   show_instagram_to_venues: false,

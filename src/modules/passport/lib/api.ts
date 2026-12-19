@@ -6,8 +6,6 @@ import { USES_MOCK } from "./config";
 
 export type PlaceRef = { id: string; name: string };
 
-export type Theme = "light" | "dark";
-
 /** GET /me → age: the birthday and the words they agree to when saving it. */
 export type Age = {
   /** "1998-05-14"; null until they add it. */
@@ -35,7 +33,6 @@ export type Me = {
   city: PlaceRef | null;
   area: PlaceRef | null;
   is_public: boolean;
-  theme: Theme;
   founding_member_no: number | null;
   instagram_handle: string | null;
   show_instagram_to_venues: boolean;
@@ -48,7 +45,6 @@ export type Me = {
 export type MeUpdate = {
   name?: string;
   area_id?: string;
-  theme?: Theme;
   /** null removes it. */
   instagram_handle?: string | null;
   show_instagram_to_venues?: boolean;
