@@ -7,8 +7,11 @@ import { useSession } from "../../hooks/use-session";
 import { venueData } from "../../services/venue-data.service";
 import type { NotificationKind } from "../../types";
 import { GuardedLink } from "../ui/guarded-link";
-import { Icon, type IconName } from "../ui/icon";
-import { MenuPopover, menuItemStyles } from "./menu-popover";
+import { Icon, type IconName } from "@/shared/components/dashboard/icon";
+import {
+  MenuPopover,
+  menuItemStyles,
+} from "@/shared/components/dashboard/menu-popover";
 
 const destination: Record<NotificationKind, { href: string; icon: IconName }> =
   {

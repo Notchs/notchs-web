@@ -8,7 +8,10 @@ const privatePage = (title: string): Metadata => ({
 
 export const passportMetadata = privatePage("Your passport");
 export const notchsMetadata = privatePage("My Notchs");
-export const leaderboardMetadata = privatePage("Leaderboard");
+export const leaderboardMetadata = privatePage("City rank");
+export const rewardsMetadata = privatePage("Rewards");
+export const placeMetadata = privatePage("Place");
+export const notificationsMetadata = privatePage("Notifications");
 export const profileMetadata = privatePage("Profile");
 export const claimMetadata = privatePage("Claim a Notch");
 
@@ -17,9 +20,19 @@ export const shellContent = {
     label: "Passport",
     home: "Home",
     notchs: "My Notchs",
-    leaderboard: "Leaderboard",
+    /** Phone tab bar: short labels. */
+    notchsShort: "Notchs",
+    rewards: "Rewards",
+    leaderboard: "Rank",
     profile: "Profile",
   },
+  sidebarLabel: "Passport navigation",
+  mainNavigation: "Main",
+  accountTitle: "Your profile",
+  accountDetail: (xp: number, rank: number) => `${xp} City XP · #${rank}`,
+  notificationsLink: (unread: number) =>
+    unread ? `Notifications, ${unread} new` : "Notifications",
+  back: "Back",
   accountMenu: "Account menu",
   notifications: {
     label: "Notifications",
@@ -33,6 +46,190 @@ export const shellContent = {
   retry: "Try again",
   /** Shown only in mock mode (lib/config.ts). */
   mockData: "Example data",
+  example: {
+    title: "Example data",
+    body: "Points per place, City XP and rewards aren't connected to the API yet, so this page shows an example. The real numbers come next.",
+  },
+  notLive: {
+    badge: "Opens soon",
+    title: "This page isn't switched on yet.",
+    body: "Points and rewards at each place are coming soon. Your Notchs are safe.",
+  },
+};
+
+export const dashboardContent = {
+  titles: {
+    home: "Home",
+    notchs: "My Notchs",
+    rewards: "Rewards",
+    rank: "City rank",
+    profile: "Profile",
+    notifications: "Notifications",
+    claim: "Missed a Notch?",
+  },
+  units: {
+    pts: (n: number) => `${n} pts`,
+    plusPts: (n: number) => `+${n} pts`,
+    plusXp: (n: number) => `+${n} XP`,
+    visits: (n: number) => (n === 1 ? "1 visit" : `${n} visits`),
+    moreVisits: (n: number) => (n === 1 ? "1 more visit" : `${n} more visits`),
+    notchNo: (n: number) => `#${String(n).padStart(4, "0")}`,
+  },
+  kinds: { all: "All", cafe: "Cafés", turf: "Turf & gym", event: "Events" },
+  home: {
+    greeting: (name: string | null) =>
+      name ? `Good evening, ${name.split(" ")[0]}` : "Good evening",
+    where: (city: string, month: string) => `${city} · ${month}`,
+    xpLabel: "City XP",
+    xpRule: (toNext: number | null, nextRank: number | null) =>
+      `${toNext != null && nextRank ? `${toNext} XP to #${nextRank}. ` : ""}New places give +15, repeat visits +10. XP never drops.`,
+    rankIn: (city: string) => `in ${city}`,
+    stats: { notchs: "Notchs", places: "Places", month: "This month" },
+    ready: "Ready to claim",
+    allRewards: "All rewards",
+    claim: "Claim at the counter",
+    almost: "Almost there",
+    almostTitle: (reward: string, place: string) => `${reward} at ${place}`,
+    quest: (month: string) => `${month} quest`,
+    questProgress: (done: number, goal: number, note: string) =>
+      `${done} of ${goal} · ${note}`,
+    recent: "Recent Notchs",
+    seeAll: "See all",
+    twoThings: "Two things per Notch",
+    twoThingsBody:
+      "Points to spend at that place, and City XP for your rank. Claiming never lowers XP.",
+    missed: "Missed a Notch?",
+    missedBody: "Counter phone not working? Send your bill instead.",
+  },
+  notchs: {
+    summary: (notchs: number, places: number, xp: number) =>
+      `${notchs} Notchs at ${places} places, all verified · ${xp} City XP`,
+    views: { places: "Places", timeline: "Timeline", areas: "Areas" },
+    viewLabel: "Show my Notchs by",
+    kindLabel: "Type of place",
+    pointsHere: (n: number) => `${n} pts here`,
+    areaStat: (notchs: number, places: number) =>
+      `${notchs} Notchs · ${places === 1 ? "1 place" : `${places} places`}`,
+    off: "Not on Notchs now",
+  },
+  rewards: {
+    intro:
+      "Points work only at the place you earned them. Claiming never lowers your City XP.",
+    howLink: "How points work",
+    tabsLabel: "Rewards",
+    tabs: {
+      ready: (n: number) => `Ready (${n})`,
+      places: "My places",
+      history: "History",
+    },
+    balance: (points: number, after: number) =>
+      `You have ${points} points here. After claiming: ${after}.`,
+    noneReady: "Nothing to claim yet",
+    noneReadyBody:
+      "Keep visiting your places. Each Notch adds 10 points at that place.",
+    nextUp: "Next up",
+    nextLine: (place: string, points: number, cost: number, visits: string) =>
+      `${place} · ${points} / ${cost} points · ${visits}`,
+    columns: {
+      place: "Place",
+      points: "Points",
+      progress: "Progress",
+      next: "Next reward",
+      reward: "Reward",
+      date: "Date",
+      what: "What happened",
+      status: "Status",
+    },
+    nextAt: (reward: string, cost: number, visits: string) =>
+      `${reward} at ${cost} · ${visits}`,
+    readyNow: (reward: string) => `${reward} ready`,
+    offSafe: "Not on Notchs right now · points safe",
+    status: { given: "Given", returned: "Points back" },
+  },
+  claim: {
+    confirmTitle: (reward: string) => `Claim ${reward}?`,
+    confirmBody: (place: string, cost: number, minutes: number) =>
+      `This uses ${cost} of your points at ${place}. You get a 4-digit code that works for ${minutes} minutes. Your City XP stays the same.`,
+    atCounter: "Only claim when you're at the counter.",
+    cancel: "Not now",
+    confirm: "Get my code",
+    codeTitle: "Show this code at the counter",
+    codeLabel: "Your reward code",
+    expiresIn: (time: string) => `Works for ${time}`,
+    expired: "This code has expired. Your points are back.",
+    steps: [
+      "Show the code to the staff.",
+      "They type it in their Notchs dashboard.",
+      "This page shows the result, and WhatsApp tells you too.",
+    ],
+    stepsTitle: "What happens next",
+    returnNote:
+      "If the staff reject it or the code runs out, your points come back.",
+    done: "Close",
+    exampleCode: "4827",
+  },
+  place: {
+    kind: { cafe: "Café", turf: "Turf & gym", event: "Event" },
+    visitsTitle: "Your visits",
+    visitNo: (n: number) =>
+      `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"} visit`,
+    pointsTitle: "Your points here",
+    pointsRule: "+10 per visit, once every 12 hours",
+    pointsOnlyHere: (place: string, xp: number) =>
+      `Points only work here. Your City XP from ${place}: ${xp}.`,
+    rewardsTitle: (place: string) => `Rewards at ${place}`,
+    rewardReady: (cost: number) => `${cost} points · ready`,
+    rewardToGo: (cost: number, visits: string) => `${cost} points · ${visits}`,
+    rewardPaused: (cost: number) =>
+      `${cost} points · paused by the place right now`,
+    paused: "Paused",
+    toGo: (n: number) => `${n} to go`,
+    claim: "Claim",
+    rewardsNote: (place: string) =>
+      `Rewards are set by ${place} and checked by Notchs. Claiming uses points here only.`,
+    offTitle: "Not on Notchs right now",
+    offBody: (points: number) =>
+      `Your ${points} points here are safe. They work again when the place comes back.`,
+    missingTitle: "We couldn't find that place.",
+    missingBody: "It may have left Notchs. Your other places are in My Notchs.",
+    back: "My Notchs",
+  },
+  rank: {
+    subtitle: (city: string, period: string, ranked: number) =>
+      `${city} · ${period} · ${ranked.toLocaleString("en-IN")} people ranked`,
+    periods: { month: "This month", all: "All time" },
+    periodLabel: "Period",
+    since: "since Oct 2026",
+    you: "You",
+    youNamed: (name: string) => `You · ${name}`,
+    hidden: "A Notchs member",
+    nameHidden: "Name hidden",
+    yourRank: (rank: number) => `#${rank}`,
+    youXp: "You · City XP",
+    toNext: (xp: number, rank: number) => `${xp} XP to #${rank}`,
+    top: "You're #1",
+    xp: (n: number) => `${n} XP`,
+    rule: "New place +15 XP · repeat visit +10 XP · claiming rewards never lowers XP",
+    showName: "Show my name on the leaderboard",
+    shown: "Your name shows to others",
+    notShown: "Others see “A Notchs member”",
+    howTitle: "How ranking works",
+    howBody:
+      "Only verified Notchs earn City XP, and XP never goes down. Rankings are never for sale. Equal XP shares a rank. People who keep their name hidden show as “A Notchs member”.",
+  },
+  badges: {
+    title: "Badges",
+    count: (got: number, total: number) => `${got} of ${total}`,
+    picked: (name: string, got: boolean, how: string) =>
+      `${name} · ${got ? "earned" : "not yet"}. ${how}`,
+  },
+  notifications: {
+    intro: "Rewards, points and places you follow",
+    new: "New",
+    whatsappTitle: "Also on WhatsApp",
+    whatsappBody:
+      "Unlocks and code results are sent to your WhatsApp too, so you see them at the counter even with this page closed.",
+  },
 };
 
 export const homeContent = {

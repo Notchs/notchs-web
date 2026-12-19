@@ -5,11 +5,11 @@ import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { content } from "../../content";
 import { useCountdown } from "../../hooks/use-countdown";
 import type { Redemption, RejectReason } from "../../types";
-import { Badge } from "../ui/badges";
-import { Button } from "../ui/button";
-import { Card, Overline } from "../ui/card";
-import { Chip } from "../ui/controls";
-import { Icon } from "../ui/icon";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Button } from "@/shared/components/dashboard/button";
+import { Card, Overline } from "@/shared/components/dashboard/card";
+import { Chip } from "@/shared/components/dashboard/controls";
+import { Icon } from "@/shared/components/dashboard/icon";
 
 const copy = content.verify;
 /** How long a code works, for the bar under the countdown. */
@@ -42,7 +42,7 @@ export function RedemptionCard({
   return (
     <Card className="gap-0 overflow-hidden p-0">
       <div className="flex flex-wrap items-center gap-3.5 border-b border-line px-5 py-4.5 sm:px-6">
-        <span className="grid size-13 flex-none place-items-center rounded-[14px] bg-ink text-paper">
+        <span className="grid size-13 flex-none place-items-center rounded-[10px] bg-ink text-paper">
           <Icon name="users" size={22} />
         </span>
         <span className="flex min-w-40 flex-1 flex-col gap-0.5">

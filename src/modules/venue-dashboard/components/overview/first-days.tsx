@@ -6,9 +6,15 @@ import { content } from "../../content";
 import { useSession } from "../../hooks/use-session";
 import { formatTime } from "../../lib/format";
 import type { OverviewResponse } from "../../types";
-import { ButtonLink } from "../ui/button";
-import { Card, InkCard, Overline, PanelTitle, SideGrid } from "../ui/card";
-import { Icon } from "../ui/icon";
+import { ButtonLink } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  InkCard,
+  Overline,
+  PanelTitle,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
+import { Icon } from "@/shared/components/dashboard/icon";
 
 const copy = content.overview.firstDays;
 

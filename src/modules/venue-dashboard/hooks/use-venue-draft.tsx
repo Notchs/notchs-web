@@ -13,8 +13,8 @@ import {
 
 import { venueRoutes } from "@/config/routes";
 
-import { Button } from "../components/ui/button";
-import { Modal } from "../components/ui/modal";
+import { Button } from "@/shared/components/dashboard/button";
+import { Modal } from "@/shared/components/dashboard/modal";
 import { content } from "../content";
 import { profileErrors, type ProfileField } from "../lib/venue-profile";
 import { venueData } from "../services/venue-data.service";

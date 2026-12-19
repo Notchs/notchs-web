@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { Icon } from "../components/ui/icon";
+import { Icon } from "@/shared/components/dashboard/icon";
 
 const TOAST_MS = 3500;
 

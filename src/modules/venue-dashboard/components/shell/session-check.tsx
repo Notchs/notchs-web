@@ -1,7 +1,7 @@
+import { ErrorState } from "@/shared/components/dashboard/states";
 import { NotchLoader } from "@/shared/components/ui/notch-loader";
 
 import { content } from "../../content";
-import { ErrorState } from "../ui/states";
 
 const cell = "col-span-full row-span-full grid place-items-center";
 

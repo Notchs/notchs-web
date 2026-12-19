@@ -1,7 +1,7 @@
-import { LeaderboardScreen, leaderboardMetadata } from "@/modules/passport";
+import { leaderboardMetadata, RankScreen } from "@/modules/passport";
 
 export const metadata = leaderboardMetadata;
 
-export default function PassportLeaderboard() {
-  return <LeaderboardScreen />;
+export default function Leaderboard() {
+  return <RankScreen />;
 }

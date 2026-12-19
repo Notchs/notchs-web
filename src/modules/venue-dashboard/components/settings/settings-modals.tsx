@@ -5,9 +5,9 @@ import { useState } from "react";
 import { content } from "../../content";
 import { useAction } from "../../hooks/use-action";
 import { venueData } from "../../services/venue-data.service";
-import { Button } from "../ui/button";
-import { TextField } from "../ui/controls";
-import { Modal } from "../ui/modal";
+import { Button } from "@/shared/components/dashboard/button";
+import { TextField } from "@/shared/components/dashboard/controls";
+import { Modal } from "@/shared/components/dashboard/modal";
 
 const copy = content.settings;
 

@@ -1,55 +1,65 @@
 "use client";
 
 import { useEffect, useMemo, type ReactNode } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { routes } from "@/config/routes";
-import { siteConfig } from "@/config/site";
-import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
-import { HomeIcon, TrophyIcon, UserIcon } from "@/shared/components/icons";
-import { TopBar } from "@/shared/components/layout/top-bar";
-import { cn } from "@/shared/lib/cn";
+import {
+  DashboardFrame,
+  DashboardSidebar,
+  DashboardTabBar,
+  SidebarAccount,
+  isActivePath,
+  type DashNavItem,
+} from "@/shared/components/dashboard/shell";
+import { ErrorState } from "@/shared/components/dashboard/states";
 
 import { shellContent } from "../content";
-import { getMe, isLoggedOut } from "../lib/api";
-import { USES_MOCK } from "../lib/config";
+import { getMe, isLoggedOut, type Me } from "../lib/api";
 import { useLoad } from "../lib/use-load";
-import { AccountMenu } from "./account-menu";
+import { exampleBoard, exampleTotals } from "../mock/dashboard.dummydata";
 import { MeContext } from "./me-context";
-import { NotificationsMenu } from "./notifications-menu";
-import { LoadError, PageLoading } from "./states";
+import { PageLoading } from "./states";
 
 const { nav } = shellContent;
 
-const tabs = [
-  { href: routes.passport, label: nav.home, Icon: HomeIcon },
-  { href: routes.passportNotchs, label: nav.notchs, Icon: NotchGlyph },
-  {
-    href: routes.passportLeaderboard,
-    label: nav.leaderboard,
-    Icon: TrophyIcon,
-  },
-  { href: routes.passportProfile, label: nav.profile, Icon: UserIcon },
+const navItems: readonly DashNavItem[] = [
+  { label: nav.home, icon: "home", href: routes.passport, exact: true },
+  { label: nav.notchs, icon: "layers", href: routes.passportNotchs },
+  { label: nav.rewards, icon: "gift", href: routes.passportRewards },
+  { label: nav.leaderboard, icon: "trophy", href: routes.passportLeaderboard },
+  { label: nav.profile, icon: "user", href: routes.passportProfile },
 ];
 
-/** The top bar shows the first three; the account menu covers Profile. */
-const barLinks = tabs.slice(0, 3).map(({ href, label }) => ({ href, label }));
+/** Phones: the same five, with a shorter label for My Notchs. */
+const tabs: readonly DashNavItem[] = navItems.map((item) =>
+  item.href === routes.passportNotchs
+    ? { ...item, label: nav.notchsShort }
+    : item,
+);
 
-/** Home matches itself only; other tabs also cover their sub-pages. */
-const isCurrent = (pathname: string, href: string) =>
-  pathname === href ||
-  (href !== routes.passport && pathname.startsWith(`${href}/`));
+/** A place's page belongs to My Notchs in the navigation. */
+const sectionOf = (pathname: string) =>
+  pathname.startsWith(`${routes.passportPlaces}/`)
+    ? routes.passportNotchs
+    : pathname;
+
+export const initials = (name: string | null) =>
+  (name ?? "")
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => word[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "N";
 
 /**
- * Frame for every passport page: the site's top bar (logo, tabs, account
- * menu) and, on phones and small tablets, an app-style tab bar along the
- * bottom in place of the bar's tabs. Loads the customer once; someone who
- * isn't logged in goes to the login page.
+ * Frame for every passport page: the same sidebar, icon rail and phone tab
+ * bar as the venue dashboard. Loads the customer once; someone who isn't
+ * logged in goes to the login page.
  */
 export function PassportShell({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const me = useLoad(getMe);
   const { data, setData } = me;
   const loggedOut = isLoggedOut(me.error);
@@ -64,82 +74,63 @@ export function PassportShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <>
-      {/* The site's one top bar. Below md the tabs move to the bottom bar. */}
-      <TopBar
-        homeHref={routes.passport}
-        homeLabel={`${siteConfig.name} passport home`}
-        links={barLinks}
-        navLabel={nav.label}
-        linksFrom="md"
-        actions={
-          <>
-            <NotificationsMenu />
-            {/* Phones reach the profile from the bottom tab bar. */}
-            {data && (
-              <span className="max-md:hidden">
-                <AccountMenu name={data.name} photoUrl={data.photo_url} />
-              </span>
-            )}
-          </>
-        }
-      />
-
-      <main className="px-gutter pt-6 pb-10 sm:pt-8 sm:pb-14">
-        <div className="mx-auto w-full max-w-[1180px]">
-          {USES_MOCK && (
-            <p className="mb-4 inline-flex rounded-full border border-dashed border-line px-2.5 py-1 text-[.6875rem] font-semibold tracking-[.12em] text-muted uppercase">
-              {shellContent.mockData}
-            </p>
-          )}
-          {context ? (
-            <MeContext.Provider value={context}>{children}</MeContext.Provider>
-          ) : me.error && !loggedOut ? (
-            <LoadError onRetry={me.reload} />
+    <DashboardFrame>
+      <PassportSidebar me={data} />
+      {context ? (
+        <MeContext.Provider value={context}>{children}</MeContext.Provider>
+      ) : (
+        <main className="flex min-h-0 min-w-0 flex-col overflow-y-auto p-4 sm:p-6">
+          {me.error && !loggedOut ? (
+            <ErrorState onRetry={me.reload} />
           ) : (
             <PageLoading />
           )}
-        </div>
-      </main>
+        </main>
+      )}
+      <PassportTabBar />
+    </DashboardFrame>
+  );
+}
 
-      <nav
-        aria-label={nav.label}
-        className="sticky bottom-0 z-40 border-t border-foreground/15 bg-background px-4 pt-2.5 pb-[max(14px,env(safe-area-inset-bottom))] md:hidden"
-      >
-        <ul className="mx-auto grid max-w-lg grid-cols-4 gap-1">
-          {tabs.map((tab) => {
-            const current = isCurrent(pathname, tab.href);
-            return (
-              <li key={tab.href}>
-                <Link
-                  href={tab.href}
-                  aria-current={current ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-14 flex-col items-center justify-center gap-1 text-[.6875rem] font-normal text-muted",
-                    current && "font-semibold text-foreground",
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "grid h-8 w-14 place-items-center rounded-full transition-colors",
-                      current && "bg-volt text-ink",
-                    )}
-                  >
-                    <tab.Icon
-                      className={cn(
-                        "size-5.5",
-                        tab.Icon === NotchGlyph && "size-4.5",
-                      )}
-                    />
-                  </span>
-                  {tab.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </>
+function PassportSidebar({ me }: { me: Me | undefined }) {
+  const pathname = sectionOf(usePathname());
+  const { xp } = exampleTotals();
+  const rank = exampleBoard("all", { name: null, handle: null, xp }).find(
+    (row) => row.me,
+  )?.rank;
+
+  return (
+    <DashboardSidebar
+      label={shellContent.sidebarLabel}
+      navLabel={shellContent.mainNavigation}
+      items={navItems}
+      pathname={pathname}
+      footer={
+        <SidebarAccount
+          href={routes.passportProfile}
+          title={shellContent.accountTitle}
+          active={isActivePath(pathname, routes.passportProfile)}
+          round
+          initials={me ? initials(me.name) : null}
+          name={me?.name ?? (me ? `@${me.handle}` : null)}
+          detail={rank ? shellContent.accountDetail(xp, rank) : null}
+        />
+      }
+    />
+  );
+}
+
+function PassportTabBar() {
+  const pathname = sectionOf(usePathname());
+  const current = tabs.find((tab) =>
+    isActivePath(pathname, tab.href, tab.exact),
+  )?.href;
+
+  return (
+    <DashboardTabBar
+      label={shellContent.mainNavigation}
+      items={tabs}
+      current={current}
+    />
   );
 }
