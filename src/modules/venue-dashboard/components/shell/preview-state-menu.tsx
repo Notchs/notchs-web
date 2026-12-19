@@ -13,8 +13,11 @@ import {
   getDataVersion,
   subscribeDataVersion,
 } from "../../services/data-version";
-import { Icon } from "../ui/icon";
-import { MenuPopover, menuItemStyles } from "./menu-popover";
+import { Icon } from "@/shared/components/dashboard/icon";
+import {
+  MenuPopover,
+  menuItemStyles,
+} from "@/shared/components/dashboard/menu-popover";
 
 /**
  * Labels the page as example data and, for reviewers, switches it between

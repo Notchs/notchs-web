@@ -14,13 +14,6 @@ export function useOverview() {
   );
 }
 
-export function useCustomers() {
-  const { range } = useDateRange();
-  return useVenueQuery(
-    useCallback(() => venueData.getCustomers(range), [range]),
-  );
-}
-
 export function useVisits() {
   const { range } = useDateRange();
   return useVenueQuery(useCallback(() => venueData.getVisits(range), [range]));
@@ -37,7 +30,6 @@ export function useAnalytics() {
 }
 
 export const useRevenue = () => useVenueQuery(venueData.getRevenue);
-export const useReviews = () => useVenueQuery(venueData.getReviews);
 
 export function useDiscover() {
   const { range } = useDateRange();
@@ -47,6 +39,8 @@ export function useDiscover() {
 }
 
 export const useRewards = () => useVenueQuery(venueData.getRewards);
+export const useRedemptions = () => useVenueQuery(venueData.getRedemptions);
+export const useComplaints = () => useVenueQuery(venueData.getComplaints);
 export const useCounter = () => useVenueQuery(venueData.getCounter);
 export const useTeam = () => useVenueQuery(venueData.getTeam);
 export const useBilling = () => useVenueQuery(venueData.getBilling);

@@ -16,15 +16,8 @@ export const sessionDummyData: SessionResponse = {
     {
       id: "n1",
       kind: "card",
-      title: "October Notch Card is ready",
-      whenLabel: "1 Nov · 09:00",
-      read: false,
-    },
-    {
-      id: "n2",
-      kind: "rating",
-      title: "3 new ratings this week",
-      whenLabel: "Yesterday",
+      title: "November Notch Card is ready",
+      whenLabel: "1 Dec · 09:00",
       read: false,
     },
   ],

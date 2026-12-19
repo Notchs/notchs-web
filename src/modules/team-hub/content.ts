@@ -108,7 +108,7 @@ export const hubSections: readonly HubSection[] = [
       {
         name: "Venue dashboard",
         href: "/venue",
-        note: "Real numbers on Overview, Visits, Guests and Counter. Analytics, Reviews, Discover and Rewards show labelled example data on test links (live: Opens soon)",
+        note: "Real data on Overview, Visits & customers, Counter & QR, Plan & billing, profile and settings. Verify reward code, Rewards, Revenue, Notch Card, City map and Complaints show labelled example data on test links (live: Opens soon)",
       },
       {
         name: "Venue page and profile",

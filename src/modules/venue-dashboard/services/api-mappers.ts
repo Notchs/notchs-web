@@ -1,3 +1,5 @@
+import { stateOfCity } from "../lib/locations";
+import { instagramHandle } from "../lib/venue-profile";
 import type {
   BillingResponse,
   CohortRow,
@@ -23,8 +25,8 @@ import type {
 /**
  * The API's answers (snake_case, see notchs-api `venue_insights`) turned into
  * the shapes the screens already use. Only real numbers: what the API can't
- * know yet (profile views, ratings, discovery) is marked unavailable, never
- * filled in.
+ * know yet (rank, rewards, sales, points) is left out, never filled in, and the
+ * screens hide it.
  */
 
 export type ApiVenueMe = {
@@ -208,8 +210,6 @@ export function toOverview(api: ApiOverview): OverviewResponse {
       ratingPrevious: 0,
       ratingCount: 0,
     },
-    returningWeekly: returningWeekly(days),
-    discovery: { seen: 0, directions: 0, saves: 0 },
     counter: {
       online: counter.online,
       lastHeartbeat: counter.last_seen_at ?? "",
@@ -217,7 +217,6 @@ export function toOverview(api: ApiOverview): OverviewResponse {
       batteryPercent: null,
     },
     recentVisits: api.recent_scans.map(toVisit),
-    recentRatings: [],
     firstDays: {
       verifiedVisits: api.first_days.verified_visits,
       target: api.first_days.target,
@@ -228,23 +227,7 @@ export function toOverview(api: ApiOverview): OverviewResponse {
         { key: "liveTest", done: api.first_days.verified_visits > 0 },
       ],
     },
-    available: { views: false, ratings: false, discovery: false },
   };
-}
-
-/** Share of visits by returning guests, per week of the range. */
-function returningWeekly(days: ApiDay[]) {
-  const weeks: { label: string; value: number }[] = [];
-  for (let start = 0; start < days.length; start += 7) {
-    const week = days.slice(start, start + 7);
-    const visits = week.reduce((total, d) => total + d.visits, 0);
-    const fresh = week.reduce((total, d) => total + d.new_guests, 0);
-    weeks.push({
-      label: dayLabel(week[0].day),
-      value: visits ? Math.round((100 * (visits - fresh)) / visits) : 0,
-    });
-  }
-  return weeks;
 }
 
 export function toVisits(api: ApiScans): VisitsResponse {
@@ -501,10 +484,19 @@ export function toVenueProfile(
       description: api.about ?? "",
       menuUrl: api.menu_url ?? "",
       websiteUrl: api.website_url ?? "",
-      instagram: api.instagram_handle ?? "",
-      address: api.address ?? "",
-      area: api.area ?? "",
+      instagram: api.instagram_handle
+        ? `https://instagram.com/${api.instagram_handle}`
+        : "",
+      // Not stored by the API yet: the form shows these as "Soon".
+      email: "",
+      whatsapp: "",
+      country: "India",
+      state: stateOfCity(api.city),
       city: api.city,
+      area: api.area ?? "",
+      address: api.address ?? "",
+      pincode: "",
+      mapsUrl: "",
       phone: api.contact_phone ?? "",
       amenities: api.amenities,
       visibleOnDiscover: api.visible_on_discover,
@@ -548,7 +540,7 @@ export function toVenueProfileBody(
     about: blank(profile.description),
     menu_url: blank(profile.menuUrl),
     website_url: blank(profile.websiteUrl),
-    instagram_handle: blank(profile.instagram),
+    instagram_handle: instagramHandle(profile.instagram),
     contact_phone: blank(profile.phone),
     address: blank(profile.address),
     area_id: areas.find((area) => area.name === profile.area)?.id ?? null,

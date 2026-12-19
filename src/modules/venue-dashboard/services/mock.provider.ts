@@ -1,6 +1,13 @@
-import { activityByRange, discoveryByRange } from "../mock/shared.dummydata";
+import {
+  activityByRange,
+  AVERAGE_BILL,
+  discoveryByRange,
+  soFarVisits,
+  trial,
+} from "../mock/shared.dummydata";
 import { analyticsDummyData } from "../mock/analytics.dummydata";
 import { billingDummyData } from "../mock/billing.dummydata";
+import { complaintsDummyData } from "../mock/complaints.dummydata";
 import {
   counterDummyData,
   offlineDeviceOverrides,
@@ -11,13 +18,23 @@ import {
   regularsCount,
 } from "../mock/customers.dummydata";
 import { discoverDummyData } from "../mock/discover.dummydata";
-import { overviewDummyData } from "../mock/overview.dummydata";
+import {
+  overviewDummyData,
+  venueOffDummyData,
+} from "../mock/overview.dummydata";
 import { revenueDummyData } from "../mock/revenue.dummydata";
-import { reviews, reviewsSummaryDummyData } from "../mock/reviews.dummydata";
-import { campaigns, rewardsSummaryDummyData } from "../mock/rewards.dummydata";
+import {
+  exampleCodes,
+  redemptions,
+  rewards,
+  rewardsSummaryDummyData,
+  WAITING_CODE_MS,
+} from "../mock/rewards.dummydata";
 import {
   applyRequestScenario,
   getScenario,
+  NOTCHS_OFF,
+  setScenario,
   type ScenarioPage,
 } from "../mock/scenario";
 import { sessionDummyData } from "../mock/session.dummydata";
@@ -28,13 +45,15 @@ import {
   foundingVenueDummyData,
   notchCardDummyData,
   visitFunnelByRange,
+  visitInsights,
   visitLog,
 } from "../mock/visits.dummydata";
 import type {
-  Campaign,
-  CampaignInput,
+  DateRangeKey,
   DiscoveryStats,
-  OverviewStage,
+  PlanChoice,
+  Redemption,
+  RedemptionStatus,
 } from "../types";
 import type { VenueDataProvider } from "./venue-data.provider";
 
@@ -48,8 +67,18 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
  */
 const store = {
   session: copy(sessionDummyData),
-  reviews: copy(reviews),
-  campaigns: copy(campaigns),
+  rewards: copy(rewards),
+  redemptions: copy(redemptions).map((row) =>
+    row.status === "waiting"
+      ? {
+          ...row,
+          expiresAt: new Date(Date.now() + WAITING_CODE_MS).toISOString(),
+        }
+      : row,
+  ),
+  revenue: copy(revenueDummyData),
+  complaints: copy(complaintsDummyData),
+  plan: null as PlanChoice | null,
   counter: copy(counterDummyData),
   counterRemoved: false,
   venueProfile: copy(venueProfileDummyData),
@@ -63,28 +92,48 @@ async function respond<T>(page: ScenarioPage, build: () => T): Promise<T> {
   return copy(build());
 }
 
-const discoveryFor = (range: "7d" | "30d"): DiscoveryStats => ({
+const discoveryFor = (range: DateRangeKey): DiscoveryStats => ({
   ...discoveryByRange[range],
 });
 
-function rewardLabel(input: CampaignInput) {
-  return input.rewardType;
+const isOff = () => getScenario("overview") === NOTCHS_OFF;
+
+/** A waiting code nobody entered in time has expired, as on the server. */
+function currentRedemptions(): Redemption[] {
+  return store.redemptions.map((row) =>
+    row.status === "waiting" && Date.parse(row.expiresAt) <= Date.now()
+      ? { ...row, status: "expired" }
+      : row,
+  );
 }
 
-function saveCampaignRow(input: CampaignInput) {
-  const existing = store.campaigns.find((row) => row.id === input.id);
-  const row: Campaign = {
-    ...input,
-    id: input.id ?? `c${store.campaigns.length + 1}-${input.name.length}`,
-    rewardLabel: existing?.rewardLabel ?? rewardLabel(input),
-    redemptions: existing?.redemptions ?? 0,
-  };
-  if (existing) Object.assign(existing, row);
-  else store.campaigns.unshift(row);
+const waitingRedemption = () =>
+  currentRedemptions().find((row) => row.status === "waiting");
+
+function settleRedemption(
+  id: string,
+  status: RedemptionStatus,
+  rejectReason: Redemption["rejectReason"] = null,
+) {
+  const row = store.redemptions.find((item) => item.id === id);
+  if (row) Object.assign(row, { status, rejectReason });
 }
+
+/** Today's nine notches, as listed in the visit log. */
+const TODAY = { notches: 9, newCustomers: 3 };
 
 export const mockProvider: VenueDataProvider = {
-  getSession: () => Promise.resolve(copy(store.session)),
+  getSession: () =>
+    Promise.resolve({
+      ...copy(store.session),
+      account: {
+        active: !isOff(),
+        trial: isOff() ? null : trial,
+        soFar: { visits: soFarVisits, sales: soFarVisits * AVERAGE_BILL },
+        waitingCodes: waitingRedemption() ? 1 : 0,
+        hasNewCard: true,
+      },
+    }),
   async logOut() {},
   async markNotificationsRead() {
     store.session.notifications.forEach((item) => (item.read = true));
@@ -93,13 +142,29 @@ export const mockProvider: VenueDataProvider = {
   getOverview: (range) =>
     respond("overview", () => {
       const scenario = getScenario("overview");
-      const stage: OverviewStage =
-        scenario === "First days" ? "firstDays" : "live";
+      const waiting = waitingRedemption();
       return {
         ...overviewDummyData,
-        stage,
+        stage: isOff()
+          ? ("off" as const)
+          : scenario === "First days"
+            ? ("firstDays" as const)
+            : ("live" as const),
         activity: activityByRange[range],
-        discovery: discoveryFor(range),
+        today: {
+          ...TODAY,
+          rewardsGiven: store.redemptions.filter(
+            (row) => row.status === "given",
+          ).length,
+          waiting: waiting
+            ? {
+                guestId: waiting.guestId,
+                item: waiting.item,
+                expiresAt: waiting.expiresAt,
+              }
+            : null,
+        },
+        off: isOff() ? venueOffDummyData : undefined,
         counter: {
           ...overviewDummyData.counter,
           online: scenario !== "Counter off",
@@ -129,6 +194,8 @@ export const mockProvider: VenueDataProvider = {
     respond("visits", () => ({
       funnel: visitFunnelByRange[range],
       visits: visitLog,
+      // Weeks and hours are only worked out for the month.
+      insights: range === "month" ? visitInsights : undefined,
     })),
   async reportVisit() {},
   getNotchCard: () =>
@@ -144,37 +211,15 @@ export const mockProvider: VenueDataProvider = {
       activity: activityByRange[range],
       discovery: discoveryFor(range),
     })),
-  getRevenue: () => respond("analytics", () => revenueDummyData),
-  async requestPosIntegration() {},
 
-  getReviews: () =>
-    respond("reviews", () => {
-      if (getScenario("reviews") === "No ratings yet") {
-        return {
-          average: 0,
-          total: 0,
-          distribution: [],
-          topics: [],
-          reviews: [],
-        };
-      }
-      return { ...reviewsSummaryDummyData, reviews: store.reviews };
-    }),
-  async replyToReview(id, reply) {
-    const review = store.reviews.find((row) => row.id === id);
-    if (review) Object.assign(review, { status: "replied", reply });
+  getRevenue: () => respond("revenue", () => store.revenue),
+  async saveSales(averageBill, totalSales) {
+    Object.assign(store.revenue, { averageBill, totalSales });
   },
 
-  getDiscover: (range) =>
+  getDiscover: () =>
     respond("discover", () => ({
       ...discoverDummyData,
-      sources: [
-        ...discoverDummyData.sources,
-        {
-          label: "Profile views",
-          value: sum(activityByRange[range].profileViews),
-        },
-      ],
       mapAvailable: getScenario("discover") !== "Map error",
     })),
 
@@ -182,19 +227,69 @@ export const mockProvider: VenueDataProvider = {
     respond("rewards", () => ({
       ...rewardsSummaryDummyData,
       enabled: getScenario("rewards") !== "Not available yet",
-      campaigns: store.campaigns,
+      rewards: store.rewards,
     })),
-  async saveCampaign(input) {
-    saveCampaignRow(input);
+  async setRewardOn(id, on) {
+    const reward = store.rewards.find((row) => row.id === id);
+    if (reward) {
+      Object.assign(reward, {
+        on,
+        note: on ? "Switched on just now" : "Paused just now",
+      });
+    }
   },
-  async deleteCampaign(id) {
-    store.campaigns = store.campaigns.filter((row) => row.id !== id);
-  },
-  async endCampaign(id) {
-    const campaign = store.campaigns.find((row) => row.id === id);
-    if (campaign) campaign.status = "Completed";
+  async suggestReward(suggestion) {
+    store.rewards.unshift({
+      id: `n${store.rewards.length + 1}`,
+      name: suggestion.name,
+      points: suggestion.points,
+      cost: suggestion.cost,
+      status: "pending",
+      on: false,
+      given: 0,
+      note: "",
+      sentOn: "just now",
+      reviewNote: "",
+    });
   },
   async requestRewardsAccess() {},
+
+  getRedemptions: () =>
+    respond("verify", () => ({
+      redemptions: currentRedemptions(),
+      exampleCodes,
+    })),
+  async checkCode(code) {
+    const redemption = currentRedemptions().find((row) => row.code === code);
+    if (redemption?.status === "waiting") {
+      return { result: "valid", redemption: copy(redemption) };
+    }
+    if (redemption?.status === "expired") {
+      return { result: "expired", redemption: copy(redemption) };
+    }
+    return { result: "unknown" };
+  },
+  async confirmRedemption(id) {
+    settleRedemption(id, "given");
+  },
+  async rejectRedemption(id, reason) {
+    settleRedemption(id, "rejected", reason);
+  },
+
+  getComplaints: () => respond("complaints", () => store.complaints),
+  async submitComplaint(input) {
+    const { complaints } = store.complaints;
+    const text = input.text.trim();
+    complaints.unshift({
+      id: `C-${103 + complaints.length}`,
+      type: input.type,
+      dateLabel: "Just now",
+      urgent: input.urgent,
+      status: "Submitted",
+      title: text.length > 90 ? `${text.slice(0, 90)}…` : text,
+      reply: null,
+    });
+  },
 
   getCounter: () =>
     respond("counter", () => {
@@ -262,8 +357,20 @@ export const mockProvider: VenueDataProvider = {
           : scenario === "Payment failed"
             ? ("failed" as const)
             : billingDummyData.state;
-      return { ...billingDummyData, state };
+      return {
+        ...billingDummyData,
+        state,
+        offer: billingDummyData.offer && {
+          ...billingDummyData.offer,
+          chosen: store.plan,
+        },
+      };
     }),
+  async choosePlan(plan) {
+    store.plan = plan;
+    // Picking a plan restarts Notchs where it was off.
+    if (isOff() && plan !== "stop") setScenario("overview", "Normal");
+  },
 
   getSettings: () => respond("settings", () => store.settings),
   async saveNotificationPreferences(preferences) {

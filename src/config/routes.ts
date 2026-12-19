@@ -47,7 +47,12 @@ export const routes = {
   passportNotchs: "/passport/notchs",
   /** Claim a missed Notch with a bill photo. */
   passportClaim: "/passport/notchs/claim",
+  /** City rank (City XP). The path keeps its first name. */
   passportLeaderboard: "/passport/leaderboard",
+  passportRewards: "/passport/rewards",
+  /** One place's page: `${passportPlaces}/<id>`. */
+  passportPlaces: "/passport/places",
+  passportNotifications: "/passport/notifications",
   passportProfile: "/passport/profile",
   venueLogin: `${venueBase}/login`,
   venueSetPassword: `${venueBase}/set-password`,
@@ -69,14 +74,17 @@ const dashboardBase = env.siteAccess === "team" ? venueConfig.appPath : "";
 
 export const venueRoutes = {
   overview: dashboardBase || "/",
-  customers: `${dashboardBase}/customers`,
   visits: `${dashboardBase}/visits`,
   notchCard: `${dashboardBase}/visits/card`,
   foundingVenue: `${dashboardBase}/visits/founding`,
-  analytics: `${dashboardBase}/analytics`,
-  reviews: `${dashboardBase}/reviews`,
   discover: `${dashboardBase}/discover`,
   rewards: `${dashboardBase}/rewards`,
+  /** Counter staff enter a customer's 4-digit reward code here. */
+  verify: `${dashboardBase}/verify`,
+  revenue: `${dashboardBase}/revenue`,
+  complaints: `${dashboardBase}/complaints`,
+  /** Phones only: every page that isn't in the tab bar. */
+  more: `${dashboardBase}/more`,
   counter: `${dashboardBase}/counter`,
   counterSigns: `${dashboardBase}/counter/signs`,
   billing: `${dashboardBase}/billing`,

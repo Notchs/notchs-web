@@ -1,7 +1,9 @@
 import type {
   AnalyticsResponse,
   BillingResponse,
-  CampaignInput,
+  CodeCheck,
+  ComplaintInput,
+  ComplaintsResponse,
   CounterResponse,
   CustomersResponse,
   DateRangeKey,
@@ -11,9 +13,12 @@ import type {
   NotificationPreferences,
   PairingLink,
   OverviewResponse,
+  PlanChoice,
+  RedemptionsResponse,
+  RejectReason,
   RevenueResponse,
-  ReviewsResponse,
   RewardsResponse,
+  RewardSuggestion,
   SessionResponse,
   SettingsResponse,
   TeamResponse,
@@ -36,19 +41,30 @@ export type VenueDataProvider = {
   getNotchCard(): Promise<NotchCardResponse>;
   getFoundingVenue(): Promise<FoundingVenueResponse>;
   getAnalytics(range: DateRangeKey): Promise<AnalyticsResponse>;
-  getRevenue(): Promise<RevenueResponse>;
-  requestPosIntegration(): Promise<void>;
 
-  getReviews(): Promise<ReviewsResponse>;
-  replyToReview(id: string, reply: string): Promise<void>;
+  getRevenue(): Promise<RevenueResponse>;
+  /** Typed in by the venue, in rupees. Null clears one. */
+  saveSales(
+    averageBill: number | null,
+    totalSales: number | null,
+  ): Promise<void>;
 
   getDiscover(range: DateRangeKey): Promise<DiscoverResponse>;
 
   getRewards(): Promise<RewardsResponse>;
-  saveCampaign(input: CampaignInput): Promise<void>;
-  deleteCampaign(id: string): Promise<void>;
-  endCampaign(id: string): Promise<void>;
+  setRewardOn(id: string, on: boolean): Promise<void>;
+  /** Goes to the Notchs team; live only once they approve it. */
+  suggestReward(suggestion: RewardSuggestion): Promise<void>;
   requestRewardsAccess(): Promise<void>;
+
+  getRedemptions(): Promise<RedemptionsResponse>;
+  checkCode(code: string): Promise<CodeCheck>;
+  confirmRedemption(id: string): Promise<void>;
+  /** The points go straight back to the customer. */
+  rejectRedemption(id: string, reason: RejectReason): Promise<void>;
+
+  getComplaints(): Promise<ComplaintsResponse>;
+  submitComplaint(input: ComplaintInput): Promise<void>;
 
   getCounter(): Promise<CounterResponse>;
   renameCounter(name: string): Promise<void>;
@@ -64,6 +80,8 @@ export type VenueDataProvider = {
   removeMember(id: string): Promise<void>;
 
   getBilling(): Promise<BillingResponse>;
+  /** What happens after the trial; also restarts Notchs once it's off. */
+  choosePlan(plan: PlanChoice): Promise<void>;
 
   getSettings(): Promise<SettingsResponse>;
   saveNotificationPreferences(

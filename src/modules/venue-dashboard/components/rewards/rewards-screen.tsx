@@ -1,43 +1,106 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+
+import { cn } from "@/shared/lib/cn";
 
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
+import { useSession } from "../../hooks/use-session";
 import { useRewards } from "../../hooks/use-venue-data";
-import { formatWindow } from "../../lib/format";
+import { formatNumber, formatRupees } from "../../lib/format";
 import { venueData } from "../../services/venue-data.service";
-import type { Campaign, CampaignStatus, RewardsResponse } from "../../types";
+import type { Reward, RewardsResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Badge } from "../ui/badges";
-import { Button } from "../ui/button";
-import { Card, Grid } from "../ui/card";
-import { Chip } from "../ui/controls";
-import { MetricCard } from "../ui/metric-card";
-import { Modal } from "../ui/modal";
+import { Badge, type BadgeTone } from "@/shared/components/dashboard/badges";
+import { Button } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  Grid,
+  InkCard,
+  Overline,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
+import { Toggle } from "@/shared/components/dashboard/controls";
+import { MetricCard } from "@/shared/components/dashboard/metric-card";
 import { QueryBoundary } from "../ui/query-boundary";
-import { Banner, UnavailableBox } from "../ui/states";
-import { Table, TableWrap, Td, Th } from "../ui/table";
-import { CampaignFormModal } from "./campaign-form-modal";
+import { UnavailableBox } from "@/shared/components/dashboard/states";
+import { SuggestRewardForm } from "./suggest-reward-form";
 
 const copy = content.rewards;
 
-const statusTone = (status: CampaignStatus) =>
-  status === "Active" ? "ink" : status === "Draft" ? "line" : "soft";
-
-type Dialog =
-  | { kind: "form"; campaign: Campaign | null }
-  | { kind: "delete" | "end"; campaign: Campaign }
-  | null;
-
 export function RewardsScreen() {
   const query = useRewards();
+  const form = useRef<HTMLDivElement>(null);
+  // A turned-down reward reopens in the form; the key starts it afresh.
+  const [editing, setEditing] = useState<Reward | null>(null);
+
+  const openForm = (reward: Reward | null) => {
+    setEditing(reward);
+    form.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    form.current?.querySelector("input")?.focus({ preventScroll: true });
+  };
+
   return (
-    <VenuePage example title={pageTitles.rewards} scenarioPage="rewards">
+    <VenuePage
+      example
+      hiddenWhenOff
+      title={pageTitles.rewards}
+      scenarioPage="rewards"
+      primary={
+        query.data?.enabled && (
+          <Button variant="primary" size="sm" onClick={() => openForm(null)}>
+            {copy.suggest}
+          </Button>
+        )
+      }
+    >
       <QueryBoundary query={query}>
         {(data) =>
           data.enabled ? (
-            <RewardsBody data={data} onChanged={query.refresh} />
+            <>
+              <Rules data={data} />
+              <Metrics data={data} />
+              <SideGrid width="400px">
+                <section
+                  aria-label={copy.listLabel}
+                  className="flex min-w-0 flex-col gap-3"
+                >
+                  {data.rewards.map((reward) => (
+                    <RewardCard
+                      key={reward.id}
+                      reward={reward}
+                      data={data}
+                      onChanged={query.refresh}
+                      onEdit={() => openForm(reward)}
+                    />
+                  ))}
+                </section>
+                <div className="flex min-w-0 flex-col gap-4">
+                  <div ref={form}>
+                    <SuggestRewardForm
+                      key={editing?.id ?? "new"}
+                      from={editing}
+                      pointsPerVisit={data.rules.pointsPerVisit}
+                      onSent={() => {
+                        setEditing(null);
+                        query.refresh();
+                      }}
+                    />
+                  </div>
+                  <Card className="gap-2.5 border-0 bg-block p-5">
+                    <h2 className="m-0 text-[15px] font-semibold">
+                      {copy.approvedTitle}
+                    </h2>
+                    <ul className="m-0 list-disc pl-4.5 text-sm leading-[1.55]">
+                      {copy.approved.map((rule) => (
+                        <li key={rule}>{rule}</li>
+                      ))}
+                    </ul>
+                  </Card>
+                </div>
+              </SideGrid>
+            </>
           ) : (
             <NotAvailable />
           )
@@ -68,239 +131,197 @@ function NotAvailable() {
   );
 }
 
-function RewardsBody({
+function Rules({ data }: { data: RewardsResponse }) {
+  const venue = useSession().data?.session.venueName ?? "";
+  const rules = [
+    { value: `+${data.rules.pointsPerVisit}`, text: copy.perVisit },
+    { value: copy.hours(data.rules.hoursBetween), text: copy.between },
+    { value: copy.free, text: copy.freeNote(venue) },
+  ];
+  return (
+    <InkCard className="gap-3 px-5 py-4.5">
+      <Overline className="text-xs text-stone-light">
+        {copy.rulesTitle}
+      </Overline>
+      <div className="flex flex-wrap gap-x-8 gap-y-3">
+        {rules.map((rule) => (
+          <span key={rule.text} className="flex items-baseline gap-2.5">
+            <b className="flex-none font-display text-[22px] tracking-[-.02em] text-volt">
+              {rule.value}
+            </b>
+            <span className="text-sm">{rule.text}</span>
+          </span>
+        ))}
+      </div>
+    </InkCard>
+  );
+}
+
+function Metrics({ data }: { data: RewardsResponse }) {
+  const labels = copy.metrics;
+  return (
+    <Grid columns={5} className="gap-3">
+      <MetricCard
+        label={labels.live.label}
+        foot={labels.live.foot}
+        value={
+          data.rewards.filter((row) => row.status === "live" && row.on).length
+        }
+      />
+      <MetricCard
+        label={labels.given.label(data.period)}
+        foot={labels.given.foot(formatNumber(data.pointsSpent))}
+        value={formatNumber(data.given)}
+      />
+      <MetricCard
+        label={labels.earned.label(data.period)}
+        foot={labels.earned.foot(
+          formatNumber(data.visits),
+          data.rules.pointsPerVisit,
+        )}
+        value={formatNumber(data.pointsEarned)}
+      />
+      <MetricCard
+        label={labels.held.label}
+        foot={labels.held.foot}
+        value={formatNumber(data.pointsHeld)}
+      />
+      <MetricCard
+        label={labels.close.label}
+        foot={labels.close.foot}
+        value={formatNumber(data.closeToReward)}
+        className="max-sm:col-span-2"
+      />
+    </Grid>
+  );
+}
+
+function statusOf(reward: Reward): { label: string; tone: BadgeTone } {
+  if (reward.status === "pending") {
+    return { label: copy.status.pending, tone: "ink" };
+  }
+  if (reward.status === "rejected") {
+    return { label: copy.status.rejected, tone: "warn" };
+  }
+  return reward.on
+    ? { label: copy.status.on, tone: "volt" }
+    : { label: copy.status.paused, tone: "soft" };
+}
+
+function RewardCard({
+  reward,
   data,
   onChanged,
+  onEdit,
 }: {
+  reward: Reward;
   data: RewardsResponse;
   onChanged: () => void;
+  onEdit: () => void;
 }) {
-  const [status, setStatus] = useState<CampaignStatus | "all">("all");
-  const [dialog, setDialog] = useState<Dialog>(null);
-  const { run, isBusy } = useAction();
-  const { campaigns } = data;
-  const list = campaigns.filter(
-    (row) => status === "all" || row.status === status,
-  );
-  const close = () => setDialog(null);
-  const c = copy.columns;
-
-  const confirm = async (action: () => Promise<void>, success: string) => {
-    const done = await run(action, success);
-    if (done) {
-      close();
-      onChanged();
-    }
-  };
-
-  const newCampaign = (
-    <Button
-      variant="dark"
-      size="sm"
-      icon="plus"
-      onClick={() => setDialog({ kind: "form", campaign: null })}
-    >
-      {copy.newCampaign}
-    </Button>
-  );
+  const { run } = useAction();
+  const { label, tone } = statusOf(reward);
+  const isLive = reward.status === "live";
+  const line = [
+    copy.line(
+      reward.points,
+      Math.ceil(reward.points / data.rules.pointsPerVisit),
+    ),
+    isLive
+      ? reward.note
+      : reward.status === "pending"
+        ? reward.cost != null && copy.cost(formatRupees(reward.cost))
+        : copy.sent(reward.sentOn),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <>
-      <Banner
-        tone="info"
-        icon="info"
-        title={copy.noticeTitle}
-        body={copy.noticeBody}
-      />
-      <Grid columns={3}>
-        <MetricCard
-          label={copy.active}
-          value={campaigns.filter((row) => row.status === "Active").length}
-        />
-        <MetricCard
-          label={copy.redemptions.label}
-          tip={copy.redemptions.tip}
-          foot={copy.redemptions.foot}
-          value={data.redemptionsLast30Days}
-        />
-        <MetricCard
-          label={copy.redeemerVisits.label}
-          tip={copy.redeemerVisits.tip}
-          foot={copy.redeemerVisits.foot}
-          value={data.visitsByRedeemingGuests}
-        />
-      </Grid>
-      <div className="flex flex-wrap items-center gap-3">
-        <Chip
-          selected={status === "all"}
-          count={campaigns.length}
-          onClick={() => setStatus("all")}
+    <Card role="article" className="gap-3.5 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center gap-3.5">
+        <span
+          aria-hidden="true"
+          className="grid size-12 flex-none place-items-center rounded-xl bg-block font-display text-lg max-sm:hidden"
         >
-          {copy.all}
-        </Chip>
-        {(copy.statuses as readonly CampaignStatus[]).map((value) => (
-          <Chip
-            key={value}
-            selected={status === value}
-            count={campaigns.filter((row) => row.status === value).length}
-            onClick={() => setStatus(value)}
-          >
-            {value}
-          </Chip>
-        ))}
-        <span className="ml-auto">{newCampaign}</span>
-      </div>
-      <Card className="p-0">
-        {list.length ? (
-          <TableWrap>
-            <Table>
-              <thead>
-                <tr>
-                  <Th>{c.campaign}</Th>
-                  <Th>{c.status}</Th>
-                  <Th className="max-sm:hidden">{c.audience}</Th>
-                  <Th className="max-sm:hidden">{c.window}</Th>
-                  <Th>{c.redeemed}</Th>
-                  <Th>
-                    <span className="sr-only">{c.actions}</span>
-                  </Th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((row) => (
-                  <tr key={row.id}>
-                    <Td className="py-2">
-                      <b className="block text-sm">{row.name}</b>
-                      <span className="text-xs text-muted">
-                        {row.rewardLabel} ·{" "}
-                        {copy.perGuest(row.perGuest, row.totalLimit)}
-                      </span>
-                    </Td>
-                    <Td>
-                      <Badge tone={statusTone(row.status)}>{row.status}</Badge>
-                    </Td>
-                    <Td className="text-sm max-sm:hidden">{row.audience}</Td>
-                    <Td className="font-mono text-[13px] whitespace-nowrap text-muted max-sm:hidden">
-                      {formatWindow(row.startsOn, row.endsOn) ?? copy.notSet}
-                    </Td>
-                    <Td className="font-mono">{row.redemptions}</Td>
-                    <Td className="text-right whitespace-nowrap">
-                      {(row.status === "Draft" ||
-                        row.status === "Scheduled") && (
-                        <Button
-                          variant="text"
-                          size="sm"
-                          onClick={() =>
-                            setDialog({ kind: "form", campaign: row })
-                          }
-                        >
-                          {copy.edit}
-                        </Button>
-                      )}
-                      {row.status === "Draft" && (
-                        <Button
-                          variant="text"
-                          size="sm"
-                          className="ml-2"
-                          onClick={() =>
-                            setDialog({ kind: "delete", campaign: row })
-                          }
-                        >
-                          {copy.remove}
-                        </Button>
-                      )}
-                      {row.status === "Active" && (
-                        <Button
-                          variant="text"
-                          size="sm"
-                          onClick={() =>
-                            setDialog({ kind: "end", campaign: row })
-                          }
-                        >
-                          {copy.end}
-                        </Button>
-                      )}
-                    </Td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </TableWrap>
-        ) : (
-          <div className="flex flex-col items-start gap-3 px-5 py-8">
-            <b>{copy.noneWithStatus(status)}</b>
-            {newCampaign}
-          </div>
+          {reward.name
+            .replace(/^Free /i, "")
+            .charAt(0)
+            .toUpperCase()}
+        </span>
+        <span className="flex min-w-40 flex-1 flex-col gap-0.5">
+          <b className="text-[17px]">{reward.name}</b>
+          <span className="text-[13px] text-muted">{line}</span>
+        </span>
+        <Badge tone={tone}>{label}</Badge>
+        {isLive && (
+          <Toggle
+            checked={reward.on}
+            label={copy.switchLabel(reward.name)}
+            onChange={async (on) => {
+              if (await run(() => venueData.setRewardOn(reward.id, on))) {
+                onChanged();
+              }
+            }}
+          />
         )}
-      </Card>
+      </div>
 
-      {dialog?.kind === "form" && (
-        <CampaignFormModal
-          campaign={dialog.campaign}
-          onClose={close}
-          onSaved={() => {
-            close();
-            setStatus("all");
-            onChanged();
-          }}
-        />
+      {isLive && (
+        <div className="flex flex-wrap gap-x-6 gap-y-1.5 border-t border-line pt-3 text-[13px] text-muted">
+          <span>
+            <b className="font-mono font-normal text-ink">{reward.given}</b>{" "}
+            {copy.given(data.period)}
+          </span>
+          {reward.cost != null && (
+            <span>
+              <b className="font-mono font-normal text-ink">
+                {formatRupees(reward.cost)}
+              </b>{" "}
+              {copy.costEach}
+            </span>
+          )}
+          <span>{reward.on ? copy.claimable : copy.hidden}</span>
+        </div>
       )}
-      {dialog?.kind === "delete" && (
-        <Modal
-          title={copy.deleteTitle(dialog.campaign.name)}
-          icon="trash"
-          danger
-          onClose={close}
-          actions={
-            <>
-              <Button onClick={close}>{content.common.cancel}</Button>
-              <Button
-                variant="dangerSolid"
-                disabled={isBusy}
-                onClick={() =>
-                  confirm(
-                    () => venueData.deleteCampaign(dialog.campaign.id),
-                    copy.deleted,
-                  )
-                }
-              >
-                {copy.deleteConfirm}
-              </Button>
-            </>
-          }
+
+      {reward.status === "pending" && (
+        <ol
+          aria-label={copy.progressLabel}
+          className="m-0 flex list-none flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line p-0 pt-3 text-[13px]"
         >
-          <p className="m-0 text-muted">{copy.deleteBody}</p>
-        </Modal>
+          {copy.progress(reward.sentOn).map((step, index) => (
+            <li
+              key={step}
+              className={cn(
+                "flex items-center gap-1.5",
+                index === 1 && "font-semibold",
+                index === 2 && "text-muted",
+              )}
+            >
+              {index < 2 && (
+                <span
+                  className={cn(
+                    "size-2 flex-none rounded-full bg-ink",
+                    index === 1 && "bg-volt shadow-[0_0_0_1.5px_var(--ink)]",
+                  )}
+                />
+              )}
+              {step}
+            </li>
+          ))}
+        </ol>
       )}
-      {dialog?.kind === "end" && (
-        <Modal
-          title={copy.endTitle(dialog.campaign.name)}
-          icon="alert"
-          danger
-          onClose={close}
-          actions={
-            <>
-              <Button onClick={close}>{copy.keepRunning}</Button>
-              <Button
-                variant="dangerSolid"
-                disabled={isBusy}
-                onClick={() =>
-                  confirm(
-                    () => venueData.endCampaign(dialog.campaign.id),
-                    copy.ended,
-                  )
-                }
-              >
-                {copy.endConfirm}
-              </Button>
-            </>
-          }
-        >
-          <p className="m-0 text-muted">
-            {copy.endBody(dialog.campaign.redemptions)}
-          </p>
-        </Modal>
+
+      {reward.status === "rejected" && (
+        <div className="flex flex-col items-start gap-2.5 border-t border-line pt-3">
+          <span className="text-sm">
+            <b className="text-unnotched">{copy.team}</b> “{reward.reviewNote}”
+          </span>
+          <Button size="sm" className="text-sm" onClick={onEdit}>
+            {copy.editAgain}
+          </Button>
+        </div>
       )}
-    </>
+    </Card>
   );
 }

@@ -82,18 +82,22 @@ export const apiProvider: VenueDataProvider = {
   getFoundingVenue: exampleOr("getFoundingVenue", "Founding venue"),
   getAnalytics: exampleOr("getAnalytics", "Analytics"),
   getRevenue: exampleOr("getRevenue", "Revenue"),
-  requestPosIntegration: notLive("POS integration"),
-
-  getReviews: exampleOr("getReviews", "Reviews"),
-  replyToReview: exampleOr("replyToReview", "Replying to reviews"),
+  saveSales: exampleOr("saveSales", "Revenue"),
 
   getDiscover: exampleOr("getDiscover", "Discover"),
 
   getRewards: exampleOr("getRewards", "Rewards"),
-  saveCampaign: exampleOr("saveCampaign", "Campaigns"),
-  deleteCampaign: exampleOr("deleteCampaign", "Campaigns"),
-  endCampaign: exampleOr("endCampaign", "Campaigns"),
+  setRewardOn: exampleOr("setRewardOn", "Rewards"),
+  suggestReward: exampleOr("suggestReward", "Rewards"),
   requestRewardsAccess: exampleOr("requestRewardsAccess", "Rewards"),
+
+  getRedemptions: exampleOr("getRedemptions", "Reward codes"),
+  checkCode: exampleOr("checkCode", "Reward codes"),
+  confirmRedemption: exampleOr("confirmRedemption", "Reward codes"),
+  rejectRedemption: exampleOr("rejectRedemption", "Reward codes"),
+
+  getComplaints: exampleOr("getComplaints", "Complaints"),
+  submitComplaint: exampleOr("submitComplaint", "Complaints"),
 
   getCounter: async () => {
     const [counter, overview] = await Promise.all([
@@ -133,6 +137,7 @@ export const apiProvider: VenueDataProvider = {
 
   getBilling: async () =>
     toBilling(await get<ApiVenueBilling>("/venue/billing")),
+  choosePlan: notLive("Choosing a plan"),
 
   getSettings: async () => toSettings(await get<ApiVenueMe>("/venue/me")),
   saveNotificationPreferences: notLive("Settings"),

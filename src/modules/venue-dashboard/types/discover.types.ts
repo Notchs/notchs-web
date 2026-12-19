@@ -19,15 +19,11 @@ export type CityVenue = {
   rankMove: number | null;
 };
 
-export type DiscoverSource = { label: string; value: number };
-
 export type DiscoverResponse = {
   /** False when the map provider failed; the list keeps working. */
   mapAvailable: boolean;
   venues: CityVenue[];
   myVenueId: string;
   rankingPeriod: string;
-  myUniqueGuests: number;
   minimumRankedVenues: number;
-  sources: DiscoverSource[];
 };

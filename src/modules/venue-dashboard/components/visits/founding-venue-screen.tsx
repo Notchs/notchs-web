@@ -1,23 +1,19 @@
 "use client";
 
-import { venueRoutes } from "@/config/routes";
-
 import { content, pageTitles } from "../../content";
 import { useFoundingVenue } from "../../hooks/use-venue-data";
 import { VenuePage } from "../shell/venue-page";
-import { PanelTitle, Overline } from "../ui/card";
-import { Icon } from "../ui/icon";
+import { PanelTitle, Overline } from "@/shared/components/dashboard/card";
+import { Icon } from "@/shared/components/dashboard/icon";
 import { QueryBoundary } from "../ui/query-boundary";
 import { ShareablePanel } from "./shareable-panel";
-import { VisitsTabs } from "./visits-tabs";
 
 const copy = content.visits.founding;
 
 export function FoundingVenueScreen() {
   const query = useFoundingVenue();
   return (
-    <VenuePage example title={pageTitles.visits} scenarioPage="visits">
-      <VisitsTabs current={venueRoutes.foundingVenue} />
+    <VenuePage example title={pageTitles.foundingVenue} scenarioPage="visits">
       <QueryBoundary query={query}>
         {(venue) => (
           <ShareablePanel

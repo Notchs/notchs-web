@@ -1,17 +1,29 @@
 export type DayHours = { opens: string; closes: string; closed: boolean };
 
-/** Everything on the public venue page, edited on Content and Profile. */
+/** Everything on the public venue page, edited on Content & Venue Page. */
 export type VenueProfile = {
   name: string;
   category: string;
   tagline: string;
+  /** The short description, up to 280 characters. */
   description: string;
   menuUrl: string;
   websiteUrl: string;
+  /** A profile link or a bare handle; the API keeps the handle. */
   instagram: string;
-  address: string;
-  area: string;
+  email: string;
+  whatsapp: string;
+  country: string;
+  state: string;
   city: string;
+  /** Area or locality, e.g. "Navrangpura". */
+  area: string;
+  /** The full street address. */
+  address: string;
+  pincode: string;
+  /** A Google Maps link to the place. */
+  mapsUrl: string;
+  /** The public contact number. */
   phone: string;
   amenities: string[];
   visibleOnDiscover: boolean;
@@ -19,7 +31,7 @@ export type VenueProfile = {
   hasCover: boolean;
   galleryCount: number;
   hasVideo: boolean;
-  /** Monday first. */
+  /** Monday first. The form sets one opening and closing time for the open days. */
   hours: DayHours[];
 };
 

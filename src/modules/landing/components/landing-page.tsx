@@ -16,6 +16,7 @@ import { NotchDemo } from "./notch-demo";
 import { PlacesBoard } from "./places-board";
 import { SectionHeading } from "./section-heading";
 import { StructuredData } from "./structured-data";
+import { WaveBand } from "./wave-band";
 
 export function LandingPage() {
   return (
@@ -29,9 +30,9 @@ export function LandingPage() {
           <AudienceSplit />
         </Section>
 
-        <Section id={sectionIds.howItWorks}>
+        <WaveBand id={sectionIds.howItWorks}>
           <NotchDemo />
-        </Section>
+        </WaveBand>
 
         <Section id={sectionIds.rewards}>
           <Collect />
@@ -56,9 +57,9 @@ export function LandingPage() {
           <CityPulse />
         </Section>
 
-        <Section id={sectionIds.moments}>
+        <WaveBand id={sectionIds.moments}>
           <Moments />
-        </Section>
+        </WaveBand>
 
         <Section id={sectionIds.venues}>
           <ForVenues />

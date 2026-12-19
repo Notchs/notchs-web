@@ -1,11 +1,23 @@
+import { NotchLoader } from "@/shared/components/ui/notch-loader";
+import { cn } from "@/shared/lib/cn";
+
 import { shellContent } from "../content";
 
 /** Shown while a section loads; holds its place so nothing jumps. */
 export function Loading({ className }: { className?: string }) {
   return (
-    <p role="status" className={className ?? "py-6 text-muted"}>
-      {shellContent.loading}
-    </p>
+    <div className={cn("flex items-start", className ?? "py-6")}>
+      <NotchLoader size="sm" label={shellContent.loading} />
+    </div>
+  );
+}
+
+/** Shown in place of the whole page until the customer is known. */
+export function PageLoading() {
+  return (
+    <div className="grid min-h-[60svh] place-items-center">
+      <NotchLoader label={shellContent.loading} />
+    </div>
   );
 }
 

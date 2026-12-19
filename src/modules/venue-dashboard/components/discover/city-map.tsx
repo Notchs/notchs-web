@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { mapConfig } from "@/config/map";
+import { venueRoutes } from "@/config/routes";
 import { MapMarker } from "@/shared/components/map/map-marker";
 import { useMapView } from "@/shared/components/map/use-map-view";
 import { cn } from "@/shared/lib/cn";
@@ -14,10 +15,9 @@ import {
 
 import { content } from "../../content";
 import type { CityVenue } from "../../types";
-import { Badge, Stars } from "../ui/badges";
-import { Button } from "../ui/button";
-import { Card } from "../ui/card";
-import { Icon } from "../ui/icon";
+import { ButtonLink } from "@/shared/components/dashboard/button";
+import { Icon } from "@/shared/components/dashboard/icon";
+import { venueShade } from "./venue-thumb";
 
 const copy = content.discover;
 
@@ -27,6 +27,8 @@ const CLUSTER_GAP = { x: 96, y: 34 };
 const CLUSTER_UNTIL_ZOOM = 16;
 /** How close "Centre on my venue" and list picks zoom in. */
 const FOCUS_ZOOM = 15;
+/** Room above a pin for its card (px). */
+const POPUP_ROOM = 270;
 
 type LngLat = [number, number];
 type Group = { key: string; venues: CityVenue[]; at: LngLat };
@@ -99,7 +101,6 @@ export function CityMap({
   selectedId,
   hoveredId,
   onSelect,
-  onReset,
   onFail,
 }: {
   venues: CityVenue[];
@@ -108,7 +109,6 @@ export function CityMap({
   selectedId: string | null;
   hoveredId: string | null;
   onSelect: (id: string | null) => void;
-  onReset: () => void;
   /** The map couldn't start (no WebGL, or the tiles didn't load). */
   onFail: () => void;
 }) {
@@ -175,14 +175,15 @@ export function CityMap({
     return () => instance.remove();
   }, []);
 
-  // A picked venue moves into the top half of the map, clear of its card.
+  // A picked venue moves low enough that its card fits above it.
   useEffect(() => {
     if (!map || !selected) return;
     const at = lngLat(selected);
     const { x, y } = map.project(at);
     const { clientWidth: width, clientHeight: height } = map.getContainer();
-    const inClearView = x > 0 && x < width && y > 60 && y < height / 2;
-    if (!inClearView) map.easeTo({ center: at, offset: [0, -height / 5] });
+    const inClearView =
+      x > 140 && x < width - 140 && y > POPUP_ROOM && y < height - 24;
+    if (!inClearView) map.easeTo({ center: at, offset: [0, height / 4] });
   }, [map, selected]);
 
   const groups = useMemo(
@@ -196,7 +197,7 @@ export function CityMap({
     "grid size-10 cursor-pointer place-items-center rounded-[10px] bg-card shadow-[0_2px_8px_-2px_rgb(15_15_20/0.25)] hover:bg-block disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
-    <div className="relative h-full min-h-105 overflow-hidden rounded-[14px] border border-line bg-block">
+    <div className="relative size-full overflow-hidden">
       <div className="absolute inset-0">
         {/* Inline, to beat MapLibre's own font rule, so pins keep the
             dashboard's type. */}
@@ -243,12 +244,12 @@ export function CityMap({
           const [venue] = group.venues;
           const isSelected = venue.id === selectedId;
           const isHovered = venue.id === hoveredId;
-          const isCafe = venue.category === "Cafe";
           return (
             <MapMarker
               key={group.key}
               map={map}
               at={group.at}
+              anchor="center"
               raised={venue.isMine || isSelected || isHovered}
             >
               <button
@@ -257,40 +258,98 @@ export function CityMap({
                   venue.isMine ? copy.pinYours(venue.name) : venue.name
                 }
                 aria-pressed={isSelected}
-                onClick={() => onSelect(venue.id)}
-                className="flex cursor-pointer flex-col items-center after:h-2 after:w-0.5 after:bg-ink"
+                onClick={() => onSelect(isSelected ? null : venue.id)}
+                className={cn(
+                  "relative block size-3 cursor-pointer rounded-full bg-card shadow-[0_0_0_2px_var(--ink)] transition-transform duration-150 ease-(--ease-notch) hover:scale-135 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_white] focus-visible:outline-none",
+                  venue.category === "Cafe" && "bg-volt",
+                  venue.isMine && "bg-ink shadow-[0_0_0_3px_var(--volt)]",
+                  (isSelected || isHovered) && "scale-135",
+                )}
               >
-                <b
-                  className={cn(
-                    "flex items-center gap-1.5 rounded-lg bg-card px-2 py-1.25 text-xs font-semibold whitespace-nowrap text-ink shadow-[0_4px_12px_-4px_rgb(15_15_20/0.35)]",
-                    isCafe && "bg-volt",
-                    venue.isMine && "bg-ink text-paper",
-                    (isSelected || isHovered) &&
-                      "shadow-[0_0_0_2px_var(--ink)]",
-                  )}
-                >
-                  {venue.isMine && <Icon name="star" size={12} />}
-                  {venue.name}
-                </b>
+                {venue.isMine && !isSelected && (
+                  <b className="absolute bottom-[calc(100%+8px)] left-1/2 flex -translate-x-1/2 items-center gap-1.25 rounded-[10px] bg-ink px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-paper shadow-[0_6px_16px_-6px_rgb(15_15_20/0.45)]">
+                    <Icon name="star" size={11} />
+                    {venue.name}
+                  </b>
+                )}
               </button>
             </MapMarker>
           );
         })}
 
-      <div
-        role="group"
-        aria-label={copy.legendLabel}
-        className="absolute top-3 left-3 z-3 flex gap-3 rounded-lg bg-card/90 px-2.5 py-1.5 text-xs font-semibold shadow-[0_2px_8px_-2px_rgb(15_15_20/0.25)]"
-      >
-        <span className="flex items-center gap-1.5">
-          <i className="size-2.5 rounded-full bg-volt shadow-[inset_0_0_0_1px_rgb(15_15_20/0.3)]" />
-          {copy.legendCafes}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <i className="size-2.5 rounded-full bg-card shadow-[inset_0_0_0_1px_rgb(15_15_20/0.3)]" />
-          {copy.legendOthers}
-        </span>
-      </div>
+      {map && selected && (
+        <MapMarker
+          key={`card-${selected.id}`}
+          map={map}
+          at={lngLat(selected)}
+          offset={[0, -16]}
+          raised
+        >
+          <div
+            role="dialog"
+            aria-label={selected.name}
+            className="w-62.5 animate-pop overflow-hidden rounded-2xl bg-card text-left shadow-[0_24px_48px_-16px_rgb(15_15_20/0.45)]"
+          >
+            <div
+              style={{ background: venueShade(selected.category) }}
+              className="relative grid h-27.5 place-items-center text-white/90"
+            >
+              <span className="absolute top-2.5 left-2.5 rounded-full bg-card px-2.25 py-1 text-[11px] font-semibold text-ink">
+                {selected.isMine
+                  ? copy.yourVenue
+                  : copy.categoryNames[selected.category]}
+              </span>
+              <button
+                type="button"
+                aria-label={copy.closePreview}
+                onClick={() => onSelect(null)}
+                className="absolute top-2 right-2 grid size-7 cursor-pointer place-items-center rounded-full bg-ink/35 text-white focus-visible:shadow-[0_0_0_2px_white] focus-visible:outline-none"
+              >
+                <Icon name="x" size={14} />
+              </button>
+              <b className="font-display text-[40px]">{selected.name[0]}</b>
+            </div>
+            <div className="flex flex-col gap-1 px-4 pt-3.5 pb-4">
+              <b className="text-[17px] leading-tight">{selected.name}</b>
+              <span className="text-[13px] text-muted">
+                {selected.rank != null && (
+                  <b className="text-ink">
+                    {copy.rankIn(
+                      selected.rank,
+                      (
+                        copy.rankingCategories.find(
+                          (item) => item.value === selected.category,
+                        )?.label ?? ""
+                      ).toLowerCase(),
+                    )}
+                  </b>
+                )}
+                {selected.rank != null && " · "}
+                {copy.categoryNames[selected.category]} ·{" "}
+                {"₹".repeat(selected.priceLevel)}
+              </span>
+              <span className="mb-2 text-xs text-muted">
+                {selected.area} ·{" "}
+                {selected.isMine
+                  ? copy.cityName
+                  : copy.fromYou(selected.distanceKm)}
+              </span>
+              {selected.isMine ? (
+                <ButtonLink
+                  variant="dark"
+                  full
+                  iconRight="arrowR"
+                  href={venueRoutes.content}
+                >
+                  {copy.editPage}
+                </ButtonLink>
+              ) : (
+                <span className="text-xs text-muted">{copy.pinNoteOther}</span>
+              )}
+            </div>
+          </div>
+        </MapMarker>
+      )}
 
       <div className="absolute top-3 right-3 z-3 flex flex-col gap-1.5">
         <button
@@ -325,58 +384,6 @@ export function CityMap({
           <Icon name="target" size={18} />
         </button>
       </div>
-
-      {map && venues.length === 0 && (
-        <Card className="absolute top-1/2 left-1/2 z-4 w-[min(280px,90%)] -translate-x-1/2 -translate-y-1/2 gap-2 p-4">
-          <b>{copy.noVenuesTitle}</b>
-          <span className="text-[13px] text-muted">{copy.noVenuesBody}</span>
-          <Button variant="dark" size="sm" onClick={onReset}>
-            {copy.resetFilters}
-          </Button>
-        </Card>
-      )}
-
-      {selected && (
-        <Card className="absolute bottom-7 left-3 z-4 w-[min(300px,calc(100%-24px))] animate-pop gap-2 p-3.5 shadow-[0_12px_30px_-12px_rgb(15_15_20/0.35)]">
-          <div className="flex items-center gap-2">
-            <b className="flex-1">{selected.name}</b>
-            <button
-              type="button"
-              aria-label={copy.closePreview}
-              onClick={() => onSelect(null)}
-              className="grid size-7 cursor-pointer place-items-center rounded-lg hover:bg-ink/5"
-            >
-              <Icon name="x" size={14} />
-            </button>
-          </div>
-          <span className="text-[13px] text-muted">
-            {selected.category} · {selected.area} ·{" "}
-            {"₹".repeat(selected.priceLevel)} ·{" "}
-            {selected.isMine
-              ? copy.yourVenue
-              : copy.fromYou(selected.distanceKm)}
-          </span>
-          <span className="flex items-center gap-2 text-[13px]">
-            <Stars value={selected.rating} size={12} />
-            <b>{selected.rating}</b>
-            {selected.rank && (
-              <Badge className="font-mono text-[11px] font-normal">
-                {copy.rankBadge(selected.rank)}
-              </Badge>
-            )}
-          </span>
-          {selected.amenities.length > 0 && (
-            <span className="flex flex-wrap gap-1">
-              {selected.amenities.map((amenity) => (
-                <Badge key={amenity}>{amenity}</Badge>
-              ))}
-            </span>
-          )}
-          <span className="text-xs text-muted">
-            {selected.isMine ? copy.pinNoteMine : copy.pinNoteOther}
-          </span>
-        </Card>
-      )}
 
       <span className="absolute bottom-2 left-2.5 z-3 rounded bg-white/75 px-1.5 py-0.5 font-mono text-[10px] text-muted uppercase">
         {copy.mapAttribution}

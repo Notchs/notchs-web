@@ -3,8 +3,11 @@
 import { content } from "../../content";
 import { useDateRange } from "../../hooks/use-date-range";
 import { useSession } from "../../hooks/use-session";
-import { Icon } from "../ui/icon";
-import { MenuPopover, menuItemStyles } from "./menu-popover";
+import { Icon } from "@/shared/components/dashboard/icon";
+import {
+  MenuPopover,
+  menuItemStyles,
+} from "@/shared/components/dashboard/menu-popover";
 
 /** The dashboard's date range and comparison switch. */
 export function RangePicker() {
@@ -26,11 +29,9 @@ export function RangePicker() {
           <Icon name="calendar" size={16} />
           <span className="hidden sm:inline">{current?.label}</span>
           <small className="hidden font-normal text-muted wide:inline">
-            {compare
-              ? content.shell.versusPrevious
-              : content.shell.noComparison}
+            {compare ? current?.comparisonLabel : content.shell.noComparison}
           </small>
-          <Icon name="chevD" size={14} />
+          <Icon name="chevD" size={14} className="max-sm:hidden" />
         </button>
       )}
     >

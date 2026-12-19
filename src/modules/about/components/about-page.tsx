@@ -21,9 +21,13 @@ import {
 import teamImage from "../images/team.webp";
 import { AboutHero } from "./about-hero";
 
-/** Always-Ink panel, lifted off the page in either theme. */
+/**
+ * Dark panel, lifted off the page: Graphite on the Ink page (dark theme), Ink
+ * on Paper (light). Stone Light for muted text keeps 4.5:1 on Graphite. Its
+ * cards are Paper in dark theme, Stone in light.
+ */
 const inkPanel =
-  "rounded-3xl bg-background tone-ink shadow-[var(--surface-shadow-ink)]";
+  "rounded-3xl bg-graphite tone-ink [--muted:var(--color-stone-light)] in-light:bg-ink shadow-[var(--surface-shadow-ink)]";
 
 const bodyText = "text-[1.0625rem] leading-relaxed text-muted sm:text-lg";
 
@@ -57,9 +61,9 @@ export function AboutPage() {
         {/* 1. Hero */}
         <AboutHero />
 
-        {/* 2. The problem */}
+        {/* 2. The problem: opposite tone to the page, like the landing bands (Paper in dark, Ink in light). */}
         <Section className="pt-0 sm:pt-0">
-          <div className="grid gap-8 rounded-3xl border border-line bg-background p-6 py-10 tone-paper sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-14">
+          <div className="grid gap-8 rounded-3xl border border-line bg-background p-6 py-10 tone-paper sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-14 in-light:tone-ink">
             <SectionHeading
               kicker={problemContent.kicker}
               title={problemContent.title}
@@ -134,13 +138,16 @@ export function AboutPage() {
               {beliefsContent.items.map((item) => (
                 <li
                   key={item.title}
-                  className="rounded-2xl bg-block p-6 sm:p-8"
+                  className="rounded-2xl bg-background p-6 tone-paper sm:p-8 in-light:bg-stone"
                 >
-                  <VerifiedIcon className="size-7 text-volt" />
+                  {/* Volt never sits on Paper or Stone: Ink tick on both. */}
+                  <VerifiedIcon className="size-7 text-ink" />
                   <h3 className="mt-5 font-display text-xl font-extrabold tracking-[-.01em]">
                     {item.title}
                   </h3>
-                  <p className="mt-3 leading-relaxed text-muted">{item.body}</p>
+                  <p className="mt-3 leading-relaxed text-muted in-light:text-ink">
+                    {item.body}
+                  </p>
                 </li>
               ))}
             </ul>

@@ -6,10 +6,11 @@ import { cn } from "@/shared/lib/cn";
 
 import { content } from "../../content";
 import type { DiscoverResponse, VenueCategory } from "../../types";
-import { Badge } from "../ui/badges";
-import { Card, InkCard, Overline, SideGrid } from "../ui/card";
-import { SegmentedTabs } from "../ui/controls";
-import { UnavailableBox } from "../ui/states";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Card } from "@/shared/components/dashboard/card";
+import { SegmentedTabs } from "@/shared/components/dashboard/controls";
+import { UnavailableBox } from "@/shared/components/dashboard/states";
+import { VenueThumb } from "./venue-thumb";
 
 const copy = content.discover;
 
@@ -35,84 +36,74 @@ export function CityRankingTab({ data }: { data: DiscoverResponse }) {
       </div>
       {ranked.length < data.minimumRankedVenues ? (
         <UnavailableBox
-          badge={<Badge tone="line">{copy.insufficient}</Badge>}
-          title={copy.notEnoughTitle(label.toLowerCase())}
-          body={copy.notEnoughBody(
+          badge={<Badge tone="line">{copy.notRanked}</Badge>}
+          title={copy.notRankedTitle(label)}
+          body={copy.notRankedBody(
             data.minimumRankedVenues,
             label.toLowerCase(),
             inCategory.length,
           )}
         />
       ) : (
-        <SideGrid>
-          <Card className="gap-0 p-0">
-            <div className="flex flex-col gap-1 px-4 pt-4 pb-2">
-              <h2 className="m-0 text-base font-semibold">
-                {copy.rankingTitle(label, data.rankingPeriod)}
-              </h2>
-              <span className="text-[13px] text-muted">
-                {copy.rankingBasis}
+        <>
+          {mine && (
+            <div className="flex flex-wrap items-end justify-between gap-4 rounded-[18px] bg-ink px-7 py-6 text-paper">
+              <div className="flex flex-col gap-1">
+                <span className="text-sm text-stone-light">
+                  {copy.yourRank(label.toLowerCase(), data.rankingPeriod)}
+                </span>
+                <span className="font-display text-[56px] leading-none tracking-[-.02em] text-volt">
+                  #{mine.rank}
+                  <small className="font-sans text-lg font-normal tracking-normal text-stone-light">
+                    {copy.ofCount(ranked.length)}
+                  </small>
+                </span>
+              </div>
+              <span className="rounded-full bg-volt/14 px-3 py-1.5 text-sm font-semibold text-volt">
+                {copy.rankMove(mine.rankMove ?? 0)}
               </span>
             </div>
-            {ranked.map((venue) => {
-              const move = venue.rankMove ?? 0;
-              return (
-                <div
-                  key={venue.id}
-                  className={cn(
-                    "flex items-center gap-3 border-t border-line px-4 py-3",
-                    venue.isMine && "bg-block",
-                  )}
-                >
-                  <span className="w-[34px] flex-none text-center font-display text-lg leading-none">
-                    {venue.rank}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <b className="block text-[15px]">
-                      {venue.name}
-                      {venue.isMine && copy.you}
-                    </b>
-                    <span className="text-xs text-muted">{venue.area}</span>
-                  </span>
-                  <span
+          )}
+          <Card className="gap-0 p-0">
+            <ol aria-label={copy.rankingListLabel(label)} className="m-0 p-0">
+              {ranked.map((venue) => {
+                const move = venue.rankMove ?? 0;
+                return (
+                  <li
+                    key={venue.id}
                     className={cn(
-                      "font-mono text-xs",
-                      move < 0 ? "text-unnotched" : "text-muted",
+                      "flex items-center gap-3.5 border-t border-line px-4.5 py-3 first:border-t-0",
+                      venue.isMine && "bg-block",
                     )}
                   >
-                    {move > 0 ? `▲ ${move}` : move < 0 ? `▼ ${-move}` : "–"}
-                  </span>
-                </div>
-              );
-            })}
+                    <span className="w-8.5 flex-none text-center font-display text-lg leading-none">
+                      {venue.rank}
+                    </span>
+                    <VenueThumb venue={venue} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <b className="truncate text-[15px]">
+                        {venue.name}
+                        {venue.isMine && copy.you}
+                      </b>
+                      <span className="truncate text-[13px] text-muted">
+                        {venue.area}
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        "flex-none font-mono text-[13px]",
+                        move < 0 ? "text-unnotched" : "text-muted",
+                      )}
+                    >
+                      {move > 0 ? `▲ ${move}` : move < 0 ? `▼ ${-move}` : "–"}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
           </Card>
-          <div className="flex flex-col gap-4">
-            {mine && (
-              <InkCard>
-                <Overline className="text-stone-light">
-                  {copy.yourRank(label)}
-                </Overline>
-                <span className="flex items-baseline gap-2">
-                  <span className="font-display text-[64px] leading-[.9] text-volt">
-                    #{mine.rank}
-                  </span>
-                  <span className="text-stone-light">
-                    {copy.ofCount(ranked.length)}
-                  </span>
-                </span>
-                <span className="text-sm">
-                  {copy.rankUp(mine.rankMove ?? 0, data.myUniqueGuests)}
-                </span>
-              </InkCard>
-            )}
-            <Card className="gap-2">
-              <b>{copy.howTitle}</b>
-              <span className="text-sm leading-normal text-muted">
-                {copy.howBody}
-              </span>
-            </Card>
-          </div>
-        </SideGrid>
+          <p className="m-0 text-[13px] text-muted">{copy.rankingBasis}</p>
+        </>
       )}
     </>
   );

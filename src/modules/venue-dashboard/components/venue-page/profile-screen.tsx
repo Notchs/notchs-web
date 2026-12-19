@@ -1,259 +1,302 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { venueRoutes } from "@/config/routes";
+import { cn } from "@/shared/lib/cn";
 
 import { content, pageTitles } from "../../content";
-import { useToast } from "../../hooks/use-toast";
+import { useLogOut } from "../../hooks/use-log-out";
 import { useVenueDraft } from "../../hooks/use-venue-draft";
-import type { DayHours, PublicStats, VenueProfile } from "../../types";
-import { CityMapArt } from "../discover/city-map-art";
+import {
+  instagramHandle,
+  openDays,
+  openingTimes,
+} from "../../lib/venue-profile";
+import type { PublicStats, VenueProfile } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Badge } from "../ui/badges";
-import { Button, ButtonLink } from "../ui/button";
-import { Card, Grid, Overline, SectionHead, SideGrid } from "../ui/card";
-import { Chip, SelectField, TextField, Toggle } from "../ui/controls";
-import { Icon } from "../ui/icon";
-import { ErrorState, PageSkeleton } from "../ui/states";
-import { PublicVenuePreview } from "./public-venue-preview";
-import { SaveBar } from "./save-bar";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  SectionHead,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
+import { Icon, type IconName } from "@/shared/components/dashboard/icon";
+import { ErrorState, PageSkeleton } from "@/shared/components/dashboard/states";
 
-const copy = content.venuePage.profileEditor;
+const copy = content.venuePage.profilePage;
+const labels = content.venuePage.form;
 
+/** The venue's profile as a page to read; editing lives on Edit venue page. */
 export function ProfileScreen() {
-  const { profile, stats, options, error, retry } = useVenueDraft();
+  const { profile, stats, error, retry } = useVenueDraft();
+  const logOut = useLogOut();
   return (
-    <VenuePage title={pageTitles.profile} scenarioPage="venue-page">
+    <VenuePage
+      title={pageTitles.profile}
+      scenarioPage="venue-page"
+      actions={
+        <>
+          <ButtonLink size="sm" icon="edit" href={venueRoutes.content}>
+            {copy.edit}
+          </ButtonLink>
+          <Button
+            size="sm"
+            icon="logout"
+            className="text-unnotched"
+            onClick={logOut}
+          >
+            {content.shell.logOut}
+          </Button>
+        </>
+      }
+    >
       {error ? (
         <ErrorState onRetry={retry} />
-      ) : !profile || !stats || !options ? (
+      ) : !profile || !stats ? (
         <PageSkeleton />
       ) : (
-        <>
-          <SideGrid>
-            <ProfileForm
-              profile={profile}
-              stats={stats}
-              categories={options.categories}
-              categoryEditable={options.categoryEditable}
-              areaOptions={options.areaOptions}
-              amenityOptions={options.amenityOptions}
-            />
-            <div className="flex min-w-0 flex-col gap-3 self-start wide:sticky wide:top-0">
-              <Overline>{copy.preview}</Overline>
-              <Card className="overflow-hidden p-0">
-                <PublicVenuePreview profile={profile} stats={stats} />
-              </Card>
-              <ButtonLink
-                variant="text"
-                iconRight="arrowR"
-                href={venueRoutes.content}
-                className="self-start"
-              >
-                {copy.photosLink}
-              </ButtonLink>
-            </div>
-          </SideGrid>
-          <SaveBar />
-        </>
+        <ProfileView profile={profile} stats={stats} />
       )}
     </VenuePage>
   );
 }
 
-function ProfileForm({
+/** "9:00 AM" from "09:00". */
+function clock(time: string) {
+  const [hour, minute] = time.split(":").map(Number);
+  const twelve = hour % 12 === 0 ? 12 : hour % 12;
+  return `${twelve}:${String(minute).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+function ProfileView({
   profile,
   stats,
-  categories,
-  categoryEditable,
-  areaOptions,
-  amenityOptions,
 }: {
   profile: VenueProfile;
   stats: PublicStats;
-  categories: string[];
-  categoryEditable: boolean;
-  areaOptions: string[];
-  amenityOptions: string[];
 }) {
-  const { update, errors } = useVenueDraft();
-  const toast = useToast();
-
-  const setDay = (index: number, changes: Partial<DayHours>) =>
-    update({
-      hours: profile.hours.map((day, i) =>
-        i === index ? { ...day, ...changes } : day,
-      ),
-    });
-
-  const timeInput =
-    "h-10 w-[120px] rounded-[10px] bg-card px-3 text-[15px] shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)]";
+  const { opens, closes } = openingTimes(profile);
+  const days = openDays(profile);
+  const handle = instagramHandle(profile.instagram);
+  const place = [profile.area, profile.city].filter(Boolean).join(" · ");
+  const fullAddress = [
+    profile.address,
+    [profile.city, profile.state].filter(Boolean).join(", "),
+    profile.pincode,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <Card className="gap-4">
-        <SectionHead title={copy.identity}>
-          <Badge tone="line">
-            <Icon name="shield" size={12} />
-            {copy.reviewed}
-          </Badge>
-        </SectionHead>
-        <Grid columns={2}>
-          <TextField
-            label={copy.name}
-            error={errors.name}
-            value={profile.name}
-            onChange={(event) => update({ name: event.target.value })}
-          />
-          <SelectField
-            label={copy.category}
-            options={categories}
-            value={profile.category}
-            disabled={!categoryEditable}
-            title={categoryEditable ? undefined : copy.categoryLocked}
-            onChange={(event) => update({ category: event.target.value })}
-          />
-        </Grid>
-      </Card>
-
-      <Card className="gap-4">
-        <SectionHead title={copy.location} />
-        <TextField
-          label={copy.address}
-          error={errors.address}
-          value={profile.address}
-          onChange={(event) => update({ address: event.target.value })}
-        />
-        <Grid columns={2}>
-          <SelectField
-            label={copy.area}
-            options={["", ...areaOptions]}
-            value={profile.area}
-            onChange={(event) => update({ area: event.target.value })}
-          />
-          <TextField
-            label={copy.city}
-            hint={copy.cityHint}
-            value={profile.city}
-            disabled
-          />
-        </Grid>
-        <div className="relative min-h-45 overflow-hidden rounded-[14px] border border-line bg-[#e9e6db]">
-          <CityMapArt />
-          <span className="absolute top-[56%] left-[46%] z-2 flex -translate-x-1/2 -translate-y-full flex-col items-center after:h-2 after:w-0.5 after:bg-ink">
-            <b className="flex items-center gap-1.5 rounded-lg bg-ink px-2 py-[5px] text-xs font-semibold whitespace-nowrap text-paper">
-              <Icon name="pin" size={12} />
-              {profile.name || copy.yourVenue}
-            </b>
-          </span>
-          <span className="absolute bottom-2 left-2.5 z-3 rounded bg-white/75 px-1.5 py-0.5 font-mono text-[10px] text-muted uppercase">
-            {copy.mapAttribution}
-          </span>
+      {/* Header: cover, logo, name and the public numbers. */}
+      <Card className="gap-0 overflow-hidden p-0">
+        <div
+          className={cn(
+            "relative h-40 sm:h-52",
+            profile.hasCover
+              ? "bg-[repeating-linear-gradient(120deg,#2a2a33_0_18px,#24242c_18px_36px)]"
+              : "bg-gradient-to-br from-graphite to-ink",
+          )}
+        >
+          {!profile.hasCover && (
+            <span className="absolute inset-0 grid place-items-center text-[13px] text-stone-light">
+              {labels.noCover}
+            </span>
+          )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" icon="target" onClick={() => toast(copy.pinToast)}>
-            {copy.adjustPin}
-          </Button>
-          <span className="font-mono text-xs text-muted">
-            {stats.coordinates}
-          </span>
-        </div>
-      </Card>
-
-      <Card>
-        <SectionHead title={copy.hours}>
-          <span className="text-[13px] text-muted">{copy.timezone}</span>
-        </SectionHead>
-        {profile.hours.map((day, index) => {
-          const name = copy.days[index];
-          return (
-            <div
-              key={name}
-              className="flex min-h-[46px] flex-wrap items-center gap-2"
-            >
-              <b className="w-10 text-sm">{name}</b>
-              {day.closed ? (
-                <span className="flex-1 text-sm text-muted">{copy.closed}</span>
-              ) : (
-                <>
-                  <input
-                    type="time"
-                    aria-label={copy.opens(name)}
-                    value={day.opens}
-                    onChange={(event) =>
-                      setDay(index, { opens: event.target.value })
-                    }
-                    className={timeInput}
-                  />
-                  <span className="text-muted">{copy.to}</span>
-                  <input
-                    type="time"
-                    aria-label={copy.closes(name)}
-                    value={day.closes}
-                    onChange={(event) =>
-                      setDay(index, { closes: event.target.value })
-                    }
-                    className={timeInput}
-                  />
-                  <span className="flex-1" />
-                </>
+        <div className="flex flex-col gap-4 px-5 pb-5 sm:px-6">
+          <div className="relative z-10 -mt-12 flex flex-wrap items-end gap-4 sm:-mt-14">
+            {/* Example logo: the venue's initial until uploads are stored. */}
+            <span
+              className={cn(
+                "grid size-24 flex-none place-items-center rounded-[24px] border-4 border-card shadow-[0_8px_24px_rgb(0_0_0/.18)] sm:size-28",
+                profile.hasLogo
+                  ? "bg-ink font-display text-[44px] leading-none text-volt sm:text-[52px]"
+                  : "border-dashed bg-paper text-muted",
               )}
-              <Toggle
-                label={copy.openOn(name)}
-                checked={!day.closed}
-                onChange={(open) => setDay(index, { closed: !open })}
-              />
-            </div>
-          );
-        })}
-      </Card>
-
-      <Card className="gap-4">
-        <SectionHead title={copy.contact} />
-        <TextField
-          label={copy.phone}
-          hint={copy.phoneHint}
-          error={errors.phone}
-          value={profile.phone}
-          onChange={(event) => update({ phone: event.target.value })}
-        />
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold">{copy.amenities}</span>
-          <div className="flex flex-wrap gap-2">
-            {amenityOptions.map((amenity) => {
-              const selected = profile.amenities.includes(amenity);
-              return (
-                <Chip
-                  key={amenity}
-                  selected={selected}
-                  onClick={() =>
-                    update({
-                      amenities: selected
-                        ? profile.amenities.filter((item) => item !== amenity)
-                        : [...profile.amenities, amenity],
-                    })
-                  }
-                >
-                  {amenity}
-                </Chip>
-              );
-            })}
+            >
+              {profile.hasLogo ? (
+                (profile.name || "?")[0].toUpperCase()
+              ) : (
+                <Icon name="camera" size={28} />
+              )}
+            </span>
+            <span className="ml-auto flex flex-wrap gap-2 pb-1">
+              {stats.foundingBadge && (
+                <Badge tone="ink">
+                  <Icon name="award" size={12} />
+                  {stats.foundingBadge}
+                </Badge>
+              )}
+              <Badge tone={profile.visibleOnDiscover ? "soft" : "line"}>
+                <Icon
+                  name={profile.visibleOnDiscover ? "eye" : "x"}
+                  size={12}
+                />
+                {profile.visibleOnDiscover ? copy.onDiscover : copy.offDiscover}
+              </Badge>
+            </span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <h2 className="m-0 font-display text-2xl leading-tight tracking-[-.02em] sm:text-[28px]">
+              {profile.name}
+            </h2>
+            <span className="text-sm text-muted">
+              {[profile.category, place].filter(Boolean).join(" · ")}
+            </span>
+          </div>
+          <div className="flex divide-x divide-line border-y border-line py-3 text-center">
+            <Stat value={stats.visitsLabel} label={copy.visits} />
+            <Stat value={stats.rankLabel} label={copy.rank} />
           </div>
         </div>
       </Card>
 
-      <Card className="flex-row items-center gap-4">
-        <span className="min-w-0 flex-1">
-          <b className="block">{copy.discover}</b>
-          <span className="text-sm text-muted">
-            {profile.visibleOnDiscover ? copy.visible : copy.hidden}
-          </span>
-        </span>
-        <Toggle
-          label={copy.discover}
-          checked={profile.visibleOnDiscover}
-          onChange={(visibleOnDiscover) => update({ visibleOnDiscover })}
-        />
-      </Card>
+      <SideGrid>
+        <div className="flex min-w-0 flex-col gap-5">
+          <Card className="gap-2">
+            <SectionHead title={copy.about} />
+            <p
+              className={cn(
+                "m-0 text-[15px] leading-relaxed",
+                !profile.description && "text-muted",
+              )}
+            >
+              {profile.description || copy.noDescription}
+            </p>
+          </Card>
+
+          <Card className="gap-1">
+            <SectionHead title={copy.location} />
+            <Row icon="pin" label={labels.address} value={fullAddress} />
+            <Row icon="map" label={labels.area} value={profile.area} />
+            {profile.mapsUrl && (
+              <a
+                href={profile.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 self-start text-sm font-semibold underline underline-offset-4"
+              >
+                {copy.openMap}
+                <Icon name="arrowR" size={14} />
+              </a>
+            )}
+          </Card>
+
+          <Card className="gap-3">
+            <SectionHead title={copy.hours}>
+              <span className="text-[13px] text-muted">{labels.timezone}</span>
+            </SectionHead>
+            <div className="grid grid-cols-7 gap-1.5">
+              {labels.days.map((day, index) => (
+                <span
+                  key={day}
+                  className={cn(
+                    "rounded-lg py-2 text-center text-xs font-semibold",
+                    days[index] ? "bg-ink text-paper" : "bg-block text-muted",
+                  )}
+                >
+                  {day}
+                </span>
+              ))}
+            </div>
+            <span className="text-[15px] font-semibold">
+              {days.some(Boolean)
+                ? `${clock(opens)} – ${clock(closes)}`
+                : copy.closed}
+            </span>
+          </Card>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-5">
+          <Card className="gap-1">
+            <SectionHead title={copy.contact} />
+            <Row icon="phone" label={labels.phone} value={profile.phone} />
+            <Row icon="chat" label={labels.whatsapp} value={profile.whatsapp} />
+            <Row icon="mail" label={labels.email} value={profile.email} />
+          </Card>
+
+          <Card className="gap-1">
+            <SectionHead title={copy.online} />
+            <Row
+              icon="image"
+              label={labels.instagram}
+              value={handle ? `@${handle}` : ""}
+              href={handle ? `https://instagram.com/${handle}` : undefined}
+            />
+            <Row
+              icon="globe"
+              label={labels.website}
+              value={profile.websiteUrl.replace(/^https?:\/\//, "")}
+              href={profile.websiteUrl || undefined}
+            />
+          </Card>
+        </div>
+      </SideGrid>
+    </div>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <span className="flex flex-1 flex-col">
+      <b className="font-display text-lg">{value}</b>
+      <span className="text-xs text-muted">{label}</span>
+    </span>
+  );
+}
+
+/** One detail; a missing one links to the form instead of showing a blank. */
+function Row({
+  icon,
+  label,
+  value,
+  href,
+}: {
+  icon: IconName;
+  label: string;
+  value: string;
+  href?: string;
+}) {
+  let shown: ReactNode = value;
+  if (!value) {
+    shown = (
+      <span className="text-muted">
+        {copy.notAdded} ·{" "}
+        <ButtonLink
+          variant="text"
+          size="sm"
+          className="h-auto p-0 text-sm"
+          href={venueRoutes.content}
+        >
+          {copy.addIt}
+        </ButtonLink>
+      </span>
+    );
+  } else if (href) {
+    shown = (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline underline-offset-4"
+      >
+        {value}
+      </a>
+    );
+  }
+  return (
+    <div className="flex items-start gap-3 border-b border-line py-3 last:border-b-0">
+      <span className="mt-0.5 text-muted">
+        <Icon name={icon} size={18} />
+      </span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-xs text-muted">{label}</span>
+        <span className="text-[15px] break-words">{shown}</span>
+      </span>
     </div>
   );
 }

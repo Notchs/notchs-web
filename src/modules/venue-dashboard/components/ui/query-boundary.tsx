@@ -2,8 +2,12 @@ import type { ReactNode } from "react";
 
 import { content } from "../../content";
 import { NotLiveError } from "../../services/not-live";
-import { Badge } from "./badges";
-import { ErrorState, PageSkeleton, UnavailableBox } from "./states";
+import { Badge } from "@/shared/components/dashboard/badges";
+import {
+  ErrorState,
+  PageSkeleton,
+  UnavailableBox,
+} from "@/shared/components/dashboard/states";
 
 /** Standard loading and error handling around a screen's data. */
 export function QueryBoundary<T>({

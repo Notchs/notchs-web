@@ -3,15 +3,18 @@
 import { useRouter } from "next/navigation";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
+  useState,
   type ReactNode,
 } from "react";
 
 import { routes } from "@/config/routes";
 import { ApiError } from "@/shared/lib/api-client";
 
+import { SessionCheck } from "../components/shell/session-check";
 import { venueData } from "../services/venue-data.service";
 import type { SessionResponse } from "../types";
 import { useVenueQuery } from "./use-venue-query";
@@ -19,22 +22,54 @@ import { useVenueQuery } from "./use-venue-query";
 type SessionState = {
   data: SessionResponse | undefined;
   refresh: () => void;
+  /** Takes the dashboard off the screen, for logging out. */
+  close: () => void;
 };
 
 const SessionContext = createContext<SessionState | null>(null);
 
+/**
+ * Nothing of the dashboard is drawn, not even its menu, until the API says
+ * who is logged in. Someone who isn't goes to the login page. The server
+ * can't decide this: the cookie that renews a login only goes to the API.
+ */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { data, error, refresh } = useVenueQuery(venueData.getSession);
+  const loggedOut = error instanceof ApiError && error.status === 401;
+  // Once open it stays open while the session is read again in the background.
+  const [isOpen, setIsOpen] = useState(false);
+  const [isClosed, setIsClosed] = useState(false);
+  if (data && !isOpen) setIsOpen(true);
+  if (loggedOut && isOpen) setIsOpen(false);
 
-  // With the real API, a logged-out visitor goes back to the login page.
   useEffect(() => {
-    if (error instanceof ApiError && error.status === 401) {
-      router.replace(routes.venueLogin);
-    }
-  }, [error, router]);
+    if (loggedOut) router.replace(routes.venueLogin);
+  }, [loggedOut, router]);
 
-  const value = useMemo(() => ({ data, refresh }), [data, refresh]);
+  // The Back button can bring this page back as it was left: ask again.
+  useEffect(() => {
+    if (!isClosed) return;
+    const checkAgain = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", checkAgain);
+    return () => window.removeEventListener("pageshow", checkAgain);
+  }, [isClosed]);
+
+  const close = useCallback(() => setIsClosed(true), []);
+  const value = useMemo(
+    () => ({ data, refresh, close }),
+    [data, refresh, close],
+  );
+
+  if (!isOpen || isClosed) {
+    return (
+      <SessionCheck
+        onRetry={error && !loggedOut && !isClosed ? refresh : undefined}
+      />
+    );
+  }
   return (
     <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
   );

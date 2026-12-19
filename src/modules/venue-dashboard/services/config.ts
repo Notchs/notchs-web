@@ -1,5 +1,7 @@
 import { env } from "@/config/env";
 
+import type { DateRangeKey } from "../types";
+
 export type VenueDataMode = "mock" | "api";
 
 /**
@@ -7,7 +9,11 @@ export type VenueDataMode = "mock" | "api";
  * Visits and Guests show real numbers, other screens say "Opens soon".
  * "mock" shows the example data, for design work only.
  */
-export const VENUE_DATA_MODE = "mock" as VenueDataMode;
+export const VENUE_DATA_MODE = "api" as VenueDataMode;
+
+/** The range each page opens on. The API has no calendar months yet. */
+export const DEFAULT_RANGE: DateRangeKey =
+  VENUE_DATA_MODE === "mock" ? "month" : "7d";
 
 /**
  * Whether the live site serves the dashboard to logged-in venues. On since
