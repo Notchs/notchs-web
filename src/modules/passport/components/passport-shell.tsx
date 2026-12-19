@@ -12,13 +12,14 @@ import {
   isActivePath,
   type DashNavItem,
 } from "@/shared/components/dashboard/shell";
-import { ErrorState, PageSkeleton } from "@/shared/components/dashboard/states";
+import { ErrorState } from "@/shared/components/dashboard/states";
 
 import { shellContent } from "../content";
 import { getMe, isLoggedOut, type Me } from "../lib/api";
 import { useLoad } from "../lib/use-load";
 import { exampleBoard, exampleTotals } from "../mock/dashboard.dummydata";
 import { MeContext } from "./me-context";
+import { PageLoading } from "./states";
 
 const { nav } = shellContent;
 
@@ -82,7 +83,7 @@ export function PassportShell({ children }: { children: ReactNode }) {
           {me.error && !loggedOut ? (
             <ErrorState onRetry={me.reload} />
           ) : (
-            <PageSkeleton />
+            <PageLoading />
           )}
         </main>
       )}

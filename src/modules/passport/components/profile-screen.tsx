@@ -5,6 +5,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { routes } from "@/config/routes";
 import { chooseTheme } from "@/shared/components/layout/theme-toggle";
 import { Button } from "@/shared/components/ui/button";
+import { BusyLabel } from "@/shared/components/ui/notch-loader";
 
 import {
   dashboardContent,
@@ -231,7 +232,7 @@ function EditProfileForm() {
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" disabled={saving} className="w-auto" size="sm">
-            {saving ? copy.saving : copy.save}
+            {saving ? <BusyLabel>{copy.saving}</BusyLabel> : copy.save}
           </Button>
           <p role="status" className="text-sm text-muted">
             {status}
@@ -313,7 +314,11 @@ function ProfileBody({
         <InviteCard />
         <VisibilitySwitch />
         <PillButton onClick={onLeave} disabled={leaving}>
-          {leaving ? shellContent.loggingOut : shellContent.logOut}
+          {leaving ? (
+            <BusyLabel>{shellContent.loggingOut}</BusyLabel>
+          ) : (
+            shellContent.logOut
+          )}
         </PillButton>
         <DeleteAccountCard />
       </div>

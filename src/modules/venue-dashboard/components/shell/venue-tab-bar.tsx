@@ -1,17 +1,16 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-
 import { venueRoutes } from "@/config/routes";
 import { DashboardTabBar } from "@/shared/components/dashboard/shell";
 
 import { content, venueTabs } from "../../content";
+import { useVenuePath } from "../../hooks/use-venue-path";
 
 /** Phones only. Pages without a tab of their own sit under More. */
 export function VenueTabBar() {
-  const pathname = usePathname();
+  const { isPage } = useVenuePath();
   const current =
-    venueTabs.find((tab) => tab.href === pathname)?.href ?? venueRoutes.more;
+    venueTabs.find((tab) => isPage(tab.href))?.href ?? venueRoutes.more;
 
   return (
     <DashboardTabBar

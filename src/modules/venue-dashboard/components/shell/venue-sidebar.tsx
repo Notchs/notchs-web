@@ -1,19 +1,18 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-
 import { venueRoutes } from "@/config/routes";
 import {
   DashboardSidebar,
   SidebarAccount,
-  isActivePath,
 } from "@/shared/components/dashboard/shell";
 
 import { content, venueNavItems } from "../../content";
 import { navBadge } from "../../lib/nav-badge";
 import { useSession } from "../../hooks/use-session";
+import { useVenuePath } from "../../hooks/use-venue-path";
 
 export function VenueSidebar() {
+  const { isPage, isUnder } = useVenuePath();
   const account = useSession().data?.account;
 
   return (
@@ -21,6 +20,7 @@ export function VenueSidebar() {
       label={content.shell.navigationLabel}
       navLabel={content.shell.mainNavigation}
       items={venueNavItems}
+      isActive={({ href, exact }) => (exact ? isPage(href) : isUnder(href))}
       badgeFor={(href) => navBadge(href, account)}
       footer={<VenueCard />}
     />
@@ -28,7 +28,7 @@ export function VenueSidebar() {
 }
 
 function VenueCard() {
-  const pathname = usePathname();
+  const { isUnder } = useVenuePath();
   const session = useSession().data?.session;
 
   return (
@@ -36,7 +36,7 @@ function VenueCard() {
       href={venueRoutes.profile}
       title={content.shell.venueProfile(session?.venueName ?? "")}
       active={[venueRoutes.profile, venueRoutes.content].some((href) =>
-        isActivePath(pathname, href),
+        isUnder(href),
       )}
       initials={session?.venueInitial}
       name={session?.venueName}
@@ -44,7 +44,7 @@ function VenueCard() {
       settings={{
         href: venueRoutes.settings,
         label: content.shell.settings,
-        active: isActivePath(pathname, venueRoutes.settings),
+        active: isUnder(venueRoutes.settings),
       }}
     />
   );

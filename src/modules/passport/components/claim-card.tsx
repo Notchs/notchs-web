@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { BusyLabel } from "@/shared/components/ui/notch-loader";
 import { ApiError } from "@/shared/lib/api-client";
 
 import { claimsContent as copy } from "../content";
@@ -115,7 +116,11 @@ export function ClaimCard() {
             disabled={busy}
             className="min-h-12 cursor-pointer self-start rounded-full bg-foreground px-6 font-semibold text-background disabled:cursor-default disabled:opacity-60"
           >
-            {busy ? copy.starting : copy.start(place.name)}
+            {busy ? (
+              <BusyLabel>{copy.starting}</BusyLabel>
+            ) : (
+              copy.start(place.name)
+            )}
           </button>
           <button
             type="button"

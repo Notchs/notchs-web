@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { BusyLabel } from "@/shared/components/ui/notch-loader";
 import { ApiError } from "@/shared/lib/api-client";
 
 import { adminContent } from "../content";
@@ -113,7 +114,7 @@ export function AdminSystem({ canTest }: { canTest: boolean }) {
       <div className="flex flex-wrap items-center gap-3">
         {canTest && (
           <AdminButton tone="dark" disabled={busy} onClick={testEmail}>
-            {busy ? copy.testing : copy.testEmail}
+            {busy ? <BusyLabel>{copy.testing}</BusyLabel> : copy.testEmail}
           </AdminButton>
         )}
         <span className="text-xs text-muted">

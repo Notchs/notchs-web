@@ -61,6 +61,7 @@ export function DashboardSidebar({
   badgeFor,
   footer,
   pathname: pathnameOverride,
+  isActive,
 }: {
   label: string;
   navLabel: string;
@@ -70,6 +71,8 @@ export function DashboardSidebar({
   footer: ReactNode;
   /** The path to highlight, when a page belongs under another's link. */
   pathname?: string;
+  /** Replaces the path check, for a dashboard whose paths need their own. */
+  isActive?: (item: DashNavItem) => boolean;
 }) {
   const currentPath = usePathname();
   const pathname = pathnameOverride ?? currentPath;
@@ -102,7 +105,9 @@ export function DashboardSidebar({
         className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto"
       >
         {items.map((item) => {
-          const active = isActivePath(pathname, item.href, item.exact);
+          const active = isActive
+            ? isActive(item)
+            : isActivePath(pathname, item.href, item.exact);
           const badge = badgeFor?.(item.href);
           return (
             <DashLink
