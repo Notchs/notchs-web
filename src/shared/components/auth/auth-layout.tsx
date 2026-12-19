@@ -34,7 +34,7 @@ export function AuthLayout({ brand, helpSubject, children }: AuthLayoutProps) {
     <div className="row-span-3 grid min-h-svh lg:grid-cols-[minmax(460px,5fr)_minmax(0,7fr)]">
       {brand}
       <div className="flex min-w-0 flex-col bg-background tone-paper lg:min-h-svh">
-        <main className="flex flex-1 flex-col px-gutter pt-4 pb-6 lg:px-14 lg:py-8">
+        <main className="flex flex-1 flex-col px-gutter pt-4 pb-6 lg:px-14 lg:py-8 [@media(max-height:30rem)]:py-2">
           {children}
         </main>
         <AuthFooter helpSubject={helpSubject} />
@@ -43,7 +43,11 @@ export function AuthLayout({ brand, helpSubject, children }: AuthLayoutProps) {
   );
 }
 
-/** Always-Ink side panel with the role's pitch and a preview card. Desktop only. */
+/**
+ * Always-Ink side panel with the role's pitch and a preview card. Desktop only.
+ * It stays one screen tall while a longer form scrolls beside it, so its text
+ * and gaps follow the panel's width (`cqw`) and the screen's height (`svh`).
+ */
 export function AuthBrandPanel({
   kicker,
   title,
@@ -51,17 +55,18 @@ export function AuthBrandPanel({
   preview,
 }: AuthBrand) {
   return (
-    <aside className="relative hidden min-h-svh flex-col justify-center gap-14 overflow-hidden bg-background px-14 py-16 tone-ink lg:flex">
+    <aside className="@container sticky top-0 hidden h-svh flex-col items-center justify-center gap-[clamp(1.25rem,calc((100svh-37.5rem)*.3),3.5rem)] overflow-hidden bg-background px-14 py-6 tone-ink lg:flex">
       <Backdrop />
 
       <div
         key={title}
-        className="relative flex max-w-120 animate-rise flex-col items-start gap-5"
+        className="relative flex w-full max-w-155 animate-rise flex-col items-start gap-4 [@media(min-height:45rem)]:gap-5"
       >
         <span className="rounded-full glass px-3.5 py-1.5 text-sm font-semibold">
           {kicker}
         </span>
-        <h1 className="font-display text-[3.5rem] leading-[1.06] tracking-[-.02em] text-balance">
+        {/* 12cqw is about the largest size at which "remembered." still fits. */}
+        <h1 className="font-display text-[clamp(2.25rem,min(12cqw,7svh),4.5rem)] leading-[1.06] tracking-[-.02em] text-balance">
           {title}
         </h1>
         <p className="max-w-100 text-lg leading-relaxed text-stone-light">
@@ -69,7 +74,9 @@ export function AuthBrandPanel({
         </p>
       </div>
 
-      <PreviewCard {...preview} />
+      <div className="relative w-full max-w-155 [@media(max-height:39.99rem)]:hidden">
+        <PreviewCard {...preview} />
+      </div>
     </aside>
   );
 }
@@ -208,13 +215,13 @@ const footerContent = {
 
 export function AuthFooter({ helpSubject }: { helpSubject: string }) {
   return (
-    <footer className="flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line px-gutter py-5 text-sm text-muted lg:px-14">
+    <footer className="flex flex-wrap items-center justify-between gap-x-6 border-t border-line px-gutter pt-4 pb-1 text-sm text-muted sm:py-2 lg:px-14">
       <span>
         © {siteConfig.copyrightYear} {siteConfig.name} · {footerContent.signOff}
       </span>
       <nav
         aria-label="Help and legal"
-        className="flex flex-wrap gap-x-5 gap-y-2"
+        className="flex flex-wrap gap-x-5 *:py-3"
       >
         <a
           href={`mailto:${siteConfig.supportEmail}?subject=${encodeURIComponent(helpSubject)}`}
