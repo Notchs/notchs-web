@@ -13,11 +13,3 @@ export const PASSPORT_DATA_MODE = "api" as PassportDataMode;
 export const USES_MOCK =
   PASSPORT_DATA_MODE === "mock" &&
   (env.siteAccess === "team" || !env.isProductionBuild);
-
-/**
- * The points, rewards and rank pages run on example data until the API serves
- * them. Team builds and local copies show it, labelled; the live site shows
- * "Opens soon" instead.
- */
-export const SHOWS_EXAMPLE_DATA =
-  env.siteAccess === "team" || !env.isProductionBuild;

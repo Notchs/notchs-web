@@ -21,10 +21,19 @@ export function PageLoading() {
   );
 }
 
-export function LoadError({ onRetry }: { onRetry: () => void }) {
+export function LoadError({
+  onRetry,
+  onInk,
+}: {
+  onRetry: () => void;
+  /** On a dark card, where the usual grey can't be read. */
+  onInk?: boolean;
+}) {
   return (
     <div className="flex flex-wrap items-center gap-3 py-4">
-      <p className="text-muted">{shellContent.loadError}</p>
+      <p className={onInk ? "text-stone-light" : "text-muted"}>
+        {shellContent.loadError}
+      </p>
       <button
         type="button"
         onClick={onRetry}

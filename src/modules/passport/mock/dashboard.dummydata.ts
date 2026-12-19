@@ -6,6 +6,12 @@
 
 export type PlaceKind = "cafe" | "turf" | "event";
 
+export const kindColour: Record<PlaceKind, string> = {
+  cafe: "#2f5bd3",
+  turf: "#2f8f4e",
+  event: "#7a4fd3",
+};
+
 export type PlaceReward = {
   name: string;
   cost: number;
@@ -28,27 +34,12 @@ export type DashPlace = {
   visitDates: readonly string[];
 };
 
-export type DashNotch = {
-  no: number;
-  placeId: string;
-  when: string;
-  visit: string;
-  xp: number;
-  thisMonth?: boolean;
-};
-
 export type RewardEvent = {
   reward: string;
   placeId: string;
   date: string;
   note: string;
   status: "given" | "returned";
-};
-
-export type RankRow = {
-  name: string | null;
-  handle: string | null;
-  xp: number;
 };
 
 export type DashBadge = { name: string; how: string; got: boolean };
@@ -66,18 +57,6 @@ export const POINTS_PER_VISIT = 10;
 export const XP_NEW_PLACE = 15;
 export const XP_REPEAT = 10;
 export const CLAIM_MINUTES = 10;
-
-export const exampleSummary = {
-  city: "Ahmedabad",
-  month: "December",
-  ranked: 1284,
-  quest: {
-    title: "Explorer badge · 3 new cafés",
-    done: 2,
-    goal: 3,
-    note: "Badge + bonus XP, no money",
-  },
-} as const;
 
 const cafeRewards = (first: string, cost = 30): PlaceReward[] => [
   { name: first, cost },
@@ -195,63 +174,6 @@ export const examplePlaces: readonly DashPlace[] = [
   },
 ];
 
-export const exampleTimeline: readonly DashNotch[] = [
-  {
-    no: 27,
-    placeId: "cafe-natraj",
-    when: "Today · 7:42 pm",
-    visit: "5th visit",
-    xp: 10,
-    thisMonth: true,
-  },
-  {
-    no: 26,
-    placeId: "brewnest-cafe",
-    when: "6 Dec",
-    visit: "2nd visit",
-    xp: 10,
-    thisMonth: true,
-  },
-  {
-    no: 25,
-    placeId: "chai-adda",
-    when: "4 Dec",
-    visit: "3rd visit",
-    xp: 10,
-    thisMonth: true,
-  },
-  {
-    no: 24,
-    placeId: "paper-plane",
-    when: "1 Dec",
-    visit: "First visit",
-    xp: 15,
-    thisMonth: true,
-  },
-  { no: 23, placeId: "brew-lab", when: "29 Nov", visit: "4th visit", xp: 10 },
-  {
-    no: 22,
-    placeId: "cafe-natraj",
-    when: "29 Nov",
-    visit: "4th visit",
-    xp: 10,
-  },
-  {
-    no: 21,
-    placeId: "kick-off-turf",
-    when: "27 Nov",
-    visit: "2nd visit",
-    xp: 10,
-  },
-  {
-    no: 20,
-    placeId: "third-wave-corner",
-    when: "25 Nov",
-    visit: "4th visit",
-    xp: 10,
-  },
-];
-
 export const exampleRewardHistory: readonly RewardEvent[] = [
   {
     reward: "Free Cutting Chai",
@@ -275,27 +197,6 @@ export const exampleRewardHistory: readonly RewardEvent[] = [
     status: "given",
   },
 ];
-
-export const exampleRank: Record<"month" | "all", readonly RankRow[]> = {
-  month: [
-    { name: "Riya Shah", handle: "riya.eats", xp: 140 },
-    { name: null, handle: null, xp: 95 },
-    { name: "Dev Patel", handle: "devp", xp: 70 },
-    { name: "Ishita Rao", handle: "ishita.r", xp: 50 },
-    { name: null, handle: null, xp: 45 },
-    { name: "Neel Desai", handle: "neel.d", xp: 40 },
-    { name: "Kunal Shah", handle: "kunal.s", xp: 35 },
-  ],
-  all: [
-    { name: "Riya Shah", handle: "riya.eats", xp: 610 },
-    { name: "Kunal Shah", handle: "kunal.s", xp: 420 },
-    { name: "Dev Patel", handle: "devp", xp: 290 },
-    { name: null, handle: null, xp: 240 },
-    { name: "Ishita Rao", handle: "ishita.r", xp: 205 },
-    { name: "Neel Desai", handle: "neel.d", xp: 180 },
-    { name: null, handle: null, xp: 150 },
-  ],
-};
 
 export const exampleBadges: readonly DashBadge[] = [
   { name: "First Notch", how: "Your first verified visit.", got: true },
@@ -388,46 +289,3 @@ export const visitsToGo = (points: number, cost: number) =>
 /** City XP a place has given: +15 for the first visit, +10 for each after. */
 export const placeXp = (visits: number) =>
   visits > 0 ? XP_NEW_PLACE + (visits - 1) * XP_REPEAT : 0;
-
-/** Totals worked out from the example rows, so every page agrees. */
-export function exampleTotals() {
-  const notchs = examplePlaces.reduce((sum, place) => sum + place.visits, 0);
-  const xp = examplePlaces.reduce(
-    (sum, place) => sum + placeXp(place.visits),
-    0,
-  );
-  const month = exampleTimeline.filter((notch) => notch.thisMonth);
-  const monthXp = month.reduce((sum, notch) => sum + notch.xp, 0);
-  const areas = new Set(examplePlaces.map((place) => place.area)).size;
-  return {
-    notchs,
-    places: examplePlaces.length,
-    areas,
-    xp,
-    monthXp,
-    thisMonth: month.length,
-  };
-}
-
-export type RankEntry = {
-  rank: number;
-  name: string | null;
-  handle: string | null;
-  xp: number;
-  me: boolean;
-};
-
-/** The example leaderboard with the customer in it. Equal XP shares a rank. */
-export function exampleBoard(
-  period: "month" | "all",
-  me: RankRow,
-): RankEntry[] {
-  const rows = [
-    ...exampleRank[period].map((row) => ({ ...row, me: false })),
-    { ...me, me: true },
-  ].sort((a, b) => b.xp - a.xp || Number(b.me) - Number(a.me));
-  return rows.map((row) => ({
-    ...row,
-    rank: 1 + rows.filter((other) => other.xp > row.xp).length,
-  }));
-}

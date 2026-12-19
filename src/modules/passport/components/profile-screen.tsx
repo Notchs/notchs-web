@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import { routes } from "@/config/routes";
@@ -21,10 +22,10 @@ import {
   type MeUpdate,
   type Theme,
 } from "../lib/api";
+import { USES_MOCK } from "../lib/config";
 import { monthYear } from "../lib/format";
 import { useLoad } from "../lib/use-load";
 import { BirthdayCard } from "./birthday-card";
-import { BadgesCard } from "./dashboard/badges-card";
 import { PassportPage } from "./dashboard/passport-page";
 import { DeleteAccountCard } from "./delete-account";
 import { InactivityNote } from "./inactivity-note";
@@ -36,6 +37,11 @@ import { LoadError, Loading } from "./states";
 import { TotalsGrid } from "./totals-grid";
 import { fieldClass, PillButton, Section, Switch, Tabs } from "./ui";
 import { VisibilitySwitch } from "./visibility-switch";
+
+/** Mock mode only: example badges, until the API has them. */
+const BadgesCard = dynamic(() =>
+  import("./dashboard/badges-card").then((module) => module.BadgesCard),
+);
 
 const labelClass =
   "flex flex-col gap-1.5 text-[.8125rem] font-semibold text-muted";
@@ -303,7 +309,7 @@ function ProfileBody({
     <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
       <div className="flex min-w-0 flex-col gap-5">
         <ProfileHeader onExpired={onExpired} />
-        <BadgesCard />
+        {USES_MOCK && <BadgesCard />}
         <InactivityNote />
         <PhoneCard />
         <InstagramCard />

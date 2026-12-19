@@ -16,8 +16,8 @@ import { ErrorState } from "@/shared/components/dashboard/states";
 
 import { shellContent } from "../content";
 import { getMe, isLoggedOut, type Me } from "../lib/api";
+import { initials } from "../lib/format";
 import { useLoad } from "../lib/use-load";
-import { exampleBoard, exampleTotals } from "../mock/dashboard.dummydata";
 import { MeContext } from "./me-context";
 import { PageLoading } from "./states";
 
@@ -43,15 +43,6 @@ const sectionOf = (pathname: string) =>
   pathname.startsWith(`${routes.passportPlaces}/`)
     ? routes.passportNotchs
     : pathname;
-
-export const initials = (name: string | null) =>
-  (name ?? "")
-    .split(" ")
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase() || "N";
 
 /**
  * Frame for every passport page: the same sidebar, icon rail and phone tab
@@ -94,10 +85,6 @@ export function PassportShell({ children }: { children: ReactNode }) {
 
 function PassportSidebar({ me }: { me: Me | undefined }) {
   const pathname = sectionOf(usePathname());
-  const { xp } = exampleTotals();
-  const rank = exampleBoard("all", { name: null, handle: null, xp }).find(
-    (row) => row.me,
-  )?.rank;
 
   return (
     <DashboardSidebar
@@ -113,7 +100,7 @@ function PassportSidebar({ me }: { me: Me | undefined }) {
           round
           initials={me ? initials(me.name) : null}
           name={me?.name ?? (me ? `@${me.handle}` : null)}
-          detail={rank ? shellContent.accountDetail(xp, rank) : null}
+          detail={me ? shellContent.accountDetail(me.totals.points) : null}
         />
       }
     />
