@@ -88,7 +88,7 @@ function HeroBoard() {
 
       {/* The N, with three strokes fanning out from its top-right corner. */}
       <div className="absolute top-[6%] right-[8%] w-[12%]">
-        <NotchGlyph className="w-full text-volt in-light:text-foreground" />
+        <NotchGlyph className="w-full text-volt light:text-foreground" />
         {/* The fan's centre (2, 22) sits on the N's top-right corner; the
             strokes run at 80°, 45° and 10°, the same length and gap. */}
         <svg
@@ -97,7 +97,7 @@ function HeroBoard() {
           stroke="currentColor"
           strokeWidth="2.2"
           strokeLinecap="round"
-          className="absolute top-[-64%] left-[94%] w-[70%] text-volt in-light:text-foreground"
+          className="absolute top-[-64%] left-[94%] w-[70%] text-volt light:text-foreground"
         >
           <path d="M3.04 16.09 4.6 7.23M6.24 17.76l6.36-6.36M7.91 20.96l8.86-1.56" />
         </svg>
@@ -120,7 +120,7 @@ function HeroBoard() {
               <span
                 key={height}
                 style={{ height: `${height}%` }}
-                className="w-[2.2cqw] rounded-full bg-volt in-light:bg-foreground"
+                className="w-[2.2cqw] rounded-full bg-volt light:bg-foreground"
               />
             ))}
           </div>
@@ -140,7 +140,7 @@ function HeroBoard() {
         </div>
       </div>
 
-      <PaperPlaneIcon className="absolute bottom-[1%] left-[48%] w-[11%] -rotate-12 text-volt in-light:text-foreground" />
+      <PaperPlaneIcon className="absolute bottom-[1%] left-[48%] w-[11%] -rotate-12 text-volt light:text-foreground" />
     </div>
   );
 }
@@ -160,7 +160,7 @@ export function AboutHero() {
           <h1 className="font-display text-[clamp(2.5rem,1.2rem+4.6vw,5.25rem)] leading-[1.12] font-extrabold tracking-[-.02em] text-balance">
             {heroContent.title.before}
             {/* Light theme: Volt on an Ink block, never on Paper (DESIGN.md §3). Dark theme: plain, like the rest of the heading. */}
-            <span className="box-decoration-clone in-light:rounded-[.18em] in-light:bg-panel in-light:px-[.12em] in-light:text-volt">
+            <span className="box-decoration-clone light:rounded-[.18em] light:bg-panel light:px-[.12em] light:text-volt">
               {heroContent.title.highlight}
             </span>
           </h1>

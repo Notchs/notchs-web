@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import { routes } from "@/config/routes";
-import { chooseTheme } from "@/shared/components/layout/theme-toggle";
 import { Button } from "@/shared/components/ui/button";
 import { BusyLabel } from "@/shared/components/ui/notch-loader";
 
@@ -20,7 +19,6 @@ import {
   logOut,
   updateMe,
   type MeUpdate,
-  type Theme,
 } from "../lib/api";
 import { USES_MOCK } from "../lib/config";
 import { monthYear } from "../lib/format";
@@ -35,7 +33,7 @@ import { PhoneCard } from "./phone-change";
 import { PhotoEditor } from "./photo-editor";
 import { LoadError, Loading } from "./states";
 import { TotalsGrid } from "./totals-grid";
-import { fieldClass, PillButton, Section, Switch, Tabs } from "./ui";
+import { fieldClass, PillButton, Section, Switch } from "./ui";
 import { VisibilitySwitch } from "./visibility-switch";
 
 /** Mock mode only: example badges, until the API has them. */
@@ -130,13 +128,12 @@ function InstagramCard() {
   );
 }
 
-/** Name, area, Instagram and theme. Sends only what changed. */
+/** Name, area and Instagram. Sends only what changed. */
 function EditProfileForm() {
   const { me, setMe } = useMe();
   const [name, setName] = useState(me.name ?? "");
   const [areaId, setAreaId] = useState(me.area?.id ?? "");
   const [instagram, setInstagram] = useState(me.instagram_handle ?? "");
-  const [theme, setTheme] = useState<Theme>(me.theme);
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const cityId = me.city?.id;
@@ -150,7 +147,6 @@ function EditProfileForm() {
     const cleanName = name.trim();
     if (cleanName && cleanName !== (me.name ?? "")) update.name = cleanName;
     if (areaId && areaId !== (me.area?.id ?? "")) update.area_id = areaId;
-    if (theme !== me.theme) update.theme = theme;
     const handle = instagram.trim().replace(/^@/, "");
     if (handle.toLowerCase() !== (me.instagram_handle ?? ""))
       update.instagram_handle = handle || null;
@@ -170,7 +166,6 @@ function EditProfileForm() {
       const updated = await updateMe(update);
       setMe(updated);
       setInstagram(updated.instagram_handle ?? "");
-      if (update.theme) chooseTheme(updated.theme);
       setStatus(copy.saved);
     } catch (caught) {
       setStatus(errorMessage(caught, copy.saveFailed));
@@ -222,20 +217,6 @@ function EditProfileForm() {
             className={fieldClass}
           />
         </label>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[.8125rem] font-semibold text-muted">
-            {copy.edit.theme}
-          </span>
-          <Tabs
-            label={copy.edit.theme}
-            options={(["light", "dark"] as const).map((value) => ({
-              value,
-              label: copy.edit.themes[value],
-            }))}
-            value={theme}
-            onChange={setTheme}
-          />
-        </div>
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" disabled={saving} className="w-auto" size="sm">
             {saving ? <BusyLabel>{copy.saving}</BusyLabel> : copy.save}

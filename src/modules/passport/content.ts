@@ -435,8 +435,6 @@ export const profileContent = {
   foundingMember: (no: number) => `Founding member #${no}`,
   edit: {
     title: "Edit profile",
-    theme: "Theme",
-    themes: { light: "Light", dark: "Dark" },
     nothingChanged: "Nothing to save yet.",
   },
   name: "Name",

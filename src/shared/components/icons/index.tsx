@@ -27,19 +27,6 @@ export function ArrowLeftIcon(props: IconProps) {
   );
 }
 
-export function ThemeIcon(props: IconProps) {
-  return (
-    <OutlineIcon {...props}>
-      <circle cx="12" cy="12" r="8.25" />
-      <path
-        d="M12 3.75a8.25 8.25 0 0 1 0 16.5Z"
-        fill="currentColor"
-        stroke="none"
-      />
-    </OutlineIcon>
-  );
-}
-
 export function InstagramIcon(props: IconProps) {
   return (
     <OutlineIcon {...props}>

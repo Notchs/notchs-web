@@ -144,7 +144,7 @@ export function NotchDemo() {
                       className={cn(
                         "grid size-14 place-items-center rounded-full border-2 transition-colors duration-300 sm:size-16",
                         current
-                          ? "border-ink bg-ink text-volt in-light:border-volt in-light:bg-volt/10"
+                          ? "border-ink bg-ink text-volt light:border-volt light:bg-volt/10"
                           : done
                             ? "border-foreground/60 text-foreground"
                             : "border-foreground/20 text-foreground/70 group-hover:border-foreground/50",
@@ -181,7 +181,7 @@ export function NotchDemo() {
         <svg
           aria-hidden="true"
           viewBox="0 0 40 40"
-          className="absolute -top-8 -right-8 size-12 text-ink in-light:text-volt"
+          className="absolute -top-8 -right-8 size-12 text-ink light:text-volt"
           fill="none"
           stroke="currentColor"
           strokeWidth={3.5}
