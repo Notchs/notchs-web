@@ -16,7 +16,10 @@ const copy = displayContent.pair;
  */
 export function PairDisplay({ screenHref }: { screenHref: string }) {
   const router = useRouter();
-  const token = useSearchParams().get("token");
+  const searchParams = useSearchParams();
+  // Kept from the first render: dropping the token from the address bar also
+  // empties searchParams, which would say the link is missing its code.
+  const [token] = useState(() => searchParams.get("token"));
   const [state, setState] = useState<"pairing" | "failed">("pairing");
   const started = useRef(false);
 
