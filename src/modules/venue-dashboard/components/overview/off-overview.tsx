@@ -8,10 +8,15 @@ import { useVenueDraft } from "../../hooks/use-venue-draft";
 import { formatNumber } from "../../lib/format";
 import type { VenueOff } from "../../types";
 import { MapPreview } from "./map-preview";
-import { Badge } from "../ui/badges";
-import { ButtonLink } from "../ui/button";
-import { Card, Grid, Overline, SideGrid } from "../ui/card";
-import { MetricCard } from "../ui/metric-card";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { ButtonLink } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  Grid,
+  Overline,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
+import { MetricCard } from "@/shared/components/dashboard/metric-card";
 
 const copy = content.overview.off;
 
@@ -41,7 +46,7 @@ export function OffOverview({ off }: { off: VenueOff }) {
   return (
     <SideGrid width="400px">
       <div className="flex min-w-0 flex-col gap-4">
-        <div className="flex flex-col items-start gap-3 rounded-[14px] border-[1.5px] border-dashed border-ink/20 bg-[repeating-linear-gradient(135deg,transparent_0_10px,rgb(15_15_20/0.025)_10px_20px)] p-5 sm:p-6.5">
+        <div className="flex flex-col items-start gap-3 rounded-[10px] border-[1.5px] border-dashed border-ink/20 bg-[repeating-linear-gradient(135deg,transparent_0_10px,rgb(15_15_20/0.025)_10px_20px)] p-5 sm:p-6.5">
           <h2 className="m-0 font-display text-[19px] leading-[1.25] tracking-[-.02em] sm:text-[22px]">
             {copy.title(venue)}
           </h2>

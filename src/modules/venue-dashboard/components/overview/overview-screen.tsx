@@ -21,8 +21,8 @@ import { StackedBars } from "../charts/stacked-bars";
 import { RangePicker } from "../shell/range-picker";
 import { TrialBar, TrialCard } from "../shell/trial-line";
 import { VenuePage } from "../shell/venue-page";
-import { Badge, ExampleTag } from "../ui/badges";
-import { ButtonLink } from "../ui/button";
+import { Badge, ExampleTag } from "@/shared/components/dashboard/badges";
+import { ButtonLink } from "@/shared/components/dashboard/button";
 import {
   Card,
   Grid,
@@ -30,11 +30,14 @@ import {
   Overline,
   SectionHead,
   SideGrid,
-} from "../ui/card";
+} from "@/shared/components/dashboard/card";
 import { GuardedLink } from "../ui/guarded-link";
-import { MetricCard, type MetricCardProps } from "../ui/metric-card";
+import {
+  MetricCard,
+  type MetricCardProps,
+} from "@/shared/components/dashboard/metric-card";
 import { QueryBoundary } from "../ui/query-boundary";
-import { Banner } from "../ui/states";
+import { Banner } from "@/shared/components/dashboard/states";
 import { VENUE_DATA_MODE } from "../../services/config";
 import { FirstDays } from "./first-days";
 import { OffBar, OffOverview } from "./off-overview";
@@ -360,7 +363,7 @@ function Today({ today }: { today: NonNullable<OverviewResponse["today"]> }) {
   return (
     <section
       aria-label={labels.label}
-      className="flex flex-wrap items-center gap-x-4 gap-y-4 rounded-[14px] bg-ink px-4 py-4 text-paper sm:gap-x-6 sm:px-6 sm:py-5"
+      className="flex flex-wrap items-center gap-x-4 gap-y-4 rounded-[10px] bg-ink px-4 py-4 text-paper sm:gap-x-6 sm:px-6 sm:py-5"
     >
       <span className="flex flex-col gap-1 sm:min-w-30">
         <Overline className="text-xs text-stone-light">{labels.title}</Overline>

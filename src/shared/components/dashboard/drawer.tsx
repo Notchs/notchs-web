@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { content } from "../../content";
+import { dashboardCopy } from "./copy";
 import { Icon } from "./icon";
 
 /** Slide-in detail panel. The page behind it stays usable, like the artifact. */
@@ -39,7 +39,7 @@ export function Drawer({
         <button
           ref={closeButton}
           type="button"
-          aria-label={content.common.close}
+          aria-label={dashboardCopy.close}
           onClick={onClose}
           className="grid size-10 flex-none cursor-pointer place-items-center rounded-[10px] hover:bg-ink/5"
         >

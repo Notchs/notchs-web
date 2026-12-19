@@ -20,17 +20,21 @@ import {
 } from "../../lib/venue-profile";
 import type { VenueProfile, VenueProfileResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Button, ButtonLink } from "../ui/button";
-import { Card, Grid, SectionHead } from "../ui/card";
+import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Card, Grid, SectionHead } from "@/shared/components/dashboard/card";
 import {
   Chip,
   SelectField,
   TextAreaField,
   TextField,
   Toggle,
-} from "../ui/controls";
-import { Icon } from "../ui/icon";
-import { Banner, ErrorState, PageSkeleton } from "../ui/states";
+} from "@/shared/components/dashboard/controls";
+import { Icon } from "@/shared/components/dashboard/icon";
+import {
+  Banner,
+  ErrorState,
+  PageSkeleton,
+} from "@/shared/components/dashboard/states";
 
 const copy = content.venuePage.form;
 type Errors = Partial<Record<ProfileField, string>>;
@@ -304,7 +308,7 @@ function ImageField({
       <div className="flex items-center gap-3">
         <span
           className={cn(
-            "grid h-18 flex-none place-items-center overflow-hidden rounded-[14px]",
+            "grid h-18 flex-none place-items-center overflow-hidden rounded-[10px]",
             square ? "w-18" : "w-32",
             has
               ? square

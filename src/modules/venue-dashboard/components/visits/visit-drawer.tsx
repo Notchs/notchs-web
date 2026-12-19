@@ -8,9 +8,9 @@ import { formatDay, formatTimeSeconds } from "../../lib/format";
 import { visitKind } from "../../lib/visits";
 import { venueData } from "../../services/venue-data.service";
 import type { VisitRecord } from "../../types";
-import { Badge, KeyValues } from "../ui/badges";
-import { Button } from "../ui/button";
-import { Drawer } from "../ui/drawer";
+import { Badge, KeyValues } from "@/shared/components/dashboard/badges";
+import { Button } from "@/shared/components/dashboard/button";
+import { Drawer } from "@/shared/components/dashboard/drawer";
 
 const copy = content.visits;
 

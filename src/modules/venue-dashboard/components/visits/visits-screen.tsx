@@ -14,13 +14,25 @@ import type { VisitInsights, VisitKind, VisitsResponse } from "../../types";
 import { Columns } from "../charts/columns";
 import { RangePicker } from "../shell/range-picker";
 import { VenuePage } from "../shell/venue-page";
-import { Badge } from "../ui/badges";
-import { Button } from "../ui/button";
-import { Card, Grid, SectionHead, SideGrid } from "../ui/card";
-import { Chip, SearchField } from "../ui/controls";
-import { MetricCard } from "../ui/metric-card";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Button } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  Grid,
+  SectionHead,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
+import { Chip, SearchField } from "@/shared/components/dashboard/controls";
+import { MetricCard } from "@/shared/components/dashboard/metric-card";
 import { QueryBoundary } from "../ui/query-boundary";
-import { ClickableRow, Pager, Table, TableWrap, Td, Th } from "../ui/table";
+import {
+  ClickableRow,
+  Pager,
+  Table,
+  TableWrap,
+  Td,
+  Th,
+} from "@/shared/components/dashboard/table";
 import { VisitDrawer } from "./visit-drawer";
 
 const copy = content.visits;

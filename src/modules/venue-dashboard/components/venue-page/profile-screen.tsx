@@ -15,11 +15,15 @@ import {
 } from "../../lib/venue-profile";
 import type { PublicStats, VenueProfile } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Badge } from "../ui/badges";
-import { Button, ButtonLink } from "../ui/button";
-import { Card, SectionHead, SideGrid } from "../ui/card";
-import { Icon, type IconName } from "../ui/icon";
-import { ErrorState, PageSkeleton } from "../ui/states";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  SectionHead,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
+import { Icon, type IconName } from "@/shared/components/dashboard/icon";
+import { ErrorState, PageSkeleton } from "@/shared/components/dashboard/states";
 
 const copy = content.venuePage.profilePage;
 const labels = content.venuePage.form;

@@ -10,10 +10,16 @@ import { useSession } from "../../hooks/use-session";
 import { formatNumber, formatRupees } from "../../lib/format";
 import { venueData } from "../../services/venue-data.service";
 import type { PlanChoice, PlanOffer, VenueSoFar } from "../../types";
-import { Badge } from "../ui/badges";
-import { Button } from "../ui/button";
-import { Card, Grid, InkCard, Overline, PanelTitle } from "../ui/card";
-import { MetricCard } from "../ui/metric-card";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Button } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  Grid,
+  InkCard,
+  Overline,
+  PanelTitle,
+} from "@/shared/components/dashboard/card";
+import { MetricCard } from "@/shared/components/dashboard/metric-card";
 import { StopModal } from "./stop-modal";
 
 const copy = content.billing;

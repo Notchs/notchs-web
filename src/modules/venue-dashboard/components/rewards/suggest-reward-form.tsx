@@ -7,9 +7,13 @@ import { useAction } from "../../hooks/use-action";
 import { digitsToNumber } from "../../lib/format";
 import { venueData } from "../../services/venue-data.service";
 import type { Reward } from "../../types";
-import { Button } from "../ui/button";
-import { Card } from "../ui/card";
-import { SelectField, TextAreaField, TextField } from "../ui/controls";
+import { Button } from "@/shared/components/dashboard/button";
+import { Card } from "@/shared/components/dashboard/card";
+import {
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "@/shared/components/dashboard/controls";
 
 const copy = content.rewards.form;
 const DEFAULT_POINTS = 50;

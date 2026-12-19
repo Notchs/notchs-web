@@ -4,16 +4,15 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { venueRoutes } from "@/config/routes";
+import { DashboardPage } from "@/shared/components/dashboard/shell";
 
 import { content, venueTabs } from "../../content";
 import { useSession } from "../../hooks/use-session";
 import type { ScenarioPage } from "../../mock/scenario";
 import { SHOWS_EXAMPLES, VENUE_DATA_MODE } from "../../services/config";
-import { Badge } from "../ui/badges";
-import { ButtonLink } from "../ui/button";
-import { GuardedLink } from "../ui/guarded-link";
-import { Icon } from "../ui/icon";
-import { Banner, UnavailableBox } from "../ui/states";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { ButtonLink } from "@/shared/components/dashboard/button";
+import { Banner, UnavailableBox } from "@/shared/components/dashboard/states";
 import { NotificationsMenu } from "./notifications-menu";
 import { PreviewStateMenu } from "./preview-state-menu";
 
@@ -48,22 +47,16 @@ export function VenuePage({
   const hasTab = venueTabs.some((tab) => tab.href === pathname);
 
   return (
-    <main className="flex min-h-0 min-w-0 flex-col overflow-hidden">
-      {banner}
-      <header className="flex h-15 flex-none items-center gap-1.5 border-b border-line bg-background px-4 sm:h-16 sm:gap-3 sm:px-6">
-        {!hasTab && (
-          <GuardedLink
-            href={venueRoutes.more}
-            aria-label={content.shell.backToMore}
-            className="-ml-2.5 grid size-11 flex-none place-items-center rounded-[10px] hover:bg-ink/5 sm:hidden"
-          >
-            <Icon name="chevL" size={22} />
-          </GuardedLink>
-        )}
-        <h1 className="m-0 min-w-0 truncate font-display text-[17px] leading-[1.3] tracking-[-.02em] sm:text-xl">
-          {title}
-        </h1>
-        <div className="ml-auto flex flex-none items-center gap-2">
+    <DashboardPage
+      title={title}
+      banner={banner}
+      back={
+        hasTab
+          ? undefined
+          : { href: venueRoutes.more, label: content.shell.backToMore }
+      }
+      actions={
+        <>
           {VENUE_DATA_MODE === "mock" && scenarioPage && (
             <PreviewStateMenu page={scenarioPage} />
           )}
@@ -72,20 +65,19 @@ export function VenuePage({
             <NotificationsMenu />
           </span>
           {primary && <span className="max-sm:hidden">{primary}</span>}
-        </div>
-      </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 *:shrink-0 sm:gap-5 sm:p-6">
-        {example && SHOWS_EXAMPLES && VENUE_DATA_MODE === "api" && (
-          <Banner
-            tone="info"
-            icon="info"
-            title={content.common.exampleTitle}
-            body={content.common.exampleBody}
-          />
-        )}
-        {hiddenWhenOff && isOff ? <HiddenWhileOff /> : children}
-      </div>
-    </main>
+        </>
+      }
+    >
+      {example && SHOWS_EXAMPLES && VENUE_DATA_MODE === "api" && (
+        <Banner
+          tone="info"
+          icon="info"
+          title={content.common.exampleTitle}
+          body={content.common.exampleBody}
+        />
+      )}
+      {hiddenWhenOff && isOff ? <HiddenWhileOff /> : children}
+    </DashboardPage>
   );
 }
 

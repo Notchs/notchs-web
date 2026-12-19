@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-import { content } from "../../content";
+import { dashboardCopy } from "./copy";
 import { Icon } from "./icon";
 
 const badgeTones = {
@@ -35,7 +35,7 @@ export function Badge({
 export function ExampleTag({ children }: { children?: string }) {
   return (
     <span className="rounded px-1.5 py-0.5 font-mono text-[10px] tracking-[.08em] text-muted uppercase shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)]">
-      {children ?? content.common.example}
+      {children ?? dashboardCopy.example}
     </span>
   );
 }
@@ -59,7 +59,7 @@ export function Stars({ value, size = 14 }: { value: number; size?: number }) {
   return (
     <span
       role="img"
-      aria-label={content.common.starsLabel(value)}
+      aria-label={dashboardCopy.starsLabel(value)}
       className="inline-flex gap-px"
     >
       {[1, 2, 3, 4, 5].map((star) => (

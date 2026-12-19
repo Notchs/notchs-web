@@ -11,11 +11,14 @@ import { useNotchCard } from "../../hooks/use-venue-data";
 import { formatNumber } from "../../lib/format";
 import type { NotchCard, NotchCardResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Button, ButtonLink } from "../ui/button";
-import { Card, Overline, PanelTitle } from "../ui/card";
-import { CheckboxField, SegmentedTabs } from "../ui/controls";
+import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Card, Overline, PanelTitle } from "@/shared/components/dashboard/card";
+import {
+  CheckboxField,
+  SegmentedTabs,
+} from "@/shared/components/dashboard/controls";
 import { QueryBoundary } from "../ui/query-boundary";
-import { EmptyState } from "../ui/states";
+import { EmptyState } from "@/shared/components/dashboard/states";
 import { ShareablePanel } from "./shareable-panel";
 
 const copy = content.visits.card;

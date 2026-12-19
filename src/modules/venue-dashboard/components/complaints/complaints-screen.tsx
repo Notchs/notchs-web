@@ -10,17 +10,22 @@ import { useComplaints } from "../../hooks/use-venue-data";
 import { venueData } from "../../services/venue-data.service";
 import type { Complaint, ComplaintsResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Badge } from "../ui/badges";
-import { Button } from "../ui/button";
-import { Card, Grid, Overline, SideGrid } from "../ui/card";
+import { Badge } from "@/shared/components/dashboard/badges";
+import { Button } from "@/shared/components/dashboard/button";
+import {
+  Card,
+  Grid,
+  Overline,
+  SideGrid,
+} from "@/shared/components/dashboard/card";
 import {
   CheckboxField,
   Chip,
   SelectField,
   TextAreaField,
   TextField,
-} from "../ui/controls";
-import { Icon } from "../ui/icon";
+} from "@/shared/components/dashboard/controls";
+import { Icon } from "@/shared/components/dashboard/icon";
 import { QueryBoundary } from "../ui/query-boundary";
 
 const copy = content.complaints;

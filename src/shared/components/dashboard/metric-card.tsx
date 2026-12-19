@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 
 import { Delta, InfoTip } from "./badges";
-import { GuardedLink } from "./guarded-link";
+import { DashLink } from "./link";
 import { Icon, type IconName } from "./icon";
 
 const tones = {
@@ -87,13 +87,13 @@ export function MetricCard({
     </>
   );
   const frame = cn(
-    "flex min-w-0 flex-col gap-2 rounded-[14px] px-4 py-3.5 sm:px-[18px] sm:py-4",
+    "flex min-w-0 flex-col gap-2 rounded-[10px] px-4 py-3.5 sm:px-[18px] sm:py-4",
     colors.frame,
   );
   return (
     <div className={cn("relative min-w-0", className)}>
       {href ? (
-        <GuardedLink
+        <DashLink
           href={href}
           className={cn(
             frame,
@@ -101,7 +101,7 @@ export function MetricCard({
           )}
         >
           {body}
-        </GuardedLink>
+        </DashLink>
       ) : (
         <div className={cn(frame, "h-full")}>{body}</div>
       )}
