@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { routes } from "@/config/routes";
 import { Button } from "@/shared/components/ui/button";
+import { BusyLabel } from "@/shared/components/ui/notch-loader";
 import type { TeamLoginResult } from "@/shared/lib/team-access";
 
 import { teamLoginContent as content } from "../content";
@@ -77,7 +78,7 @@ export function TeamLoginForm() {
         {error}
       </p>
       <Button type="submit" disabled={sending}>
-        {sending ? content.submitting : content.submit}
+        {sending ? <BusyLabel>{content.submitting}</BusyLabel> : content.submit}
       </Button>
     </form>
   );

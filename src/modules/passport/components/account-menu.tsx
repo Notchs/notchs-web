@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { routes } from "@/config/routes";
+import { BusyLabel } from "@/shared/components/ui/notch-loader";
 
 import { shellContent } from "../content";
 import { logOut } from "../lib/api";
@@ -81,7 +82,11 @@ export function AccountMenu({
             disabled={busy}
             className="flex min-h-11 cursor-pointer items-center rounded-xl px-3 text-left font-semibold text-unnotched hover:bg-glass-tint disabled:cursor-default"
           >
-            {busy ? shellContent.loggingOut : shellContent.logOut}
+            {busy ? (
+              <BusyLabel>{shellContent.loggingOut}</BusyLabel>
+            ) : (
+              shellContent.logOut
+            )}
           </button>
         </div>
       )}

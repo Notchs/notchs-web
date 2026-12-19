@@ -1,9 +1,9 @@
-import { NotchLoaderScreen } from "@/shared/components/ui/notch-loader";
+import { NotchLoader } from "@/shared/components/ui/notch-loader";
 
 import { content } from "../../content";
 import { ErrorState } from "../ui/states";
 
-const cell = "col-span-full row-span-full";
+const cell = "col-span-full row-span-full grid place-items-center";
 
 /** All that shows until we know who is logged in. */
 export function SessionCheck({
@@ -14,11 +14,13 @@ export function SessionCheck({
 }) {
   if (!onRetry) {
     return (
-      <NotchLoaderScreen label={content.common.loading} className={cell} />
+      <div className={cell}>
+        <NotchLoader label={content.common.loading} />
+      </div>
     );
   }
   return (
-    <div className={`${cell} grid place-items-center p-4`}>
+    <div className={`${cell} p-4`}>
       <ErrorState onRetry={onRetry} />
     </div>
   );

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 
 import { adminRoutes } from "@/config/routes";
+import { NotchLoader } from "@/shared/components/ui/notch-loader";
 import { ApiError } from "@/shared/lib/api-client";
 
 import { adminContent } from "../content";
@@ -49,6 +50,12 @@ export function AdminGate({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!data) return <div className="min-h-svh" aria-busy="true" />;
+  if (!data) {
+    return (
+      <div className="grid min-h-svh place-items-center">
+        <NotchLoader />
+      </div>
+    );
+  }
   return <AdminContext.Provider value={data}>{children}</AdminContext.Provider>;
 }

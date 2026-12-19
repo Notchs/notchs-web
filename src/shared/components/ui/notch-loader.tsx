@@ -1,78 +1,114 @@
+import type { ReactNode } from "react";
+
 import { cn } from "@/shared/lib/cn";
 
-import styles from "./notch-loader.module.css";
+/**
+ * The finished N on its own: a solid block with two notches cut in. The
+ * notches are drawn in the page's background colour and reach 1 unit past the
+ * block, so no thin line of the block shows along its edge.
+ */
+function CutInMark() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-24 overflow-visible"
+    >
+      <rect
+        width="24"
+        height="24"
+        rx="4"
+        className="origin-center animate-loader-block fill-(--logo-mark) [transform-box:fill-box]"
+      />
+      <polygon
+        points="8.173,-1 18,-1 18,16.02"
+        className="origin-top animate-loader-notch-top fill-background [transform-box:fill-box]"
+      />
+      <polygon
+        points="6,7.98 6,25 15.827,25"
+        className="origin-bottom animate-loader-notch-bottom fill-background [transform-box:fill-box]"
+      />
+    </svg>
+  );
+}
 
-type NotchLoaderProps = {
-  /** "lg" = Cut-in N (full page / splash). "sm" = Tally (buttons, cards, inline). */
-  size?: "lg" | "sm";
-  /** Text for screen readers. Also shown under the lg loader if showLabel is true. */
-  label?: string;
-  showLabel?: boolean;
-  className?: string;
-};
+const TALLY_BARS = [184.32, 373.65, 562.97, 752.3];
 
 /**
- * Notchs brand loader.
- * - lg: a Volt block on Ink, two notches get cut in, and it becomes the Notch-N logo.
- * - sm: tally marks (4 bars + 1 slash) for small spaces where the N is too small.
- * Shows nothing for the first 300 ms, so fast loads don't flash a loader.
- * Always on Ink: use `NotchLoaderScreen` for a whole page.
+ * Four bars and a strike, with the Brand Kit's geometry
+ * (public/brand/notchs-tally-five.svg). Takes the surrounding text colour.
+ */
+function TallyMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="170 238 684 548"
+      aria-hidden="true"
+      fill="currentColor"
+      className={cn("h-4 w-5 flex-none animate-loader-appear", className)}
+    >
+      {TALLY_BARS.map((x, index) => (
+        <rect
+          key={x}
+          x={x}
+          y="238.93"
+          width="87.38"
+          height="546.13"
+          className="animate-loader-tally"
+          style={{ animationDelay: `${index * 0.15}s` }}
+        />
+      ))}
+      <rect
+        x="145"
+        y="462.85"
+        width="734"
+        height="98.3"
+        rx="49.15"
+        transform="rotate(-30 512 512)"
+        className="animate-loader-tally"
+        style={{ animationDelay: "0.65s" }}
+      />
+    </svg>
+  );
+}
+
+/**
+ * The brand loader. Screen readers hear `label`.
+ * - `lg`, the Cut-in N: full-page waits. Two notches are cut into a block and
+ *   it becomes the logo.
+ * - `sm`, the Tally: a section or card that is loading.
+ * Both stay hidden for the first 300 ms, so fast loads don't flash, and stand
+ * still, finished, with reduced motion. For a busy button use `BusyLabel`.
  */
 export function NotchLoader({
   size = "lg",
   label = "Loading",
-  showLabel = false,
   className,
-}: NotchLoaderProps) {
+}: {
+  size?: "lg" | "sm";
+  label?: string;
+  className?: string;
+}) {
   return (
     <span
       role="status"
-      aria-live="polite"
-      className={cn(styles.root, size === "lg" && styles.lg, className)}
+      className={cn(
+        "relative inline-flex items-center text-(--logo-mark)",
+        size === "lg" ? "animate-loader-appear" : "h-6",
+        className,
+      )}
     >
-      {size === "lg" ? (
-        <svg className={styles.mark} viewBox="0 0 24 24" aria-hidden="true">
-          <rect
-            className={styles.block}
-            x="0"
-            y="0"
-            width="24"
-            height="24"
-            rx="4"
-          />
-          <polygon className={styles.notchTop} points="8.75,0 18,0 18,16.02" />
-          <polygon
-            className={styles.notchBottom}
-            points="6,7.98 6,24 15.25,24"
-          />
-        </svg>
-      ) : (
-        <span className={styles.tally} aria-hidden="true">
-          <span className={styles.bar} />
-          <span className={styles.bar} />
-          <span className={styles.bar} />
-          <span className={styles.bar} />
-          <span className={`${styles.bar} ${styles.slash}`} />
-        </span>
-      )}
-      {showLabel && size === "lg" ? (
-        <span className={styles.label}>{label}</span>
-      ) : (
-        <span className={styles.srOnly}>{label}</span>
-      )}
+      {size === "lg" ? <CutInMark /> : <TallyMark />}
+      <span className="sr-only">{label}</span>
     </span>
   );
 }
 
-/** A whole page on Ink with the large loader. Size it with `className`. */
-export function NotchLoaderScreen({
-  label,
-  showLabel,
-  className,
-}: Omit<NotchLoaderProps, "size">) {
+/** A busy button's text with the Tally in front, in the button's own colour. */
+export function BusyLabel({ children }: { children: ReactNode }) {
   return (
-    <div className={cn(styles.screen, className)}>
-      <NotchLoader label={label} showLabel={showLabel} />
-    </div>
+    <span className="inline-flex items-center gap-2">
+      <TallyMark className="h-3.5 w-[1.09rem]" />
+      {children}
+    </span>
   );
 }
