@@ -158,11 +158,7 @@ export function AboutHero() {
             {heroContent.kicker}
           </p>
           <h1 className="font-display text-[clamp(2.5rem,1.2rem+4.6vw,5.25rem)] leading-[1.12] font-extrabold tracking-[-.02em] text-balance">
-            {heroContent.title.before}
-            {/* Light theme: Volt on an Ink block, never on Paper (DESIGN.md §3). Dark theme: plain, like the rest of the heading. */}
-            <span className="box-decoration-clone light:rounded-[.18em] light:bg-panel light:px-[.12em] light:text-volt">
-              {heroContent.title.highlight}
-            </span>
+            {heroContent.title}
           </h1>
           <p className="mt-8 max-w-[36rem] text-[1.0625rem] leading-relaxed text-muted sm:text-xl">
             {heroContent.description}

@@ -23,7 +23,7 @@ const socials = [
   { label: "LinkedIn", href: siteConfig.social.linkedin, Icon: LinkedInIcon },
 ];
 
-/** Closing call to action, then an Ink footer card with links and socials. */
+/** Closing call to action, then a footer card in the page colour with links and socials. */
 export function LandingFooter({
   linkBase = "",
 }: {
@@ -48,17 +48,17 @@ export function LandingFooter({
       </section>
 
       <div className="mx-auto max-w-[1440px] px-gutter pb-5 sm:pb-8">
-        <footer className="relative overflow-hidden rounded-3xl bg-ink text-paper [--logo-mark:var(--volt)]">
+        <footer className="relative overflow-hidden rounded-3xl bg-background text-foreground">
           <div className="relative">
             <div className="grid gap-10 py-12 sm:py-14 lg:grid-cols-[auto_1fr] lg:gap-0">
-              <div className="flex flex-col gap-4 max-sm:items-center max-sm:text-center lg:border-r lg:border-white/12 lg:pr-16">
+              <div className="flex flex-col gap-4 max-sm:items-center max-sm:text-center lg:border-r lg:border-foreground/15 lg:pr-16">
                 <BrandLockup
                   className="h-7 self-start max-sm:self-center"
                   role="img"
                   aria-hidden={false}
                   aria-label={siteConfig.name}
                 />
-                <p className="max-w-[30ch] text-[.9375rem] leading-relaxed text-paper/70">
+                <p className="max-w-[30ch] text-[.9375rem] leading-relaxed text-muted">
                   {siteConfig.description}
                 </p>
                 <ul
@@ -72,7 +72,7 @@ export function LandingFooter({
                         aria-label={label}
                         target="_blank"
                         rel="noopener"
-                        className="inline-flex size-11 items-center justify-center rounded-full bg-white/4 text-paper ring-1 ring-white/12 transition-colors duration-150 hover:bg-volt hover:text-ink hover:ring-volt"
+                        className="inline-flex size-11 items-center justify-center rounded-full bg-foreground/4 text-foreground ring-1 ring-foreground/15 transition-colors duration-150 hover:bg-btn hover:text-btn-fg hover:ring-btn"
                       >
                         <Icon className="size-5" />
                       </a>
@@ -90,7 +90,7 @@ export function LandingFooter({
                     key={column.title}
                     className="flex flex-col gap-2 max-sm:items-center max-sm:text-center"
                   >
-                    <p className="text-xs font-semibold tracking-[.14em] text-paper/60 uppercase">
+                    <p className="text-xs font-semibold tracking-[.14em] text-muted uppercase">
                       {column.title}
                     </p>
                     <ul className="flex flex-col">
@@ -98,7 +98,7 @@ export function LandingFooter({
                         <li key={link.label}>
                           <Link
                             href={withBase(link.href, linkBase)}
-                            className="inline-flex min-h-11 items-center text-[.9375rem] font-normal transition-colors duration-150 hover:text-volt"
+                            className="inline-flex min-h-11 items-center text-[.9375rem] font-normal transition-colors duration-150 hover:underline hover:underline-offset-4"
                           >
                             {link.label}
                           </Link>
@@ -110,7 +110,7 @@ export function LandingFooter({
               </nav>
             </div>
 
-            <div className="flex flex-col items-center justify-between gap-2 border-t border-white/12 py-5 text-[.8125rem] text-paper/70 sm:flex-row">
+            <div className="flex flex-col items-center justify-between gap-2 border-t border-foreground/15 py-5 text-[.8125rem] text-muted sm:flex-row">
               <p>
                 © {siteConfig.copyrightYear} {siteConfig.name}™.{" "}
                 {footerContent.rights}
@@ -118,14 +118,17 @@ export function LandingFooter({
               <span className="flex items-center gap-3">
                 <Link
                   href={routes.privacy}
-                  className="inline-flex min-h-11 items-center underline-offset-4 hover:text-paper hover:underline"
+                  className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Privacy
                 </Link>
-                <span aria-hidden="true" className="h-3.5 w-px bg-white/25" />
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-px bg-foreground/25"
+                />
                 <Link
                   href={routes.terms}
-                  className="inline-flex min-h-11 items-center underline-offset-4 hover:text-paper hover:underline"
+                  className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Terms
                 </Link>

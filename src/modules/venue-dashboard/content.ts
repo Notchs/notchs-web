@@ -226,6 +226,8 @@ export const content = {
       top: (percent: number) => `Top ${percent}%`,
       standingFoot: (rank: number, of: number, city: string, kind: string) =>
         `#${rank} of ${of} ${city} ${kind}`,
+      notRanked: "Not ranked yet",
+      notRankedFoot: "Ranks start after a full month of visits",
       rewards: "Rewards given",
       rewardsFoot: (points: string) => `${points} points spent`,
       sales: "Est. sales from Notchs",
