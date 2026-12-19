@@ -1,20 +1,19 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-
 import { env } from "@/config/env";
 import { venueRoutes } from "@/config/routes";
 import { cn } from "@/shared/lib/cn";
 
 import { content, venueTabs } from "../../content";
+import { useVenuePath } from "../../hooks/use-venue-path";
 import { GuardedLink } from "../ui/guarded-link";
 import { Icon } from "../ui/icon";
 
 /** Phones only. Pages without a tab of their own sit under More. */
 export function VenueTabBar() {
-  const pathname = usePathname();
+  const { isPage } = useVenuePath();
   const current =
-    venueTabs.find((tab) => tab.href === pathname)?.href ?? venueRoutes.more;
+    venueTabs.find((tab) => isPage(tab.href))?.href ?? venueRoutes.more;
 
   return (
     <nav

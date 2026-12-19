@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 
 import { env } from "@/config/env";
 import { venueRoutes } from "@/config/routes";
@@ -10,20 +9,16 @@ import { cn } from "@/shared/lib/cn";
 import { content, venueNavItems } from "../../content";
 import { navBadge } from "../../lib/nav-badge";
 import { useSession } from "../../hooks/use-session";
+import { useVenuePath } from "../../hooks/use-venue-path";
 import { GuardedLink } from "../ui/guarded-link";
 import { Icon } from "../ui/icon";
-
-const isActive = (pathname: string, href: string, exact?: boolean) =>
-  exact
-    ? pathname === href
-    : pathname === href || pathname.startsWith(`${href}/`);
 
 /**
  * Full width on desktop and an icon rail, without labels, on tablets. Phones
  * use the tab bar instead.
  */
 export function VenueSidebar() {
-  const pathname = usePathname();
+  const { isPage, isUnder } = useVenuePath();
   const account = useSession().data?.account;
   const label = "hidden wide:inline";
 
@@ -55,7 +50,7 @@ export function VenueSidebar() {
         className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto"
       >
         {venueNavItems.map((item) => {
-          const active = isActive(pathname, item.href, item.exact);
+          const active = item.exact ? isPage(item.href) : isUnder(item.href);
           const badge = navBadge(item.href, account);
           return (
             <GuardedLink
@@ -96,23 +91,18 @@ export function VenueSidebar() {
         })}
       </nav>
 
-      <VenueCard pathname={pathname} labelClass={label} />
+      <VenueCard labelClass={label} />
     </aside>
   );
 }
 
-function VenueCard({
-  pathname,
-  labelClass,
-}: {
-  pathname: string;
-  labelClass: string;
-}) {
+function VenueCard({ labelClass }: { labelClass: string }) {
   const session = useSession().data?.session;
+  const { isUnder } = useVenuePath();
   const onVenuePage = [venueRoutes.profile, venueRoutes.content].some((href) =>
-    isActive(pathname, href),
+    isUnder(href),
   );
-  const onSettings = isActive(pathname, venueRoutes.settings);
+  const onSettings = isUnder(venueRoutes.settings);
 
   return (
     <div
