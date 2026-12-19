@@ -1,24 +1,11 @@
-/**
- * - `active`: Notchs is live here; discovery sections show this city's content.
- * - `coming-soon`: the team has confirmed a launch. Set only when it's true.
- * - `not-yet`: no launch planned yet; people can ask for Notchs here.
- */
-export type CityStatus = "active" | "coming-soon" | "not-yet";
+/** GeoJSON order: [longitude, latitude]. */
+export type LngLat = [number, number];
 
-export type Neighbourhood = {
-  slug: string;
-  name: string;
-};
-
+/** A live city, from GET /cities. */
 export type City = {
-  /** The backend city id once the API serves it (`/dropdowns?names=cities`). */
   id: string;
-  name: string;
   slug: string;
-  state: string;
-  country: string;
-  status: CityStatus;
-  image?: string;
-  /** Only for live cities; never reuse one city's areas for another. */
-  neighbourhoods: readonly Neighbourhood[];
+  name: string;
+  /** Null until the team adds the city's coordinates. */
+  center: LngLat | null;
 };

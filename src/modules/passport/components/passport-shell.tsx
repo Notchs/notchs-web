@@ -13,6 +13,7 @@ import {
   type DashNavItem,
 } from "@/shared/components/dashboard/shell";
 import { ErrorState } from "@/shared/components/dashboard/states";
+import { forgetSignedIn, rememberSignedIn } from "@/shared/lib/signed-in";
 
 import { shellContent } from "../content";
 import { getMe, isLoggedOut, type Me } from "../lib/api";
@@ -56,8 +57,16 @@ export function PassportShell({ children }: { children: ReactNode }) {
   const loggedOut = isLoggedOut(me.error);
 
   useEffect(() => {
-    if (loggedOut) router.replace(routes.login);
+    if (!loggedOut) return;
+    forgetSignedIn();
+    router.replace(routes.login);
   }, [loggedOut, router]);
+
+  // Lets the homepage open this customer's home city.
+  const loggedIn = Boolean(data);
+  useEffect(() => {
+    if (loggedIn) rememberSignedIn();
+  }, [loggedIn]);
 
   const context = useMemo(
     () => (data ? { me: data, setMe: setData } : null),

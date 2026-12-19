@@ -1,10 +1,8 @@
-import type { StaticImageData } from "next/image";
-
-import { placeMapContent, saturdayStops, venueByKind } from "../content";
+import { placeMapContent } from "../content";
 import type { PlaceMap } from "./place-data";
-import { imageToLngLat, lngLatToImage } from "./map-image";
+import { lngLatToImage } from "./map-image";
 
-/** One place on the City Pulse map: an example stop or a real café. */
+/** One place on the City Pulse map: a real place from the API. */
 export type MapStop = {
   key: string;
   /** [longitude, latitude] on the live map. */
@@ -13,7 +11,7 @@ export type MapStop = {
   x: number;
   y: number;
   isCafe: boolean;
-  /** Short text in the pin and beside the name in the list ("10:30", "3"). */
+  /** Short text in the pin and beside the name in the list ("3", "K"). */
   tag: string;
   /** In the list: the name and the line under it. */
   title: string;
@@ -23,41 +21,20 @@ export type MapStop = {
   card: {
     title: string;
     subtitle: string;
-    /** Pill on the card: the time, the rank or "New on Notchs". */
+    /** Pill on the card: the rank or "New on Notchs". */
     badge: string | null;
-    image: StaticImageData | null;
     note: string | null;
   };
 };
-
-/** The example Saturday tour, shown until real places are live. */
-export const saturdayMapStops: MapStop[] = saturdayStops.map((stop) => {
-  const venue = venueByKind(stop.kind);
-  return {
-    key: stop.time,
-    lngLat: imageToLngLat(stop.x, stop.y),
-    x: stop.x,
-    y: stop.y,
-    isCafe: stop.kind === "cafe",
-    tag: stop.time,
-    title: venue.label,
-    area: stop.area,
-    label: `${venue.label}, ${stop.area}, ${stop.time}`,
-    card: {
-      title: venue.example,
-      subtitle: `${venue.label} · ${stop.area}`,
-      badge: stop.time,
-      image: venue.image.src,
-      note: null,
-    },
-  };
-});
 
 /**
  * Real places from the API. Cafés are highlighted and carry their rank while
  * ranks show; other places get their initial on the pin and no rank.
  */
-export function placeMapStops({ places, cityName, showRanks }: PlaceMap) {
+export function placeMapStops(
+  { places, showRanks }: PlaceMap,
+  cityName: string,
+) {
   const copy = placeMapContent;
   return places.map((place): MapStop => {
     const area = place.area ?? cityName;
@@ -86,7 +63,6 @@ export function placeMapStops({ places, cityName, showRanks }: PlaceMap) {
             : rank
               ? `#${rank}`
               : copy.newPlace,
-        image: null,
         note: rank ? copy.rankNote(rank, cityName) : null,
       },
     };

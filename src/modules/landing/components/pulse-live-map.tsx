@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { mapConfig } from "@/config/map";
+import type { LngLat } from "@/modules/city";
 import { GlassGroup } from "@/shared/components/glass/glass-group";
 import { MinusIcon, PlusIcon } from "@/shared/components/icons";
 import { MapMarker } from "@/shared/components/map/map-marker";
@@ -10,8 +11,8 @@ import { useMapView } from "@/shared/components/map/use-map-view";
 import { cn } from "@/shared/lib/cn";
 import { LngLatBounds, Map as MapLibreMap } from "@/shared/lib/maplibre";
 
-import { mapDots, saturdayContent } from "../content";
-import { MAP_IMAGE, imageToLngLat } from "../lib/map-image";
+import { mapContent } from "../content";
+import { MAP_IMAGE } from "../lib/map-image";
 import type { MapStop } from "../lib/map-stops";
 import { stopPinClass } from "./stop-pin";
 
@@ -19,15 +20,14 @@ import { stopPinClass } from "./stop-pin";
 const FLY_MS = 1400;
 /** The card sits this far above its pin's centre: half the big pin + a gap. */
 const CARD_LIFT = 36;
-/** Room to pan past the outermost place or the still map's edge, degrees. */
-const PAN_MARGIN = { lng: 0.08, lat: 0.06 };
+/** Room to pan past the outermost place, degrees: about a city's width. */
+const PAN_MARGIN = { lng: 0.2, lat: 0.15 };
 
 /** Pins closer than this on screen (px) join a cluster: about a pin's width. */
 const CLUSTER_GAP = 40;
 /** From this zoom on every pin stands alone, so tapping a cluster splits it. */
 const CLUSTER_UNTIL_ZOOM = 16;
 
-type LngLat = [number, number];
 type Member = { stop: MapStop; index: number };
 type Group = { key: string; members: Member[]; at: LngLat };
 
@@ -75,20 +75,14 @@ function boundsOf(members: Member[]) {
 }
 
 /**
- * How far people can pan: the still map's area and every stop, with a margin,
- * so the city stays in view and a café on the outskirts is still reachable.
+ * How far people can pan: a city's area around the focus and every stop, with
+ * a margin, so the city stays in view and a café on the outskirts is still
+ * reachable.
  */
-function panLimit(stops: MapStop[]): [LngLat, LngLat] {
-  const lngs = [
-    MAP_IMAGE.west,
-    MAP_IMAGE.east,
-    ...stops.map((s) => s.lngLat[0]),
-  ];
-  const lats = [
-    MAP_IMAGE.south,
-    MAP_IMAGE.north,
-    ...stops.map((s) => s.lngLat[1]),
-  ];
+function panLimit(focus: LngLat, stops: MapStop[]): [LngLat, LngLat] {
+  const points = [focus, ...stops.map((stop) => stop.lngLat)];
+  const lngs = points.map(([lng]) => lng);
+  const lats = points.map(([, lat]) => lat);
   return [
     [Math.min(...lngs) - PAN_MARGIN.lng, Math.min(...lats) - PAN_MARGIN.lat],
     [Math.max(...lngs) + PAN_MARGIN.lng, Math.max(...lats) + PAN_MARGIN.lat],
@@ -125,7 +119,7 @@ function viewFor(element: HTMLElement, at: LngLat) {
  */
 export function PulseLiveMap({
   stops,
-  dots,
+  focus,
   mapAlt,
   active,
   open,
@@ -137,15 +131,15 @@ export function PulseLiveMap({
   onReady,
 }: {
   stops: MapStop[];
-  /** Show the decorative dots (example map only). */
-  dots: boolean;
+  /** The active stop, or the city's centre when there are none. */
+  focus: LngLat;
   mapAlt: string;
   active: number;
   /** Whether the active stop's card is showing. */
   open: boolean;
   /** The card for the active stop, shown above its pin. */
   card: ReactNode;
-  /** What a pin shows: its time, rank or initial, or a cup. */
+  /** What a pin shows: its rank or initial, or a cup. */
   pinFace: (stop: MapStop) => ReactNode;
   onChoose: (index: number) => void;
   /** A tap on the map itself, away from the pins and the card. */
@@ -156,7 +150,7 @@ export function PulseLiveMap({
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
-  const activeAt = useRef(stops[active].lngLat);
+  const activeAt = useRef(focus);
   const setup = useRef({ stops, mapAlt });
   const callbacks = useRef({ onClose, onExplore, onReady });
   useEffect(() => {
@@ -176,7 +170,7 @@ export function PulseLiveMap({
         zoom,
         minZoom: 10,
         maxZoom: 17,
-        maxBounds: panLimit(setup.current.stops),
+        maxBounds: panLimit(activeAt.current, setup.current.stops),
         // The page keeps scrolling: Ctrl/⌘ + scroll zooms, and on phones
         // two fingers move the map while one finger scrolls the page.
         cooperativeGestures: true,
@@ -225,8 +219,8 @@ export function PulseLiveMap({
     return () => instance.remove();
   }, []);
 
-  const stop = stops[active];
-  const [lng, lat] = stop.lngLat;
+  const stop: MapStop | undefined = stops[active];
+  const [lng, lat] = focus;
   useEffect(() => {
     activeAt.current = [lng, lat];
     if (!map) return;
@@ -257,21 +251,6 @@ export function PulseLiveMap({
           keep the page's type. */}
       <div ref={container} className="size-full" style={{ font: "inherit" }} />
       {map &&
-        dots &&
-        mapDots.map(([x, y]) => (
-          <MapMarker
-            key={`${x}-${y}`}
-            map={map}
-            at={imageToLngLat(x, y)}
-            anchor="center"
-          >
-            <span
-              aria-hidden="true"
-              className="block size-3 rounded-full border-2 border-paper bg-ink/45"
-            />
-          </MapMarker>
-        ))}
-      {map &&
         groups.map((group) => {
           if (group.members.length > 1) {
             const hasCafe = group.members.some((m) => m.stop.isCafe);
@@ -284,7 +263,7 @@ export function PulseLiveMap({
               >
                 <button
                   type="button"
-                  aria-label={saturdayContent.cluster(group.members.length)}
+                  aria-label={mapContent.cluster(group.members.length)}
                   onClick={() => {
                     onExplore();
                     map.fitBounds(boundsOf(group.members), {
@@ -329,7 +308,7 @@ export function PulseLiveMap({
             </MapMarker>
           );
         })}
-      {map && (
+      {map && stop && (
         // Last, so it sits above every pin. Each stop gets its own card
         // (new key), which grows out of the pin as it appears.
         <MapMarker
@@ -368,7 +347,7 @@ export function PulseLiveMap({
         >
           <button
             type="button"
-            aria-label={saturdayContent.zoomIn}
+            aria-label={mapContent.zoomIn}
             onClick={() => {
               onExplore();
               map.zoomIn();
@@ -379,7 +358,7 @@ export function PulseLiveMap({
           </button>
           <button
             type="button"
-            aria-label={saturdayContent.zoomOut}
+            aria-label={mapContent.zoomOut}
             onClick={() => {
               onExplore();
               map.zoomOut();

@@ -10,16 +10,14 @@ async function CityPulseWithPlaces() {
 }
 
 /**
- * "What's happening around your city?": the Ahmedabad map. The server puts
- * the live places it last fetched into the page's HTML; the browser then asks
- * the API again when the page loads (CityPulseView). With no places, or no
- * API, it shows the example Saturday tour.
+ * "What's happening around your city?": the map of the open city. The server
+ * puts the default city's places, as last fetched, into the page's HTML; the
+ * browser then asks the API for the visitor's city (CityPulseView).
  *
  * The API can be slow to wake up (it sleeps when idle), so the map section
- * has its own boundaries: while the places load it shows the example map,
- * and if getting them fails it falls back to the example map, instead of
- * holding up or breaking the whole homepage. Cached places are still part of
- * the prerendered HTML, so search engines see them as before.
+ * has its own boundaries: while the places load it shows an empty map, and if
+ * getting them fails only this section waits for the browser's own call,
+ * instead of holding up or breaking the whole homepage.
  */
 export function CityPulse() {
   return (

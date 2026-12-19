@@ -1,5 +1,6 @@
 import { mapConfig } from "@/config/map";
-import { apiRequest } from "@/shared/lib/api-client";
+import { distanceKm, type LngLat } from "@/modules/city";
+import { ApiError, apiRequest } from "@/shared/lib/api-client";
 
 /** A live place on Notchs, as the homepage map shows it. */
 export type Place = {
@@ -19,7 +20,6 @@ export type Place = {
 };
 
 export type PlaceMap = {
-  cityName: string;
   /**
    * Cafés first (in rank order when ranks show, otherwise A to Z, never by a
    * hidden rank), then every other place A to Z.
@@ -74,17 +74,14 @@ function toPlace(feature: unknown): Place | null {
  * Checks the API's answer (it is untrusted) and keeps only well-formed places.
  * The ranks are the API's; nothing here works one out.
  */
-export function toPlaceMap(payload: unknown): PlaceMap | null {
+function toPlaceMap(payload: unknown): PlaceMap {
   const data = isRecord(payload) ? payload.data : null;
-  if (!isRecord(data) || !isRecord(data.city) || !isRecord(data.venues)) {
-    return null;
+  const venues = isRecord(data) ? data.venues : null;
+  if (!isRecord(venues) || !Array.isArray(venues.features)) {
+    throw new Error("Unexpected answer from GET /venues/map.");
   }
-  const features = data.venues.features;
-  if (!Array.isArray(features)) return null;
 
-  const places = features.map(toPlace).filter((place) => place !== null);
-  if (places.length === 0) return null;
-
+  const places = venues.features.map(toPlace).filter((place) => place !== null);
   const cafes = places.filter((place) => place.isCafe);
   const others = places.filter((place) => !place.isCafe);
   const showRanks =
@@ -95,7 +92,6 @@ export function toPlaceMap(payload: unknown): PlaceMap | null {
     (a.rank ?? Infinity) - (b.rank ?? Infinity) || byName(a, b);
 
   return {
-    cityName: isText(data.city.name) ? data.city.name.trim() : "Ahmedabad",
     places: [
       ...(showRanks
         ? cafes.sort(byRank)
@@ -107,17 +103,32 @@ export function toPlaceMap(payload: unknown): PlaceMap | null {
 }
 
 /**
- * Asks the API for the city's live places: GET /venues/map?city=ahmedabad
+ * Asks the API for a city's live places: GET /venues/map?city=<slug>
  * (every kind; the website highlights and ranks the cafés). Works on the
  * server (straight to the API) and in the browser (through the site's /api
- * proxy). Throws on any failure, including a 404 for a city not live yet.
+ * proxy). A city that isn't live (404) has no places; any other failure throws.
  */
 export async function fetchPlaceMap(
+  city: string,
   signal: AbortSignal,
-): Promise<PlaceMap | null> {
-  const payload = await apiRequest<unknown>("/venues/map", {
-    query: { city: mapConfig.city.slug },
-    signal,
-  });
-  return toPlaceMap(payload);
+): Promise<PlaceMap> {
+  try {
+    return toPlaceMap(
+      await apiRequest<unknown>("/venues/map", { query: { city }, signal }),
+    );
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return { places: [], showRanks: false };
+    }
+    throw error;
+  }
 }
+
+/** The same places, nearest to `at` first. Sorted here, in the browser. */
+export const closestFirst = (map: PlaceMap, at: LngLat): PlaceMap => ({
+  ...map,
+  places: map.places
+    .map((place) => ({ place, km: distanceKm(at, place.lngLat) }))
+    .sort((a, b) => a.km - b.km)
+    .map(({ place }) => place),
+});

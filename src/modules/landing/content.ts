@@ -423,11 +423,14 @@ export const collectContent = {
   ],
 } as const;
 
-export const saturdayContent = {
+export const mapContent = {
   kicker: "City Pulse",
   title: "What's happening around your city?",
-  description:
-    "One Saturday in Ahmedabad: tap a stop to fly there. Every pin is a place where a real visit becomes a Notch.",
+  description: "Every pin is a place where a real visit becomes a Notch.",
+  loading: "Loading the map…",
+  empty: "No places here yet",
+  failed: "We couldn't load the places.",
+  retry: "Try again",
   credit: "© OpenStreetMap contributors",
   /** Credit for the live map's tiles (OpenFreeMap requires all three). */
   liveCredit: "OpenFreeMap © OpenMapTiles © OpenStreetMap",
@@ -435,8 +438,6 @@ export const saturdayContent = {
   zoomOut: "Zoom out",
   cluster: (count: number) => `${count} places here, zoom in`,
   cta: "Notch it here",
-  mapAlt:
-    "Map of Ahmedabad with Notchs stops in Thaltej, Navrangpura, Satellite, Prahladnagar and Bodakdev",
 } as const;
 
 /** The API's kinds of place, as people say them. */
@@ -450,7 +451,7 @@ const placeKinds: Record<string, string> = {
 };
 
 /**
- * The City Pulse map once real places are live (from the API). Cafés are
+ * The City Pulse map's real places (from the API). Cafés are
  * highlighted and ranked; ranks are the API's, from real verified visits.
  * Visit counts are never shown.
  */
@@ -459,6 +460,8 @@ export const placeMapContent = {
     `The places on Notchs in ${city}, with cafés ranked by real verified visits. Tap a pin to see one.`,
   descriptionUnranked: (city: string) =>
     `The places on Notchs in ${city}. Tap a pin to see one.`,
+  descriptionNear: (city: string) =>
+    `The places on Notchs in ${city}, closest to you first. Tap a pin to see one.`,
   mapAlt: (city: string) => `Map of ${city} with the places on Notchs`,
   kind: (category: string) => placeKinds[category] ?? "Place",
   newPlace: "New on Notchs",
@@ -467,39 +470,6 @@ export const placeMapContent = {
   rankNote: (rank: number, city: string) =>
     `#${rank} café in ${city} by real visits in the last 30 days.`,
 } as const;
-
-/** Stops on the map. x and y are percentages across the map image. */
-export const saturdayStops: readonly {
-  time: string;
-  kind: VenueKind;
-  area: string;
-  x: number;
-  y: number;
-}[] = [
-  { time: "07:30", kind: "pickleball", area: "Thaltej", x: 40.11, y: 44 },
-  { time: "10:30", kind: "cafe", area: "Navrangpura", x: 63.36, y: 51.73 },
-  { time: "16:00", kind: "snooker", area: "Satellite", x: 47.12, y: 58.1 },
-  { time: "19:00", kind: "cricket", area: "Prahladnagar", x: 40.38, y: 67 },
-  { time: "22:00", kind: "bowling", area: "Bodakdev", x: 39.15, y: 49.69 },
-];
-
-/** Smaller dots for other places on the map, for a sense of the city. */
-export const mapDots = [
-  [48.75, 50.99],
-  [52.3, 46.2],
-  [56.8, 55.4],
-  [44.6, 62.1],
-  [60.1, 47.8],
-  [36.9, 55.2],
-  [66.4, 58.9],
-  [70.8, 53.9],
-  [54.2, 63.7],
-  [42.8, 39.6],
-  [58.6, 40.9],
-  [49.9, 70.2],
-  [34.2, 48.8],
-  [62.7, 65.1],
-] as const;
 
 export const momentsContent = {
   kicker: "Real moments",
