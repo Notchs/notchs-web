@@ -88,6 +88,11 @@ export function TopBar({
             href={homeHref}
             aria-label={homeLabel}
             onClick={closeMenu}
+            // Already on the home page: glide to the top, with a clean address.
+            scroll={pathname !== homeHref}
+            onNavigate={() => {
+              if (pathname === homeHref) window.scrollTo({ top: 0 });
+            }}
             className="mr-auto inline-flex min-h-11 items-center"
           >
             <BrandLockup className="h-7 sm:h-8" />
