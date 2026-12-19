@@ -130,7 +130,7 @@ export const content = {
     notLiveBadge: "Opens soon",
     notLiveTitle: "This page isn't switched on yet.",
     notLiveBody:
-      "We're connecting it to your real numbers. Overview, Visits, Guests and Counter already show them.",
+      "We're connecting it to your real numbers. Overview, Visits & customers and Counter & QR already show them.",
     copied: "Copied.",
     copyFailed: "Couldn't copy. Please copy it by hand.",
     chartEmpty: "No data for this period yet.",
@@ -233,7 +233,7 @@ export const content = {
         `${visits} visits × ${bill} avg bill`,
     },
     chartTitle: (period: string) => `Verified visits by day · ${period}`,
-    chartNote: "Real counts. One notch per customer every 12 hours.",
+    chartNote: "Real counts. One notch per customer a day.",
     chartLabel: "New and repeat visits by day",
     newLabel: "New",
     repeatLabel: "Repeat",
@@ -336,7 +336,7 @@ export const content = {
     metrics: {
       verified: {
         label: "Verified visits",
-        tip: "Visits confirmed by a valid rotating counter code. One per customer every 12 hours.",
+        tip: "Visits confirmed by a valid rotating counter code. One per customer a day.",
       },
       attempts: {
         label: "Visit attempts",
@@ -354,7 +354,7 @@ export const content = {
       perCustomer: { label: "Visits per customer", foot: "average this month" },
       notCounted: {
         label: "Not counted",
-        foot: "12-hour rule or old code",
+        foot: "already notched today or old code",
         tip: "The customer had already notched, or sent a code that had expired.",
       },
     },

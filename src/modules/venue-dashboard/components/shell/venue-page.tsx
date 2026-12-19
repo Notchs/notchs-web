@@ -1,12 +1,12 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { venueRoutes } from "@/config/routes";
 
 import { content, venueTabs } from "../../content";
 import { useSession } from "../../hooks/use-session";
+import { useVenuePath } from "../../hooks/use-venue-path";
 import type { ScenarioPage } from "../../mock/scenario";
 import { SHOWS_EXAMPLES, VENUE_DATA_MODE } from "../../services/config";
 import { Badge } from "../ui/badges";
@@ -43,9 +43,9 @@ export function VenuePage({
   /** Its numbers are hidden once Notchs is off at the venue. */
   hiddenWhenOff?: boolean;
 }) {
-  const pathname = usePathname();
+  const { isPage } = useVenuePath();
   const isOff = useSession().data?.account?.active === false;
-  const hasTab = venueTabs.some((tab) => tab.href === pathname);
+  const hasTab = venueTabs.some((tab) => isPage(tab.href));
 
   return (
     <main className="flex min-h-0 min-w-0 flex-col overflow-hidden">
