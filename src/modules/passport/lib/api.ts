@@ -14,7 +14,7 @@ export type Age = {
   /** "18-24", "25-34", "35-44" or "45+"; worked out from birth_date. */
   age_range: string | null;
   /** When they confirmed they are 18+ (on WhatsApp). */
-  adult_confirmed_at: string | null;
+  confirmed_18_plus_at: string | null;
   /** Shown word for word next to the date field; the API stores these words. */
   consent_text: string;
   consent_version: string;
@@ -34,12 +34,12 @@ export type Me = {
   city: PlaceRef | null;
   area: PlaceRef | null;
   is_public: boolean;
-  founding_member_no: number | null;
+  founding_member_number: number | null;
   instagram_handle: string | null;
   show_instagram_to_venues: boolean;
   member_since: string;
   age: Age;
-  totals: { notches: number; places: number; points: number };
+  totals: { total_notchs: number; places: number; points: number };
 };
 
 /** PATCH /me: only the fields sent change. */
@@ -55,8 +55,8 @@ export type MeUpdate = {
 
 /** GET /me/places: one kind of place, the kind with most visits first. */
 export type PlaceKind = {
-  niche: string;
-  label: string;
+  category: string;
+  category_name: string;
   colour: string;
   places: number;
   visits: number;
@@ -76,10 +76,10 @@ export type VisitedPlace = {
 /** GET /me/notches/by-location: one city, the busiest first. */
 export type CityNotchs = {
   city: PlaceRef;
-  notchs: number;
+  total_notchs: number;
   places: number;
   /** area is null for places with no area set. */
-  areas: { area: PlaceRef | null; notchs: number; places: number }[];
+  areas: { area: PlaceRef | null; total_notchs: number; places: number }[];
 };
 
 /** POST /me/phone-change: send `message` from the new number. */
@@ -99,7 +99,7 @@ export type Standing = {
   month: MyRank | null;
   all_time: MyRank | null;
   /** Rank decay: the share of my points that counts for rank today (100 = all). */
-  rank_points_percent: number;
+  points_counted_percent: number;
   /** When it next drops unless I get a Notch first; null if it can't. */
   rank_drops_on: string | null;
 };
@@ -117,20 +117,20 @@ export type LeaderboardRow = {
 export type Leaderboard = {
   city_id: string;
   period: Period;
-  total_ranked: number;
-  rows: LeaderboardRow[];
+  total_people_ranked: number;
+  leaders: LeaderboardRow[];
 };
 
 /** One verified visit. */
 export type Notch = {
-  notch_no: number;
+  notch_number: number;
   venue_name: string;
   venue_area: string | null;
-  niche: string;
+  category: string;
   colour: string;
   visit_date: string;
   visited_at: string;
-  visit_no_at_venue: number;
+  visit_number_here: number;
   points: number;
 };
 
@@ -140,7 +140,7 @@ export type HomePlace = {
   name: string;
   area: string | null;
   /** The kind of place ("cafe", "turf_gym"...) and its colour, as in `Notch`. */
-  niche: string;
+  category: string;
   colour: string;
 };
 
@@ -170,9 +170,9 @@ export type Home = {
 export type Reward = {
   month: string;
   new_cafes: number;
-  needed: number;
-  eligible: boolean;
-  value_rupees: number;
+  new_cafes_needed: number;
+  qualifies_for_reward: boolean;
+  reward_amount_rupees: number;
 };
 
 export type Option = { value: string; label: string };
@@ -231,11 +231,11 @@ export const getHome = () => call<Home>("/me/home");
 
 /** GET /me/referral: my invite link and Star Points. */
 export type Referral = {
-  code: string;
-  link: string;
+  invite_code: string;
+  invite_link: string;
   star_points: number;
-  invited: number;
-  rewarded: number;
+  friends_invited: number;
+  friends_notched: number;
   invited_by: string | null;
   can_add_inviter: boolean;
 };
@@ -243,8 +243,11 @@ export type Referral = {
 export const getReferral = () => call<Referral>("/me/referral");
 
 /** Once, in the first 14 days. */
-export const addInviter = (code: string) =>
-  call<Referral>("/me/referral/inviter", { method: "POST", body: { code } });
+export const addInviter = (inviteCode: string) =>
+  call<Referral>("/me/referral/inviter", {
+    method: "POST",
+    body: { invite_code: inviteCode },
+  });
 
 /** A code to send from the new number; a new one cancels the old. */
 export const startPhoneChange = () =>
@@ -256,7 +259,7 @@ export type ClaimVenue = {
   name: string;
   area: string | null;
   /** Already a label, e.g. "café". */
-  niche: string;
+  category_name: string;
 };
 
 /** POST /me/claims: what to send on WhatsApp, then the bill photo, today. */
@@ -276,7 +279,7 @@ export type MyClaim = {
   venue_name: string;
   visit_date: string;
   status: ClaimStatus;
-  notch_no: number | null;
+  notch_number: number | null;
   reject_reason: string | null;
   created_at: string;
 };

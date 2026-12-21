@@ -21,16 +21,18 @@ export function MonthlyReward() {
       </Card>
     );
   }
-  const done = Math.min(reward.new_cafes, reward.needed);
+  const done = Math.min(reward.new_cafes, reward.new_cafes_needed);
   return (
     <Card className="gap-2.5 p-5">
       <span className="flex items-center justify-between gap-3">
         <Overline>{copy.kickerFor(monthName(reward.month))}</Overline>
-        {reward.eligible && <Badge tone="volt">{copy.unlocked}</Badge>}
+        {reward.qualifies_for_reward && (
+          <Badge tone="volt">{copy.unlocked}</Badge>
+        )}
       </span>
-      <b className="text-base">{copy.title(reward.value_rupees)}</b>
+      <b className="text-base">{copy.title(reward.reward_amount_rupees)}</b>
       <span className="flex gap-1.5" aria-hidden="true">
-        {Array.from({ length: reward.needed }, (_, index) => (
+        {Array.from({ length: reward.new_cafes_needed }, (_, index) => (
           <i
             key={index}
             className={`block h-2 flex-1 rounded ${index < done ? "bg-ink" : "bg-block"}`}
@@ -38,10 +40,13 @@ export function MonthlyReward() {
         ))}
       </span>
       <span className="text-[13px] text-muted">
-        {copy.progressLabel(done, reward.needed)}
-        {!reward.eligible && ` · ${copy.toGo(reward.needed - done)}`}
+        {copy.progressLabel(done, reward.new_cafes_needed)}
+        {!reward.qualifies_for_reward &&
+          ` · ${copy.toGo(reward.new_cafes_needed - done)}`}
       </span>
-      <span className="text-[13px] text-muted">{copy.rule(reward.needed)}</span>
+      <span className="text-[13px] text-muted">
+        {copy.rule(reward.new_cafes_needed)}
+      </span>
     </Card>
   );
 }

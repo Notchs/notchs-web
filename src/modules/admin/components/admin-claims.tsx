@@ -110,7 +110,7 @@ function ClaimCard({
         <div>
           <b className="font-display text-xl">{claim.venue_name}</b>
           <p className="text-sm text-muted">
-            {claim.niche} · {claim.venue_code} · {claim.claim_code}
+            {claim.category_name} · {claim.venue_code} · {claim.claim_code}
           </p>
         </div>
         <Pill
@@ -143,7 +143,7 @@ function ClaimCard({
         {claim.reviewed_at && (
           <Fact
             label={copy.reviewed}
-            value={`${formatDateTime(claim.reviewed_at)}${claim.reviewed_by ? ` · ${claim.reviewed_by}` : ""}${claim.notch_no != null ? ` · ${copy.notch(claim.notch_no)}` : ""}`}
+            value={`${formatDateTime(claim.reviewed_at)}${claim.reviewed_by ? ` · ${claim.reviewed_by}` : ""}${claim.notch_number != null ? ` · ${copy.notch(claim.notch_number)}` : ""}`}
           />
         )}
         {claim.reject_reason && (

@@ -46,7 +46,7 @@ const viewOptions = (Object.keys(copy.views) as View[]).map((value) => ({
 export function NotchsScreen() {
   const { me } = useMe();
   const [view, setView] = useState<View>("places");
-  const { notches, places, points } = me.totals;
+  const { total_notchs: notches, places, points } = me.totals;
 
   return (
     <PassportPage
@@ -85,7 +85,7 @@ function Places() {
   if (error) return <LoadError onRetry={reload} />;
   if (!kinds) return <Loading />;
   if (kinds.length === 0) return <NoNotchs />;
-  const shown = kinds.filter((kind) => !picked || kind.niche === picked);
+  const shown = kinds.filter((kind) => !picked || kind.category === picked);
 
   return (
     <>
@@ -101,12 +101,12 @@ function Places() {
           </Chip>
           {kinds.map((kind) => (
             <Chip
-              key={kind.niche}
-              selected={picked === kind.niche}
-              onClick={() => setPicked(kind.niche)}
+              key={kind.category}
+              selected={picked === kind.category}
+              onClick={() => setPicked(kind.category)}
             >
               <Dot colour={safeColour(kind.colour)} />
-              {nicheLabel(kind.niche)}
+              {nicheLabel(kind.category)}
             </Chip>
           ))}
         </div>
@@ -180,7 +180,11 @@ function Timeline() {
       <Card className="gap-0 p-2 sm:p-3">
         <ol className="m-0 flex list-none flex-col p-0">
           {items.map((notch) => (
-            <NotchRow key={notch.notch_no} notch={notch} href={linkOf(notch)} />
+            <NotchRow
+              key={notch.notch_number}
+              notch={notch}
+              href={linkOf(notch)}
+            />
           ))}
         </ol>
       </Card>
@@ -208,7 +212,7 @@ function Areas() {
 }
 
 function CityAreas({ city, named }: { city: CityNotchs; named: boolean }) {
-  const most = Math.max(1, ...city.areas.map((area) => area.notchs));
+  const most = Math.max(1, ...city.areas.map((area) => area.total_notchs));
   return (
     <Card className="gap-4">
       {named && <SectionHead title={city.city.name} />}
@@ -218,10 +222,10 @@ function CityAreas({ city, named }: { city: CityNotchs; named: boolean }) {
             <span className="flex justify-between gap-3 text-sm">
               <b>{area.area?.name ?? copy.otherAreas}</b>
               <span className="text-muted">
-                {copy.areaStat(area.notchs, area.places)}
+                {copy.areaStat(area.total_notchs, area.places)}
               </span>
             </span>
-            <Meter percent={Math.round((area.notchs / most) * 100)} />
+            <Meter percent={Math.round((area.total_notchs / most) * 100)} />
           </li>
         ))}
       </ul>

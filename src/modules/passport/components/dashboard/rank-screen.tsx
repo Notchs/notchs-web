@@ -94,7 +94,7 @@ function CityRank({ city }: { city: PlaceRef }) {
   const shown = board.data?.period === period ? board.data : undefined;
   const mine =
     standing.data?.[period === "month" ? "month" : "all_time"] ?? null;
-  const rows = shown ? markMe(shown.rows, me, mine) : [];
+  const rows = shown ? markMe(shown.leaders, me, mine) : [];
 
   return (
     <>
@@ -102,7 +102,7 @@ function CityRank({ city }: { city: PlaceRef }) {
         {copy.subtitle(
           city.name,
           period === "month" ? month : copy.periods.all,
-          shown?.total_ranked ?? null,
+          shown?.total_people_ranked ?? null,
         )}
       </p>
       <SegmentedTabs
@@ -270,7 +270,7 @@ function MyStanding({
 
 /** Rank decay: how much of my points count for rank, and when that drops. */
 function DecayNote({ standing }: { standing: Standing }) {
-  const percent = standing.rank_points_percent;
+  const percent = standing.points_counted_percent;
   const day = standing.rank_drops_on ? dayMonth(standing.rank_drops_on) : null;
   if (percent === 100 && !day) return null;
   return (

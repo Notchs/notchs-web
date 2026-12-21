@@ -21,7 +21,7 @@ export function InviteCard() {
   async function copyLink() {
     if (!referral) return;
     try {
-      await navigator.clipboard.writeText(referral.link);
+      await navigator.clipboard.writeText(referral.invite_link);
       setNote(copy.inviteCopied);
     } catch {
       setNote(copy.inviteCopyFailed);
@@ -56,13 +56,13 @@ export function InviteCard() {
         <span className="text-[.8125rem] font-semibold text-muted">
           {copy.inviteCode}
         </span>
-        <b className="font-mono text-lg">{referral.code}</b>
+        <b className="font-mono text-lg">{referral.invite_code}</b>
       </p>
       <p className="text-sm">
         <b>{copy.starPoints(referral.star_points)}</b>
         <span className="text-muted">
           {" · "}
-          {copy.invited(referral.invited, referral.rewarded)}
+          {copy.invited(referral.friends_invited, referral.friends_notched)}
         </span>
       </p>
       <button

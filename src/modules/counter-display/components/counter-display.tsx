@@ -41,7 +41,7 @@ export function CounterDisplay() {
   const start = useCallback(async () => {
     try {
       const config = await getDisplayConfig();
-      const key = await importSecret(config.totp.secret);
+      const key = await importSecret(config.code_settings.secret);
       setLoad({ state: "ready", config, key });
       setOnline(true);
     } catch (error) {
@@ -114,15 +114,17 @@ export function CounterDisplay() {
   }, [load.state]);
 
   const ready = load.state === "ready" && now > 0 ? load : null;
-  const interval = ready?.config.totp.interval_s ?? 30;
+  const interval = ready?.config.code_settings.code_changes_every_seconds ?? 30;
   const slot = slotOf(Math.floor(now / 1000), interval);
 
   useEffect(() => {
     if (!ready) return;
     let current = true;
-    void codeAt(ready.key, slot, ready.config.totp.digits).then((next) => {
-      if (current) setCode(next);
-    });
+    void codeAt(ready.key, slot, ready.config.code_settings.digits).then(
+      (next) => {
+        if (current) setCode(next);
+      },
+    );
     return () => {
       current = false;
     };
@@ -153,8 +155,8 @@ export function CounterDisplay() {
   const { config } = ready;
   const secondsLeft = interval - (Math.floor(now / 1000) % interval);
   const link =
-    config.scan && code
-      ? config.scan.link_template.replace("{code}", code)
+    config.whatsapp_qr && code
+      ? config.whatsapp_qr.whatsapp_link_template.replace("{code}", code)
       : null;
 
   return (
@@ -162,7 +164,9 @@ export function CounterDisplay() {
       <header className="flex items-center justify-between p-5">
         <span className="flex flex-col gap-0.5">
           <h1 className="m-0 font-display text-xl">{config.venue.name}</h1>
-          <span className="text-sm text-stone-light">{config.label}</span>
+          <span className="text-sm text-stone-light">
+            {config.counter_name}
+          </span>
         </span>
         <NotchGlyph className="size-6 text-volt" />
       </header>
@@ -183,7 +187,7 @@ export function CounterDisplay() {
             </span>
           </div>
         ) : (
-          config.scan === null && (
+          config.whatsapp_qr === null && (
             <div className="flex max-w-[36ch] flex-col gap-2 text-center">
               <b className="font-display text-xl">{copy.noScanTitle}</b>
               <span className="text-stone-light">{copy.noScanBody}</span>

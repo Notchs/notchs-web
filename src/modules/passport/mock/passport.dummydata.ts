@@ -37,44 +37,64 @@ let me: Me = {
   city,
   area: { id: "area-navrangpura", name: "Navrangpura" },
   is_public: true,
-  founding_member_no: 128,
+  founding_member_number: 128,
   instagram_handle: "abhishek.eats",
   show_instagram_to_venues: false,
   member_since: daysAgo(120).toISOString(),
   age: {
     birth_date: null,
     age_range: null,
-    adult_confirmed_at: daysAgo(120).toISOString(),
+    confirmed_18_plus_at: daysAgo(120).toISOString(),
     consent_text:
       "I confirm this is my date of birth. Notchs uses it only to show my age group.",
     consent_version: "example-1",
   },
-  totals: { notches: 0, places: 0, points: 0 },
+  totals: { total_notchs: 0, places: 0, points: 0 },
 };
 
 const venues = [
-  { name: "Blue Tokai", area: "Navrangpura", niche: "cafe", colour: "#2f5bd3" },
-  { name: "Cafe Natraj", area: "Bodakdev", niche: "cafe", colour: "#2f5bd3" },
+  {
+    name: "Blue Tokai",
+    area: "Navrangpura",
+    category: "cafe",
+    colour: "#2f5bd3",
+  },
+  {
+    name: "Cafe Natraj",
+    area: "Bodakdev",
+    category: "cafe",
+    colour: "#2f5bd3",
+  },
   {
     name: "Agashiye",
     area: "Lal Darwaja",
-    niche: "restaurant",
+    category: "restaurant",
     colour: "#c2381a",
   },
   {
     name: "The Grand Bhagwati",
     area: "SG Highway",
-    niche: "restaurant",
+    category: "restaurant",
     colour: "#c2381a",
   },
-  { name: "Turf Park", area: "Thaltej", niche: "turf_gym", colour: "#1f8a5b" },
+  {
+    name: "Turf Park",
+    area: "Thaltej",
+    category: "turf_gym",
+    colour: "#1f8a5b",
+  },
   {
     name: "Third Wave Coffee",
     area: "Prahlad Nagar",
-    niche: "cafe",
+    category: "cafe",
     colour: "#2f5bd3",
   },
-  { name: "Hotel Hyatt", area: "Vastrapur", niche: "hotel", colour: "#8a4fd3" },
+  {
+    name: "Hotel Hyatt",
+    area: "Vastrapur",
+    category: "hotel",
+    colour: "#8a4fd3",
+  },
 ];
 
 /** 18 Notchs over the last four months, newest first. */
@@ -91,14 +111,14 @@ const notches: Notch[] = (() => {
       const visitNo = (seen.get(venue.name) ?? 0) + 1;
       seen.set(venue.name, visitNo);
       return {
-        notch_no: 1040 + i,
+        notch_number: 1040 + i,
         venue_name: venue.name,
         venue_area: venue.area,
-        niche: venue.niche,
+        category: venue.category,
         colour: venue.colour,
         visit_date: isoDate(date),
         visited_at: date.toISOString(),
-        visit_no_at_venue: visitNo,
+        visit_number_here: visitNo,
         points: visitNo === 1 ? 10 : 5,
       };
     });
@@ -108,7 +128,7 @@ const notches: Notch[] = (() => {
 me = {
   ...me,
   totals: {
-    notches: notches.length,
+    total_notchs: notches.length,
     places: new Set(notches.map((n) => n.venue_name)).size,
     points: notches.reduce((sum, n) => sum + n.points, 0),
   },
@@ -157,8 +177,8 @@ function leaderboard(period: "month" | "all"): Leaderboard {
   return {
     city_id: city.id,
     period,
-    total_ranked: period === "month" ? 214 : 1032,
-    rows,
+    total_people_ranked: period === "month" ? 214 : 1032,
+    leaders: rows,
   };
 }
 
@@ -167,16 +187,16 @@ const standing = (): Standing => ({
   is_public: me.is_public,
   month: MY_MONTH,
   all_time: MY_ALL,
-  rank_points_percent: 100,
+  points_counted_percent: 100,
   rank_drops_on: inDays(13),
 });
 
 function places(): PlaceKind[] {
   const kinds = new Map<string, PlaceKind>();
   for (const notch of notches) {
-    const kind = kinds.get(notch.niche) ?? {
-      niche: notch.niche,
-      label: nicheLabel(notch.niche),
+    const kind = kinds.get(notch.category) ?? {
+      category: notch.category,
+      category_name: nicheLabel(notch.category),
       colour: notch.colour,
       places: 0,
       visits: 0,
@@ -186,7 +206,7 @@ function places(): PlaceKind[] {
     let venue = kind.venues.find((v) => v.venue_name === notch.venue_name);
     if (!venue) {
       venue = {
-        venue_code: `example-${kind.venues.length}-${notch.niche}`,
+        venue_code: `example-${kind.venues.length}-${notch.category}`,
         venue_name: notch.venue_name,
         area: notch.venue_area,
         city: city.name,
@@ -202,32 +222,35 @@ function places(): PlaceKind[] {
       venue.first_visit = notch.visit_date;
     if (notch.visit_date > venue.last_visit)
       venue.last_visit = notch.visit_date;
-    kinds.set(notch.niche, kind);
+    kinds.set(notch.category, kind);
   }
   return [...kinds.values()].sort((a, b) => b.visits - a.visits);
 }
 
 function byLocation(): CityNotchs[] {
-  const areas = new Map<string, { notchs: number; places: Set<string> }>();
+  const areas = new Map<
+    string,
+    { total_notchs: number; places: Set<string> }
+  >();
   for (const notch of notches) {
     const key = notch.venue_area ?? "";
-    const area = areas.get(key) ?? { notchs: 0, places: new Set() };
-    area.notchs += 1;
+    const area = areas.get(key) ?? { total_notchs: 0, places: new Set() };
+    area.total_notchs += 1;
     area.places.add(notch.venue_name);
     areas.set(key, area);
   }
   return [
     {
       city,
-      notchs: me.totals.notches,
+      total_notchs: me.totals.total_notchs,
       places: me.totals.places,
       areas: [...areas.entries()]
         .map(([name, area]) => ({
           area: name ? { id: `area-${name}`, name } : null,
-          notchs: area.notchs,
+          total_notchs: area.total_notchs,
           places: area.places.size,
         }))
-        .sort((a, b) => b.notchs - a.notchs),
+        .sort((a, b) => b.total_notchs - a.total_notchs),
     },
   ];
 }
@@ -260,7 +283,7 @@ function home(): Home {
           venue_code: "example-next",
           name: venue.name,
           area: venue.area,
-          niche: venue.niche,
+          category: venue.category,
           colour: venue.colour,
           visits: closest[1],
           regular_at: REGULAR_AT,
@@ -270,7 +293,7 @@ function home(): Home {
       venue_code: "example-trending",
       name: "Sabar Turf",
       area: "Bodakdev",
-      niche: "turf_gym",
+      category: "turf_gym",
       colour: "#1f8a5b",
     },
   };
@@ -279,17 +302,17 @@ function home(): Home {
 const reward: Reward = {
   month: isoDate(new Date()).slice(0, 7),
   new_cafes: 3,
-  needed: 5,
-  eligible: false,
-  value_rupees: 300,
+  new_cafes_needed: 5,
+  qualifies_for_reward: false,
+  reward_amount_rupees: 300,
 };
 
 const referral: Referral = {
-  code: "ABHI128",
-  link: "https://www.notchs.com/invite/ABHI128",
+  invite_code: "ABHI128",
+  invite_link: "https://www.notchs.com/invite/ABHI128",
   star_points: 100,
-  invited: 3,
-  rewarded: 2,
+  friends_invited: 3,
+  friends_notched: 2,
   invited_by: null,
   can_add_inviter: false,
 };
@@ -300,7 +323,7 @@ const claims: MyClaim[] = [
     venue_name: "Cafe Natraj",
     visit_date: isoDate(daysAgo(9)),
     status: "approved",
-    notch_no: 1052,
+    notch_number: 1052,
     reject_reason: null,
     created_at: daysAgo(9).toISOString(),
   },
@@ -392,7 +415,7 @@ export async function mockCall(
           venue_code: `example-${i}`,
           name: v.name,
           area: v.area,
-          niche: v.niche,
+          category_name: nicheLabel(v.category),
         }));
     case "POST /me/claims":
       return {

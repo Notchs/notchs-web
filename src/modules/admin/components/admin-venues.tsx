@@ -120,7 +120,7 @@ export function AdminVenues() {
                   </span>
                 </Td>
                 <Td className="tabular-nums">
-                  {venue.notchs_7d} / {venue.notchs_total}
+                  {venue.notchs_last_7_days} / {venue.total_notchs}
                 </Td>
                 <Td>{formatDateTime(venue.joined_at)}</Td>
                 <Td>

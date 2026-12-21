@@ -164,7 +164,9 @@ export function ClaimCard() {
                   >
                     <b>{venue.name}</b>
                     <span className="text-[.8125rem] text-muted">
-                      {[venue.niche, venue.area].filter(Boolean).join(" · ")}
+                      {[venue.category_name, venue.area]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </button>
                 </li>
@@ -194,8 +196,8 @@ export function ClaimCard() {
                   {fullDate(claim.visit_date)}
                   {" · "}
                   {copy.status[claim.status]}
-                  {claim.notch_no != null &&
-                    ` · ${copy.notch(notchNumber(claim.notch_no))}`}
+                  {claim.notch_number != null &&
+                    ` · ${copy.notch(notchNumber(claim.notch_number))}`}
                 </span>
                 {claim.reject_reason && (
                   <p className="text-muted">{claim.reject_reason}</p>

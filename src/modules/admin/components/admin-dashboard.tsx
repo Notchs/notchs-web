@@ -34,13 +34,16 @@ export function AdminDashboard() {
         {
           label: copy.customers,
           value: data.customers,
-          hint: copy.customersHint(data.customers_new_7d),
+          hint: copy.customersHint(data.new_customers_last_7_days),
           href: adminRoutes.customers,
         },
         {
           label: copy.notchs,
           value: data.notchs_today,
-          hint: copy.notchsHint(data.notchs_7d, data.scans_refused_today),
+          hint: copy.notchsHint(
+            data.notchs_last_7_days,
+            data.scans_refused_today,
+          ),
           href: adminRoutes.notchs,
         },
       ]

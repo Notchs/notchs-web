@@ -95,12 +95,12 @@ export function AdminCustomers() {
                     {customer.name ?? adminContent.emptyValue}
                   </span>
                 </Td>
-                <Td className="font-mono">{customer.phone_last4}</Td>
+                <Td className="font-mono">{customer.phone_last_4_digits}</Td>
                 <Td>{customer.city ?? adminContent.emptyValue}</Td>
-                <Td className="tabular-nums">{customer.notchs}</Td>
+                <Td className="tabular-nums">{customer.total_notchs}</Td>
                 <Td>
-                  {customer.founding_member_no
-                    ? `#${customer.founding_member_no}`
+                  {customer.founding_member_number
+                    ? `#${customer.founding_member_number}`
                     : adminContent.emptyValue}
                 </Td>
                 <Td>

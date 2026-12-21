@@ -40,20 +40,20 @@ type ApiDay = { day: string; visits: number; new_guests: number };
 
 export type ApiScan = {
   received_at: string;
-  outcome: string;
-  notch_no: number | null;
-  guest_no: number | null;
+  scan_result: string;
+  notch_number: number | null;
+  guest_number: number | null;
   code: string | null;
   counter_name: string | null;
 };
 
 export type ApiOverview = {
-  as_of: string;
+  calculated_at: string;
   stage: "first_days" | "live";
   activity: {
-    days: ApiDay[];
+    daily_visits: ApiDay[];
     /** The range before, day by day, oldest first. */
-    previous_days: ApiDay[];
+    previous_daily_visits: ApiDay[];
     visits: number;
     visits_previous: number;
     new_guests: number;
@@ -68,13 +68,13 @@ export type ApiOverview = {
     last_seen_at: string | null;
     last_verified_visit_at: string | null;
   };
-  first_days: { verified_visits: number; target: number };
+  first_days: { verified_visits: number; visits_target: number };
   recent_scans: ApiScan[];
 };
 
 export type ApiScans = {
-  funnel: {
-    attempts: number;
+  scan_totals: {
+    total_scans: number;
     verified: number;
     refused: Record<string, number>;
   };
@@ -82,12 +82,12 @@ export type ApiScans = {
 };
 
 export type ApiGuest = {
-  guest_no: number;
-  segment: "new" | "returning" | "regular" | "at_risk";
+  guest_number: number;
+  guest_type: "new" | "returning" | "regular" | "at_risk";
   total_visits: number;
   first_visit_at: string;
   last_visit_at: string;
-  average_gap_days: number | null;
+  average_days_between_visits: number | null;
   /** Null until they come back. */
   days_to_second_visit: number | null;
   visits_by_month: number[];
@@ -96,13 +96,13 @@ export type ApiGuest = {
 };
 
 export type ApiGuests = {
-  as_of: string;
+  calculated_at: string;
   summary: {
     guests: number;
     new: number;
     returning: number;
     regulars: number;
-    at_risk: number;
+    not_seen_lately: number;
   };
   month_labels: string[];
   guests: ApiGuest[];
@@ -166,19 +166,21 @@ const OUTCOMES: Record<string, { status: VisitStatus; detail: string }> = {
 };
 
 export function toVisit(scan: ApiScan): VisitRecord {
-  const outcome = OUTCOMES[scan.outcome] ?? {
+  const outcome = OUTCOMES[scan.scan_result] ?? {
     status: "Not counted" as const,
     detail: "Not counted",
   };
   const notch =
-    scan.notch_no == null ? null : `#${String(scan.notch_no).padStart(4, "0")}`;
+    scan.notch_number == null
+      ? null
+      : `#${String(scan.notch_number).padStart(4, "0")}`;
   return {
     // Unique per scan: the moment it arrived, plus the Notch when there is one.
     reference: `${scan.received_at}${notch ?? ""}`,
     receivedAt: scan.received_at,
     notchNumber: notch,
     status: outcome.status,
-    guestId: scan.guest_no == null ? "—" : guestId(scan.guest_no),
+    guestId: scan.guest_number == null ? "—" : guestId(scan.guest_number),
     detail:
       outcome.status === "Verified" && notch
         ? `Notch ${notch}`
@@ -191,14 +193,14 @@ export function toVisit(scan: ApiScan): VisitRecord {
 
 export function toOverview(api: ApiOverview): OverviewResponse {
   const { activity, counter } = api;
-  const days = activity.days;
+  const days = activity.daily_visits;
   return {
-    asOf: api.as_of,
+    asOf: api.calculated_at,
     stage: api.stage === "live" ? "live" : "firstDays",
     activity: {
       labels: days.map((d) => dayLabel(d.day)),
       visits: days.map((d) => d.visits),
-      previousVisits: activity.previous_days.map((d) => d.visits),
+      previousVisits: activity.previous_daily_visits.map((d) => d.visits),
       newVisitors: days.map((d) => d.new_guests),
       newVisitorsPrevious: activity.new_guests_previous,
       uniqueGuests: activity.unique_guests,
@@ -219,7 +221,7 @@ export function toOverview(api: ApiOverview): OverviewResponse {
     recentVisits: api.recent_scans.map(toVisit),
     firstDays: {
       verifiedVisits: api.first_days.verified_visits,
-      target: api.first_days.target,
+      target: api.first_days.visits_target,
       // Only the steps Notchs can see; the rest aren't tracked yet.
       steps: [
         { key: "approved", done: true },
@@ -231,11 +233,11 @@ export function toOverview(api: ApiOverview): OverviewResponse {
 }
 
 export function toVisits(api: ApiScans): VisitsResponse {
-  const refused = api.funnel.refused;
+  const refused = api.scan_totals.refused;
   return {
     funnel: {
-      attempts: api.funnel.attempts,
-      verified: api.funnel.verified,
+      attempts: api.scan_totals.total_scans,
+      verified: api.scan_totals.verified,
       duplicate: (refused.already_today ?? 0) + (refused.daily_limit ?? 0),
       expired: refused.expired_code ?? 0,
       inReview: 0,
@@ -244,7 +246,7 @@ export function toVisits(api: ApiScans): VisitsResponse {
   };
 }
 
-const SEGMENTS: Record<ApiGuest["segment"], CustomerSegment> = {
+const SEGMENTS: Record<ApiGuest["guest_type"], CustomerSegment> = {
   new: "New",
   returning: "Returning",
   regular: "Regular",
@@ -270,12 +272,12 @@ const monthName = (label: string) =>
 export function toCustomers(api: ApiGuests): CustomersResponse {
   const guests = api.guests;
   const customers: Customer[] = guests.map((g) => ({
-    id: guestId(g.guest_no),
-    segment: SEGMENTS[g.segment],
+    id: guestId(g.guest_number),
+    segment: SEGMENTS[g.guest_type],
     totalVisits: g.total_visits,
     firstVisitAt: g.first_visit_at,
     lastVisitAt: g.last_visit_at,
-    averageGapDays: g.average_gap_days,
+    averageGapDays: g.average_days_between_visits,
     visitsByMonth: g.visits_by_month,
     usualTime: usualTime(g.usual_hour),
     instagram: g.instagram_handle,
@@ -293,7 +295,7 @@ export function toCustomers(api: ApiGuests): CustomersResponse {
   // Only guests whose first visit was at least N days ago can be measured; a
   // window nobody is old enough for is left out rather than shown as 0%.
   const cameBackWithin = [7, 30, 60].flatMap((days) => {
-    const since = Date.parse(api.as_of) - days * DAY_MS;
+    const since = Date.parse(api.calculated_at) - days * DAY_MS;
     const measurable = guests.filter(
       (g) => Date.parse(g.first_visit_at) <= since,
     );
@@ -310,13 +312,13 @@ export function toCustomers(api: ApiGuests): CustomersResponse {
   });
 
   return {
-    asOf: api.as_of,
+    asOf: api.calculated_at,
     summary: {
       guests: api.summary.guests,
       newGuests: api.summary.new,
       returning: api.summary.returning,
       regulars: api.summary.regulars,
-      atRisk: api.summary.at_risk,
+      atRisk: api.summary.not_seen_lately,
     },
     customers,
     monthLabels: api.month_labels.map(monthName),
@@ -354,12 +356,12 @@ export function cohorts(api: ApiGuests): CohortRow[] {
 }
 
 export type ApiCounter = {
-  label: string;
+  counter_name: string;
   paired: boolean;
   paired_at: string | null;
   last_seen_at: string | null;
   online: boolean;
-  code_interval_s: number;
+  code_changes_every_seconds: number;
 };
 
 export const toPairingLink = (api: {
@@ -375,17 +377,18 @@ export function toCounter(
 ): CounterResponse {
   const paired = counter?.paired ?? false;
   const lastSeen = counter?.last_seen_at ?? "";
-  const today = overview.activity.days.at(-1)?.visits ?? 0;
+  const today = overview.activity.daily_visits.at(-1)?.visits ?? 0;
   return {
     device: {
-      name: counter?.label ?? "Counter 1",
+      name: counter?.counter_name ?? "Counter 1",
       status: !paired ? "none" : counter?.online ? "online" : "offline",
       lastHeartbeat: lastSeen,
       minutesSinceHeartbeat: lastSeen
         ? Math.max(
             0,
             Math.round(
-              (Date.parse(overview.as_of) - Date.parse(lastSeen)) / 60_000,
+              (Date.parse(overview.calculated_at) - Date.parse(lastSeen)) /
+                60_000,
             ),
           )
         : 0,
@@ -409,7 +412,7 @@ export function toCounter(
       { key: "liveTest", done: overview.first_days.verified_visits > 0 },
     ],
     exampleCodes: ["000000"],
-    rotationSeconds: counter?.code_interval_s ?? 30,
+    rotationSeconds: counter?.code_changes_every_seconds ?? 30,
   };
 }
 
@@ -419,7 +422,7 @@ export type ApiVenueProfile = {
   venue_code: string;
   name: string;
   category: string;
-  niche: string;
+  category_name: string;
   scan_code: string;
   status: string;
   city: string;
@@ -428,8 +431,8 @@ export type ApiVenueProfile = {
   address: string | null;
   landmark: string | null;
   /** The one-line tagline. */
-  description: string | null;
-  about: string | null;
+  tagline: string | null;
+  full_description: string | null;
   menu_url: string | null;
   website_url: string | null;
   instagram_handle: string | null;
@@ -444,11 +447,11 @@ export type ApiVenueProfile = {
 export type ApiVenueBilling = {
   amount_due_paise: number;
   free_months: number;
-  founding_no: number | null;
+  founding_number: number | null;
   founding_spots: number;
   founding_spots_left: number;
   founding_discount_percent: number;
-  niche: string;
+  category_name: string;
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -480,8 +483,8 @@ export function toVenueProfile(
     profile: {
       name: api.name,
       category: CATEGORY_LABELS[api.category] ?? api.category,
-      tagline: api.description ?? "",
-      description: api.about ?? "",
+      tagline: api.tagline ?? "",
+      description: api.full_description ?? "",
       menuUrl: api.menu_url ?? "",
       websiteUrl: api.website_url ?? "",
       instagram: api.instagram_handle
@@ -512,8 +515,8 @@ export function toVenueProfile(
       visitsLabel: "—",
       ratingLabel: "—",
       rankLabel: "—",
-      foundingBadge: billing?.founding_no
-        ? `Founding #${billing.founding_no}`
+      foundingBadge: billing?.founding_number
+        ? `Founding #${billing.founding_number}`
         : "",
       coordinates: "",
     },
@@ -536,8 +539,8 @@ export function toVenueProfileBody(
   const blank = (value: string) => value.trim() || null;
   return {
     name: profile.name.trim(),
-    description: blank(profile.tagline),
-    about: blank(profile.description),
+    tagline: blank(profile.tagline),
+    full_description: blank(profile.description),
     menu_url: blank(profile.menuUrl),
     website_url: blank(profile.websiteUrl),
     instagram_handle: instagramHandle(profile.instagram),
@@ -556,11 +559,11 @@ export function toBilling(api: ApiVenueBilling): BillingResponse {
     freeUntil: "",
     freeMonths: api.free_months,
     founding: {
-      number: api.founding_no,
+      number: api.founding_number,
       spots: api.founding_spots,
       spotsLeft: api.founding_spots_left,
       discountPercent: api.founding_discount_percent,
-      niche: api.niche,
+      niche: api.category_name,
     },
     visitsThisCycle: 0,
     // The amount isn't decided; the screen says charges apply after the free months.

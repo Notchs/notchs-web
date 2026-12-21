@@ -139,7 +139,7 @@ function ApplicationCard({
         <div>
           <dt className="text-muted">{copy.contact}</dt>
           <dd>
-            {application.contact_name} · {application.phone_e164}
+            {application.contact_name} · {application.phone}
           </dd>
         </div>
         <div>
