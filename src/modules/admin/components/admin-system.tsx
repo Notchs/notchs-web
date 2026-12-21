@@ -100,9 +100,9 @@ export function AdminSystem({ canTest }: { canTest: boolean }) {
         />
         <Row
           label={copy.botCheck}
-          state={copy.botState[data.bot_check]}
-          ok={data.bot_check === "on"}
-          notes={[data.bot_check === "not_configured" && copy.botFix]}
+          state={copy.botState[data.captcha_status]}
+          ok={data.captcha_status === "on"}
+          notes={[data.captcha_status === "not_configured" && copy.botFix]}
         />
         <Row
           label={copy.links}

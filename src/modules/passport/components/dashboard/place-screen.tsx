@@ -68,7 +68,7 @@ function PlaceBody({ place: { venue, kind, visits } }: { place: PlaceVisits }) {
       <div className="flex items-center gap-4">
         <PlaceThumb name={venue.venue_name} colour={kind.colour} size="lg" />
         <span className="flex min-w-0 flex-col gap-1">
-          <Badge className="self-start">{nicheLabel(kind.niche)}</Badge>
+          <Badge className="self-start">{nicheLabel(kind.category)}</Badge>
           <span className="text-[15px] text-muted">
             {[venue.area, venue.city].filter(Boolean).join(", ")}
           </span>
@@ -109,15 +109,15 @@ function PlaceBody({ place: { venue, kind, visits } }: { place: PlaceVisits }) {
             <ol className="m-0 flex list-none flex-col p-0">
               {visits.map((visit) => (
                 <li
-                  key={visit.notch_no}
+                  key={visit.notch_number}
                   className="flex min-h-13 items-center gap-3 border-b border-line last:border-b-0"
                 >
                   <span className="grid size-9 flex-none place-items-center rounded-full bg-block font-mono text-xs">
-                    {visit.visit_no_at_venue}
+                    {visit.visit_number_here}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <b className="text-sm">
-                      {copy.visitNo(ordinal(visit.visit_no_at_venue))}
+                      {copy.visitNo(ordinal(visit.visit_number_here))}
                     </b>
                     <span className="text-[13px] text-muted">
                       {fullDate(visit.visit_date)}
@@ -126,7 +126,7 @@ function PlaceBody({ place: { venue, kind, visits } }: { place: PlaceVisits }) {
                   <span className="flex flex-col items-end font-mono text-xs">
                     <span>{units.plusPts(visit.points)}</span>
                     <span className="text-muted">
-                      {units.notchNo(visit.notch_no)}
+                      {units.notchNo(visit.notch_number)}
                     </span>
                   </span>
                 </li>

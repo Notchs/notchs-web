@@ -52,7 +52,9 @@ function ProfileHeader({ onExpired }: { onExpired: () => void }) {
     `@${me.handle}`,
     location,
     copy.memberSince(monthYear(me.member_since)),
-    me.founding_member_no ? copy.foundingMember(me.founding_member_no) : null,
+    me.founding_member_number
+      ? copy.foundingMember(me.founding_member_number)
+      : null,
   ].filter(Boolean);
 
   return (

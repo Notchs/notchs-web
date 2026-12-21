@@ -19,13 +19,13 @@ export function NotchRow({ notch, href }: { notch: Notch; href?: string }) {
         <span className="truncate text-[13px] text-muted">
           {units.dayVisit(
             dayMonth(notch.visit_date),
-            ordinal(notch.visit_no_at_venue),
+            ordinal(notch.visit_number_here),
           )}
         </span>
       </span>
       <span className="flex flex-col items-end font-mono text-xs">
         <b className="font-normal">{units.plusPts(notch.points)}</b>
-        <span className="text-muted">{notchNumber(notch.notch_no)}</span>
+        <span className="text-muted">{notchNumber(notch.notch_number)}</span>
       </span>
     </>
   );

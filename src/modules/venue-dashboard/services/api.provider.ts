@@ -110,7 +110,8 @@ export const apiProvider: VenueDataProvider = {
     ]);
     return toCounter(counter, overview);
   },
-  renameCounter: (name) => send("/venue/counter", "PATCH", { label: name }),
+  renameCounter: (name) =>
+    send("/venue/counter", "PATCH", { counter_name: name }),
   pairCounter: async () =>
     toPairingLink(
       await post<{ url: string; expires_at: string }>(

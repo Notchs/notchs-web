@@ -42,11 +42,12 @@ export function AdminNotchs() {
 
   const remove = (notch: AdminNotch) => {
     const reason = window.prompt(
-      copy.reasonPrompt(notch.notch_no, notch.venue_name),
+      copy.reasonPrompt(notch.notch_number, notch.venue_name),
     );
     if (!reason || reason.trim().length < 3) return;
     void action.run(
-      () => adminApi.revoke(notch.venue_code, notch.notch_no, reason.trim()),
+      () =>
+        adminApi.revoke(notch.venue_code, notch.notch_number, reason.trim()),
       refresh,
     );
   };
@@ -89,9 +90,9 @@ export function AdminNotchs() {
         <>
           <Table head={copy.columns} empty={data.items.length === 0}>
             {data.items.map((notch) => (
-              <tr key={`${notch.venue_code}-${notch.notch_no}`}>
+              <tr key={`${notch.venue_code}-${notch.notch_number}`}>
                 <Td className="font-mono">
-                  #{String(notch.notch_no).padStart(4, "0")}
+                  #{String(notch.notch_number).padStart(4, "0")}
                 </Td>
                 <Td>
                   <b className="block">{notch.venue_name}</b>
@@ -105,7 +106,7 @@ export function AdminNotchs() {
                 <Td>
                   {formatDateTime(notch.visited_at)}
                   <span className="block text-xs text-muted">
-                    {copy.visitNo(notch.visit_no_at_venue)}
+                    {copy.visitNo(notch.visit_number_here)}
                   </span>
                 </Td>
                 <Td className="tabular-nums">{notch.points}</Td>

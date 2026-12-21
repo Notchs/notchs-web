@@ -103,7 +103,7 @@ export function HomeScreen() {
 function PointsHero({ home }: { home: Home | undefined }) {
   const { me } = useMe();
   const stats = [
-    { label: copy.stats.notchs, value: me.totals.notches },
+    { label: copy.stats.notchs, value: me.totals.total_notchs },
     { label: copy.stats.places, value: me.totals.places },
     { label: copy.stats.month, value: home?.notchs_this_month ?? "–" },
   ];
@@ -216,7 +216,11 @@ function RecentNotchs() {
       ) : (
         <ul className="-mx-2 my-0 flex list-none flex-col p-0">
           {notches.data.items.map((notch) => (
-            <NotchRow key={notch.notch_no} notch={notch} href={linkOf(notch)} />
+            <NotchRow
+              key={notch.notch_number}
+              notch={notch}
+              href={linkOf(notch)}
+            />
           ))}
         </ul>
       )}

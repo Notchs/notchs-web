@@ -59,9 +59,9 @@ function Birthday({ age }: { age: Age }) {
 
   return (
     <Section title={copy.title}>
-      {age.adult_confirmed_at && (
+      {age.confirmed_18_plus_at && (
         <p className="text-sm text-muted">
-          {copy.adult(fullDate(age.adult_confirmed_at))}
+          {copy.adult(fullDate(age.confirmed_18_plus_at))}
         </p>
       )}
 
