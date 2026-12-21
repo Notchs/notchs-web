@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, format, build, types, audit
+    name: Lint, format, tests, build, types, audit
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -40,6 +40,9 @@ jobs:
 
       - name: Format
         run: npm run format:check
+
+      - name: Tests
+        run: npm test
 
       - name: Build
         run: npm run build

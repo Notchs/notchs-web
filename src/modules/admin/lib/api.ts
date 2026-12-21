@@ -2,6 +2,8 @@ import { apiConfig } from "@/config/api";
 import { sessionRequest } from "@/shared/lib/session";
 import type { ApiSuccess } from "@/shared/types/api";
 
+import type { LocationRequest } from "./venue-location";
+
 /** The admin panel's calls (notchs-api `admin_panel`, `venue_applications`, `claims`, admin auth). */
 
 export type Paginated<T> = {
@@ -44,6 +46,17 @@ export type AdminVenue = {
   counter_last_seen_at: string | null;
   total_notchs: number;
   notchs_last_7_days: number;
+  /** Both null until the venue is located; it can't show on the public map then. */
+  latitude: string | null;
+  longitude: string | null;
+};
+
+/** PATCH /admin/venues/{code}/location: where the venue is now. */
+export type VenueLocation = {
+  venue_code: string;
+  latitude: string | null;
+  longitude: string | null;
+  area: string | null;
 };
 
 export type AdminNotch = {
@@ -183,6 +196,15 @@ export const adminApi = {
     send(`/admin/venues/${encodeURIComponent(code)}/status`, "PATCH", {
       status,
     }),
+  /** Full admins only. The API reads the pin from a Google Maps link itself. */
+  setVenueLocation: async (code: string, location: LocationRequest) => {
+    const response = await request<ApiSuccess<VenueLocation>>(
+      `/admin/venues/${encodeURIComponent(code)}/location`,
+      { method: "PATCH", body: location },
+    );
+    if (response.data === undefined) throw new Error("No location in reply");
+    return response.data;
+  },
   notchs: (query: Query) => get<Paginated<AdminNotch>>("/admin/notchs", query),
   revoke: (code: string, notchNo: number, reason: string) =>
     send(
@@ -235,6 +257,8 @@ export const adminApi = {
     send(`/admin/users/${encodeURIComponent(code)}`, "PATCH", change),
   sendAdminLink: (code: string) =>
     send(`/admin/users/${encodeURIComponent(code)}/link`, "POST"),
+  cities: async () =>
+    (await get<{ cities: Option[] }>("/dropdowns", { names: "cities" })).cities,
   areas: (cityId: string) =>
     get<Option[]>("/dropdowns/areas", { city_id: cityId }),
 };
