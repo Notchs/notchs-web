@@ -86,6 +86,33 @@ export type Application = {
   created_at: string;
 };
 
+/** A reward a venue suggested (notchs-api `rewards`). */
+export type AdminReward = {
+  reward_code: string;
+  name: string;
+  points_needed: number;
+  visits_needed: number;
+  cost_rupees: number | null;
+  daily_limit: number | null;
+  note: string | null;
+  status: "pending" | "live" | "rejected";
+  is_on: boolean;
+  sent_at: string;
+  reviewed_at: string | null;
+  review_note: string | null;
+  venue_code: string;
+  venue_name: string;
+  venue_rewards_enabled: boolean;
+};
+
+/** A venue that asked for rewards and doesn't have them yet. */
+export type RewardsAccessRequest = {
+  venue_code: string;
+  venue_name: string;
+  venue_status: string;
+  access_requested_at: string;
+};
+
 /** A bill-photo claim (notchs-api `claims`). The customer's handle, never their number. */
 export type AdminClaim = {
   claim_code: string;
@@ -162,6 +189,8 @@ async function decide(path: string, body?: unknown) {
 }
 
 const claimPath = (code: string) => `/admin/claims/${encodeURIComponent(code)}`;
+const rewardPath = (code: string) =>
+  `/admin/rewards/${encodeURIComponent(code)}`;
 
 export const adminApi = {
   me: () => get<AdminMe>("/admin/me"),
@@ -215,6 +244,21 @@ export const adminApi = {
   approveClaim: (code: string) => decide(`${claimPath(code)}/approve`),
   rejectClaim: (code: string, reason: string) =>
     decide(`${claimPath(code)}/reject`, { reason }),
+  rewards: (query: Query) =>
+    get<Paginated<AdminReward>>("/admin/rewards", query),
+  approveReward: (code: string) => send(`${rewardPath(code)}/approve`, "POST"),
+  turnDownReward: (code: string, note: string) =>
+    send(`${rewardPath(code)}/turn-down`, "POST", { review_note: note }),
+  rewardsAccessRequests: (query: Query) =>
+    get<Paginated<RewardsAccessRequest>>(
+      "/admin/rewards/access-requests",
+      query,
+    ),
+  switchVenueRewards: (venueCode: string, on: boolean) =>
+    send(`/admin/venues/${encodeURIComponent(venueCode)}/rewards`, "PATCH", {
+      rewards_enabled: on,
+    }),
+
   system: () => get<SystemStatus>("/admin/system"),
   /** Resolves to the API's message; a refusal throws with the provider's reason. */
   sendTestEmail: async () =>

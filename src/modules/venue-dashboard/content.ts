@@ -617,8 +617,8 @@ export const content = {
     suggest: "Suggest a new reward",
     rulesTitle: "How your customers earn",
     perVisit: "points per verified visit",
-    hours: (hours: number) => `${hours} h`,
-    between: "between notches here",
+    perDay: (visits: number) => `${visits} a day`,
+    countedVisits: "visit counted here (India time)",
     free: "₹0",
     freeNote: (venue: string) =>
       `to Notchs · points work only at ${venue} · city rank never drops`,
@@ -696,6 +696,9 @@ export const content = {
       "We're starting with visits and the Notch Card. Want early access to rewards? We'll set it up with you.",
     earlyAccess: "Ask for early access",
     earlyAccessDone: "Noted. The Notchs team will call you about rewards.",
+    earlyAccessAsked:
+      "You've asked for early access. The Notchs team will call you about rewards.",
+    resend: "Send again for approval",
   },
   verify: {
     counterMode: "Counter mode",
@@ -760,6 +763,7 @@ export const content = {
       given: { label: "Given", tone: "ink" },
       rejected: { label: "Rejected", tone: "warn" },
       expired: { label: "Expired", tone: "warn" },
+      cancelled: { label: "Cancelled", tone: "warn" },
     } satisfies Record<
       RedemptionStatus,
       { label: string; tone: "volt" | "ink" | "warn" }
@@ -769,10 +773,11 @@ export const content = {
       given: (points: number) => `Given · ${points} pts deducted`,
       rejected: () => "Points returned",
       expired: () => "Not entered in 10 min · points returned",
+      cancelled: () => "Notch removed by Notchs · points returned",
     } satisfies Record<RedemptionStatus, (points: number) => string>,
     howTitle: "How a reward is claimed",
     how: [
-      "The customer reaches enough points here. WhatsApp tells them a reward is unlocked.",
+      "The customer reaches enough points here and sees the reward on their Notchs profile.",
       "They tap Claim on their profile. Notchs locks the points and shows a 4-digit code for 10 minutes.",
       "You enter the code here, check the item, then confirm or reject.",
       "Reject, or no action in 10 minutes, and the points go back automatically.",

@@ -238,7 +238,10 @@ export const mockProvider: VenueDataProvider = {
       });
     }
   },
-  async suggestReward(suggestion) {
+  async suggestReward(suggestion, resendId) {
+    if (resendId) {
+      store.rewards = store.rewards.filter((row) => row.id !== resendId);
+    }
     store.rewards.unshift({
       id: `n${store.rewards.length + 1}`,
       name: suggestion.name,

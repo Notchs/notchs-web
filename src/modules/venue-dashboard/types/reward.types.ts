@@ -33,9 +33,12 @@ export type RewardSuggestion = {
 export type RewardsResponse = {
   /** False until rewards are switched on for this venue. */
   enabled: boolean;
+  /** The venue already asked the Notchs team for rewards. */
+  accessRequested: boolean;
   /** "November": the month the counts below are for. */
   period: string;
-  rules: { pointsPerVisit: number; hoursBetween: number };
+  /** A customer's visits to one place count once a day (India time). */
+  rules: { pointsPerVisit: number; countedVisitsPerDay: number };
   visits: number;
   given: number;
   pointsSpent: number;
@@ -45,7 +48,9 @@ export type RewardsResponse = {
   rewards: Reward[];
 };
 
-export type RedemptionStatus = "waiting" | "given" | "rejected" | "expired";
+/** "cancelled": the Notchs team removed the customer's Notch; the points came back. */
+export type RedemptionStatus =
+  "waiting" | "given" | "rejected" | "expired" | "cancelled";
 
 export type RejectReason = "stock" | "person" | "changedMind" | "other";
 

@@ -37,6 +37,13 @@ export const adminSections: readonly AdminSection[] = [
       "Bill photos from customers whose counter phone wasn’t working. Check them within 30 days: WhatsApp deletes photos after that.",
   },
   {
+    key: "rewards",
+    label: "Rewards",
+    href: adminRoutes.rewards,
+    description:
+      "Free items venues suggest for their customers. Nothing reaches customers until you approve it and the venue switches it on.",
+  },
+  {
     key: "venues",
     label: "Venues",
     href: adminRoutes.venues,
@@ -253,6 +260,49 @@ export const adminContent = {
     notified: "The customer was told on WhatsApp.",
     notNotified:
       "Saved. The customer sees it in their passport (WhatsApp only replies within 24 hours of their last message).",
+  },
+  rewards: {
+    status: "Status",
+    statusOptions: [
+      { value: "pending", label: "Waiting for review" },
+      { value: "live", label: "Approved" },
+      { value: "rejected", label: "Turned down" },
+    ],
+    statusLabel: {
+      pending: "Waiting",
+      live: "Approved",
+      rejected: "Turned down",
+    } as Record<string, string>,
+    empty: "No rewards here.",
+    points: (points: number, visits: number) =>
+      `${points} points · ${visits} visits`,
+    cost: "Cost to the venue",
+    limit: "Daily limit",
+    noLimit: "No limit",
+    venueNote: "Venue’s note",
+    sent: "Sent",
+    reviewed: "Reviewed",
+    yourNote: "Note to the venue",
+    onNow: "Switched on by the venue",
+    offNow: "Switched off by the venue",
+    venueRewardsOn: "Rewards are on at this venue",
+    venueRewardsOff:
+      "Rewards are off at this venue: customers see nothing until you switch them on.",
+    approve: "Approve",
+    turnDown: "Turn down",
+    switchOn: "Switch rewards on for this venue",
+    switchOff: "Switch rewards off for this venue",
+    confirmApprove: (reward: string, venue: string) =>
+      `Approve “${reward}” at ${venue}? It goes live switched off; the venue switches it on.`,
+    turnDownPrompt: (reward: string) =>
+      `Turn down “${reward}”? Write what would be approved instead; the venue sees this note.`,
+    confirmSwitch: (venue: string, on: boolean) =>
+      on
+        ? `Switch rewards on for ${venue}? Its approved rewards become visible once the venue switches each one on.`
+        : `Switch rewards off for ${venue}? Customers stop seeing its rewards.`,
+    requestsTitle: "Venues asking for rewards",
+    requestsEmpty: "No venue is waiting for rewards.",
+    askedOn: (when: string) => `Asked ${when}`,
   },
   system: {
     title: "System",

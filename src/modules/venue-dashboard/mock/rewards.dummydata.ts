@@ -61,7 +61,8 @@ export const rewardsSummaryDummyData: Omit<
   "enabled" | "rewards"
 > = {
   period: "November",
-  rules: { pointsPerVisit: POINTS_PER_VISIT, hoursBetween: 12 },
+  accessRequested: false,
+  rules: { pointsPerVisit: POINTS_PER_VISIT, countedVisitsPerDay: 1 },
   visits: november.visits,
   given: november.rewardsGiven,
   pointsSpent: november.pointsSpent,

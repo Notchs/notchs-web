@@ -16,6 +16,7 @@ import {
 } from "@/shared/components/dashboard/controls";
 
 const copy = content.rewards.form;
+const { resend } = content.rewards;
 const DEFAULT_POINTS = 50;
 const MAX_DIGITS = 5;
 
@@ -31,8 +32,10 @@ export function SuggestRewardForm({
 }) {
   const { run, isBusy } = useAction();
   const [name, setName] = useState(from?.name ?? "");
-  const [points, setPoints] = useState(DEFAULT_POINTS);
-  const [cost, setCost] = useState<number | null>(null);
+  // A turned-down reward opens with what was sent, to change and send again.
+  const resendId = from?.status === "rejected" ? from.id : undefined;
+  const [points, setPoints] = useState(from?.points ?? DEFAULT_POINTS);
+  const [cost, setCost] = useState<number | null>(from?.cost ?? null);
   const [dailyLimit, setDailyLimit] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const [tried, setTried] = useState(false);
@@ -43,13 +46,16 @@ export function SuggestRewardForm({
     if (!item) return;
     const sent = await run(
       () =>
-        venueData.suggestReward({
-          name: /^free /i.test(item) ? item : `Free ${item}`,
-          points,
-          cost,
-          dailyLimit,
-          note: note.trim(),
-        }),
+        venueData.suggestReward(
+          {
+            name: /^free /i.test(item) ? item : `Free ${item}`,
+            points,
+            cost,
+            dailyLimit,
+            note: note.trim(),
+          },
+          resendId,
+        ),
       copy.sent,
     );
     if (!sent) return;
@@ -129,7 +135,7 @@ export function SuggestRewardForm({
           disabled={isBusy}
           className="max-sm:w-full sm:self-start"
         >
-          {copy.send}
+          {resendId ? resend : copy.send}
         </Button>
       </form>
     </Card>

@@ -23,6 +23,16 @@ import {
   type ApiVenueProfile,
 } from "./api-mappers";
 import { SHOWS_EXAMPLES } from "./config";
+import {
+  toApiRejectReason,
+  toCodeCheck,
+  toRedemptions,
+  toRewardBody,
+  toRewards,
+  type ApiCodeCheck,
+  type ApiRedemptions,
+  type ApiVenueRewards,
+} from "./reward-mappers";
 import { mockProvider } from "./mock.provider";
 import { notLive } from "./not-live";
 import type { VenueDataProvider } from "./venue-data.provider";
@@ -86,15 +96,36 @@ export const apiProvider: VenueDataProvider = {
 
   getDiscover: exampleOr("getDiscover", "Discover"),
 
-  getRewards: exampleOr("getRewards", "Rewards"),
-  setRewardOn: exampleOr("setRewardOn", "Rewards"),
-  suggestReward: exampleOr("suggestReward", "Rewards"),
-  requestRewardsAccess: exampleOr("requestRewardsAccess", "Rewards"),
+  getRewards: async () =>
+    toRewards(await get<ApiVenueRewards>("/venue/rewards")),
+  setRewardOn: (id, on) =>
+    send(`/venue/rewards/${encodeURIComponent(id)}`, "PATCH", { is_on: on }),
+  suggestReward: (suggestion, resendId) =>
+    resendId
+      ? send(
+          `/venue/rewards/${encodeURIComponent(resendId)}/send-again`,
+          "POST",
+          toRewardBody(suggestion),
+        )
+      : send("/venue/rewards", "POST", toRewardBody(suggestion)),
+  requestRewardsAccess: () => send("/venue/rewards/access-request", "POST"),
 
-  getRedemptions: exampleOr("getRedemptions", "Reward codes"),
-  checkCode: exampleOr("checkCode", "Reward codes"),
-  confirmRedemption: exampleOr("confirmRedemption", "Reward codes"),
-  rejectRedemption: exampleOr("rejectRedemption", "Reward codes"),
+  getRedemptions: async () =>
+    toRedemptions(await get<ApiRedemptions>("/venue/redemptions")),
+  checkCode: async (code) => {
+    const response = await request<ApiSuccess<ApiCodeCheck>>(
+      "/venue/redemptions/check",
+      { method: "POST", body: { code } },
+    );
+    if (response.data === undefined) throw new Error("No code check");
+    return toCodeCheck(response.data);
+  },
+  confirmRedemption: (id) =>
+    send(`/venue/redemptions/${encodeURIComponent(id)}/give`, "POST"),
+  rejectRedemption: (id, reason) =>
+    send(`/venue/redemptions/${encodeURIComponent(id)}/reject`, "POST", {
+      reason: toApiRejectReason(reason),
+    }),
 
   getComplaints: exampleOr("getComplaints", "Complaints"),
   submitComplaint: exampleOr("submitComplaint", "Complaints"),

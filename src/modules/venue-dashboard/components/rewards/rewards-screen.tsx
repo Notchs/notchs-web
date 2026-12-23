@@ -43,7 +43,6 @@ export function RewardsScreen() {
 
   return (
     <VenuePage
-      example
       hiddenWhenOff
       title={pageTitles.rewards}
       scenarioPage="rewards"
@@ -102,7 +101,10 @@ export function RewardsScreen() {
               </SideGrid>
             </>
           ) : (
-            <NotAvailable />
+            <NotAvailable
+              asked={data.accessRequested}
+              onAsked={query.refresh}
+            />
           )
         }
       </QueryBoundary>
@@ -110,7 +112,13 @@ export function RewardsScreen() {
   );
 }
 
-function NotAvailable() {
+function NotAvailable({
+  asked,
+  onAsked,
+}: {
+  asked: boolean;
+  onAsked: () => void;
+}) {
   const { run, isBusy } = useAction();
   return (
     <UnavailableBox
@@ -118,15 +126,25 @@ function NotAvailable() {
       title={copy.unavailableTitle}
       body={copy.unavailableBody}
     >
-      <Button
-        variant="dark"
-        disabled={isBusy}
-        onClick={() =>
-          run(venueData.requestRewardsAccess, copy.earlyAccessDone)
-        }
-      >
-        {copy.earlyAccess}
-      </Button>
+      {asked ? (
+        <p role="status" className="m-0 text-sm font-semibold">
+          {copy.earlyAccessAsked}
+        </p>
+      ) : (
+        <Button
+          variant="dark"
+          disabled={isBusy}
+          onClick={async () => {
+            if (
+              await run(venueData.requestRewardsAccess, copy.earlyAccessDone)
+            ) {
+              onAsked();
+            }
+          }}
+        >
+          {copy.earlyAccess}
+        </Button>
+      )}
     </UnavailableBox>
   );
 }
@@ -135,7 +153,10 @@ function Rules({ data }: { data: RewardsResponse }) {
   const venue = useSession().data?.session.venueName ?? "";
   const rules = [
     { value: `+${data.rules.pointsPerVisit}`, text: copy.perVisit },
-    { value: copy.hours(data.rules.hoursBetween), text: copy.between },
+    {
+      value: copy.perDay(data.rules.countedVisitsPerDay),
+      text: copy.countedVisits,
+    },
     { value: copy.free, text: copy.freeNote(venue) },
   ];
   return (

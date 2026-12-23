@@ -42,7 +42,6 @@ export function VerifyScreen() {
   const query = useRedemptions();
   return (
     <VenuePage
-      example
       title={pageTitles.verify}
       scenarioPage="verify"
       actions={
