@@ -107,6 +107,45 @@ export type AdminClaim = {
 
 export type ClaimDecision = { claim: AdminClaim; customer_notified: boolean };
 
+/** A venue's reward, for the Notchs team to review (notchs-api `rewards`). */
+export type AdminReward = {
+  reward_code: string;
+  name: string;
+  points_needed: number;
+  visits_needed: number;
+  cost_rupees: number | null;
+  daily_limit: number | null;
+  /** The venue's note for the team, e.g. "Only before 6 PM". */
+  note: string | null;
+  status: "pending" | "live" | "rejected";
+  is_on: boolean;
+  given_this_month: number;
+  switched_at: string | null;
+  sent_at: string;
+  reviewed_at: string | null;
+  /** Shown to the venue when turned down. */
+  review_note: string | null;
+  venue_code: string;
+  venue_name: string;
+  /** Whether customers of this venue see rewards at all. */
+  venue_rewards_enabled: boolean;
+};
+
+/** A venue that asked for rewards and doesn't have them yet. */
+export type RewardsAccessRequest = {
+  venue_code: string;
+  venue_name: string;
+  venue_status: string;
+  access_requested_at: string;
+};
+
+export type VenueRewardsState = {
+  venue_code: string;
+  venue_name: string;
+  rewards_enabled: boolean;
+  access_requested_at: string | null;
+};
+
 /** An admin account, in Settings (notchs-api `admin_users`). */
 export type AdminAccount = {
   id: string;
@@ -215,6 +254,25 @@ export const adminApi = {
   approveClaim: (code: string) => decide(`${claimPath(code)}/approve`),
   rejectClaim: (code: string, reason: string) =>
     decide(`${claimPath(code)}/reject`, { reason }),
+  rewards: (query: Query) =>
+    get<Paginated<AdminReward>>("/admin/rewards", query),
+  approveReward: (code: string) =>
+    send(`/admin/rewards/${encodeURIComponent(code)}/approve`, "POST"),
+  /** The note (1 to 300 characters) is shown to the venue. */
+  turnDownReward: (code: string, reviewNote: string) =>
+    send(`/admin/rewards/${encodeURIComponent(code)}/turn-down`, "POST", {
+      review_note: reviewNote,
+    }),
+  rewardsAccessRequests: (query: Query) =>
+    get<Paginated<RewardsAccessRequest>>(
+      "/admin/rewards/access-requests",
+      query,
+    ),
+  /** Admins only: rewards on or off for a whole venue. */
+  setVenueRewards: (code: string, enabled: boolean) =>
+    send(`/admin/venues/${encodeURIComponent(code)}/rewards`, "PATCH", {
+      rewards_enabled: enabled,
+    }),
   system: () => get<SystemStatus>("/admin/system"),
   /** Resolves to the API's message; a refusal throws with the provider's reason. */
   sendTestEmail: async () =>

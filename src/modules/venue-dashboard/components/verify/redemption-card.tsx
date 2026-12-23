@@ -31,7 +31,7 @@ export function RedemptionCard({
 }) {
   const { seconds, label } = useCountdown(redemption.expiresAt);
   const [reason, setReason] = useState<RejectReason | null>(null);
-  const { points, balance } = redemption;
+  const { points, balance, balanceAfter } = redemption;
 
   const expire = useEffectEvent(onExpired);
   const isOver = seconds === 0;
@@ -68,7 +68,7 @@ export function RedemptionCard({
           <Fact
             label={copy.pointsLocked}
             value={copy.points(points)}
-            foot={copy.balance(balance, balance - points)}
+            foot={copy.balance(balance, balanceAfter)}
           />
           <Fact
             label={copy.expiresIn}

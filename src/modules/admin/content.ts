@@ -37,6 +37,13 @@ export const adminSections: readonly AdminSection[] = [
       "Bill photos from customers whose counter phone wasn’t working. Check them within 30 days: WhatsApp deletes photos after that.",
   },
   {
+    key: "rewards",
+    label: "Rewards",
+    href: adminRoutes.rewards,
+    description:
+      "Rewards venues suggest, waiting for approval, and venues asking for rewards. A reward goes live switched off; the venue switches it on.",
+  },
+  {
     key: "venues",
     label: "Venues",
     href: adminRoutes.venues,
@@ -60,7 +67,7 @@ export const adminSections: readonly AdminSection[] = [
     label: "Settings",
     href: adminRoutes.settings,
     description:
-      "The team’s admin accounts. Admins can do everything; reviewers can view and check bill-photo claims.",
+      "The team’s admin accounts. Admins can do everything; reviewers can view, check bill-photo claims and review rewards.",
   },
 ];
 
@@ -253,6 +260,54 @@ export const adminContent = {
     notified: "The customer was told on WhatsApp.",
     notNotified:
       "Saved. The customer sees it in their passport (WhatsApp only replies within 24 hours of their last message).",
+  },
+  rewards: {
+    status: "Status",
+    statusOptions: [
+      { value: "pending", label: "Waiting for review" },
+      { value: "live", label: "Approved" },
+      { value: "rejected", label: "Turned down" },
+    ],
+    statusLabel: {
+      pending: "Waiting",
+      live: "Approved",
+      rejected: "Turned down",
+    } as Record<string, string>,
+    empty: "No rewards here.",
+    needs: "Needs",
+    points: (points: number, visits: number) =>
+      `${points} points · ${visits} visits`,
+    cost: "Venue’s cost",
+    rupees: (rupees: number) => `₹${rupees.toLocaleString("en-IN")}`,
+    dailyLimit: "Daily limit",
+    noLimit: "No limit",
+    note: "Venue’s note",
+    sent: "Sent",
+    reviewed: "Reviewed",
+    reviewNote: "Note to the venue",
+    given: "Given this month",
+    onNow: "Switched on by the venue",
+    yes: "Yes",
+    no: "No",
+    venueRewards: "Rewards at this venue",
+    venueOn: "On",
+    venueOff: "Off: customers don’t see them",
+    approve: "Approve",
+    turnDown: "Turn down",
+    confirmApprove: (reward: string, venue: string) =>
+      `Approve ${reward} at ${venue}? It goes live switched off; the venue switches it on.`,
+    turnDownPrompt: (reward: string, venue: string) =>
+      `Turn down ${reward} at ${venue}? Write a note for the venue (up to 300 characters): say what would be approved instead.`,
+    noteNeeded: "Write a note for the venue first.",
+    requestsTitle: "Venues asking for rewards",
+    requestsEmpty: "No venue is waiting for rewards.",
+    asked: "Asked",
+    switchOn: "Switch rewards on",
+    switchOff: "Switch rewards off",
+    confirmOn: (venue: string) =>
+      `Switch rewards on for ${venue}? It can then suggest rewards, and customers see the approved ones it switches on.`,
+    confirmOff: (venue: string) =>
+      `Switch rewards off for ${venue}? Customers stop seeing its rewards; their points there stay safe.`,
   },
   system: {
     title: "System",

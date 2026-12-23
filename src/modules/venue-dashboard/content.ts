@@ -617,8 +617,9 @@ export const content = {
     suggest: "Suggest a new reward",
     rulesTitle: "How your customers earn",
     perVisit: "points per verified visit",
-    hours: (hours: number) => `${hours} h`,
-    between: "between notches here",
+    perDay: (visits: number) => String(visits),
+    perDayNote: (visits: number) =>
+      `counted ${visits === 1 ? "visit" : "visits"} per customer a day here`,
     free: "₹0",
     freeNote: (venue: string) =>
       `to Notchs · points work only at ${venue} · city rank never drops`,
@@ -650,6 +651,9 @@ export const content = {
       `${points} points · ${visits} visits`,
     cost: (cost: string) => `your cost ${cost}`,
     sent: (when: string) => `sent ${when}`,
+    switched: (on: boolean, when: string) =>
+      `${on ? "switched on" : "paused"} ${when}`,
+    limit: (count: number) => `up to ${count} a day`,
     switchLabel: (name: string) => `${name} available to customers`,
     given: (month: string) => `given in ${month}`,
     costEach: "your cost each",
@@ -665,6 +669,7 @@ export const content = {
     editAgain: "Edit and send again",
     form: {
       title: "Suggest a new reward",
+      titleAgain: "Edit and send again",
       intro: "It goes live only after the Notchs team approves it.",
       name: "Free item",
       namePlaceholder: "e.g. Free Masala Bun",
@@ -696,6 +701,10 @@ export const content = {
       "We're starting with visits and the Notch Card. Want early access to rewards? We'll set it up with you.",
     earlyAccess: "Ask for early access",
     earlyAccessDone: "Noted. The Notchs team will call you about rewards.",
+    accessRequested: (when: string) =>
+      `You asked ${when}. The Notchs team will call you to set it up.`,
+    sentAgain:
+      "Sent again. It's at the top of your list, waiting for approval.",
   },
   verify: {
     counterMode: "Counter mode",
@@ -736,7 +745,7 @@ export const content = {
     reasons: {
       stock: "Out of stock",
       person: "Different person",
-      changedMind: "Customer changed their mind",
+      changed_mind: "Customer changed their mind",
       other: "Other",
     } satisfies Record<RejectReason, string>,
     rejectNote: (points: number) =>
@@ -760,6 +769,7 @@ export const content = {
       given: { label: "Given", tone: "ink" },
       rejected: { label: "Rejected", tone: "warn" },
       expired: { label: "Expired", tone: "warn" },
+      cancelled: { label: "Cancelled", tone: "warn" },
     } satisfies Record<
       RedemptionStatus,
       { label: string; tone: "volt" | "ink" | "warn" }
@@ -769,10 +779,11 @@ export const content = {
       given: (points: number) => `Given · ${points} pts deducted`,
       rejected: () => "Points returned",
       expired: () => "Not entered in 10 min · points returned",
+      cancelled: () => "Cancelled: the visit was removed · points returned",
     } satisfies Record<RedemptionStatus, (points: number) => string>,
     howTitle: "How a reward is claimed",
     how: [
-      "The customer reaches enough points here. WhatsApp tells them a reward is unlocked.",
+      "The customer reaches enough points here. Their Notchs profile shows the reward is ready.",
       "They tap Claim on their profile. Notchs locks the points and shows a 4-digit code for 10 minutes.",
       "You enter the code here, check the item, then confirm or reject.",
       "Reject, or no action in 10 minutes, and the points go back automatically.",

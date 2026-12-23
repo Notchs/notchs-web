@@ -2,12 +2,15 @@
 
 import { useCallback, useRef, useState } from "react";
 
+import { userMessage } from "@/shared/lib/api-client";
+
 import { content } from "../content";
 import { useToast } from "./use-toast";
 
 /**
  * Runs a write once at a time, so a double click can't send it twice, and
- * reports the result as a toast. Resolves to true on success.
+ * reports the result as a toast: the API's own message when it refuses (e.g.
+ * "This code has already been used"). Resolves to true on success.
  */
 export function useAction() {
   const toast = useToast();
@@ -23,8 +26,8 @@ export function useAction() {
         await action();
         if (success) toast(success);
         return true;
-      } catch {
-        toast(content.common.actionFailed);
+      } catch (error) {
+        toast(userMessage(error, content.common.actionFailed));
         return false;
       } finally {
         running.current = false;
