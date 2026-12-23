@@ -119,10 +119,6 @@ export const dashboardContent = {
     missingBody: "Only places you have a Notch at have a page here.",
   },
   rewards: {
-    soon: {
-      title: "Rewards at your places",
-      body: "Rewards you can claim at the counter are coming soon. Your Notchs and points are safe.",
-    },
     intro:
       "Points work only at the place you earned them. Claiming never lowers your City XP.",
     tabsLabel: "Rewards",
@@ -154,6 +150,33 @@ export const dashboardContent = {
     readyNow: (reward: string) => `${reward} ready`,
     offSafe: "Not on Notchs right now · points safe",
     status: { given: "Given", returned: "Points back" },
+    live: {
+      emptyTitle: "No rewards at your places yet",
+      emptyBody:
+        "When a place you visit switches rewards on, they show here. Each Notch adds 10 points at that place.",
+      points: (points: number, visits: number) =>
+        `You have ${points} points here · ${visits} ${visits === 1 ? "Notch" : "Notchs"}`,
+      needed: (points: number, visits: number) =>
+        `${points} points · ${visits} visits`,
+      toGo: (points: number, visits: number) =>
+        `${points} more points · about ${visits} more ${visits === 1 ? "visit" : "visits"}`,
+      notchFirst:
+        "You have enough points. Get your Notch here today, then claim at the counter.",
+      soldOut: "All given for today. Try again tomorrow.",
+      soldOutBadge: "Sold out today",
+      waitingElsewhere: "Use your code above first.",
+      waitingTitle: "Your code at the counter",
+      waitingBody: (reward: string) =>
+        `${reward}. Show this code to the staff.`,
+      claimFailed: "That didn't work. Please try again.",
+      results: {
+        given: (reward: string) =>
+          `Enjoy your ${reward.replace(/^Free /, "")}!`,
+        rejected: "The staff didn't give it. Your points are back.",
+        expired: "This code ran out. Your points are back.",
+        cancelled: "This code was cancelled. Your points are back.",
+      },
+    },
   },
   claim: {
     start: "Claim at the counter",
@@ -170,7 +193,7 @@ export const dashboardContent = {
     steps: [
       "Show the code to the staff.",
       "They type it in their Notchs dashboard.",
-      "This page shows the result, and WhatsApp tells you too.",
+      "This page shows the result.",
     ],
     stepsTitle: "What happens next",
     returnNote:

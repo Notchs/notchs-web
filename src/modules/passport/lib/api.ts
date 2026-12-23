@@ -295,6 +295,62 @@ export const startClaim = (venueCode: string) =>
 
 export const getClaims = () => call<MyClaim[]>("/me/claims");
 
+/** A reward at one of my places (notchs-api `GET /me/rewards`). */
+export type MyReward = {
+  reward_code: string;
+  name: string;
+  points_needed: number;
+  visits_needed: number;
+  /** Points still to collect here. 0 when there are enough. */
+  points_to_go: number;
+  sold_out_today: boolean;
+  /** Enough points, a Notch here today, not sold out, no other code waiting here. */
+  can_claim: boolean;
+};
+
+export type RedemptionStatus =
+  "waiting" | "given" | "rejected" | "expired" | "cancelled";
+
+/** A claimed reward: the 4-digit code for the counter, and what happened. */
+export type MyRedemption = {
+  redemption_code: string;
+  code: string;
+  reward_code: string;
+  reward_name: string;
+  venue_code: string;
+  venue_name: string;
+  points: number;
+  status: RedemptionStatus;
+  claimed_at: string;
+  expires_at: string;
+  reject_reason: "stock" | "person" | "changed_mind" | "other" | null;
+  closed_at: string | null;
+};
+
+export type MyPlaceRewards = {
+  venue_code: string;
+  venue_name: string;
+  /** Points to spend here (locked ones left out). */
+  points: number;
+  counted_visits: number;
+  /** Claims need a Notch here today. */
+  notched_today: boolean;
+  rewards: MyReward[];
+  waiting: MyRedemption | null;
+};
+
+export type MyRewards = { points_per_visit: number; places: MyPlaceRewards[] };
+
+export const getMyRewards = () => call<MyRewards>("/me/rewards");
+
+export const claimReward = (rewardCode: string) =>
+  call<MyRedemption>(`/me/rewards/${encodeURIComponent(rewardCode)}/claim`, {
+    method: "POST",
+  });
+
+export const getRedemption = (redemptionCode: string) =>
+  call<MyRedemption>(`/me/redemptions/${encodeURIComponent(redemptionCode)}`);
+
 export const getAreas = (cityId: string) =>
   call<Option[]>("/dropdowns/areas", { query: { city_id: cityId } });
 
