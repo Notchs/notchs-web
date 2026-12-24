@@ -70,7 +70,8 @@ function VerifyBody({
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<Stage>({ name: "entry" });
 
-  // The menu badge comes from the login; this list is newer, so it catches up.
+  // The menu badge comes from the login; this list is newer, so it catches up
+  // (also after a code is given or rejected, which loads the list again).
   const badgeCount = sessionData?.waitingCodes;
   useEffect(() => {
     if (badgeCount !== undefined && badgeCount !== data.waitingCount) {
@@ -93,7 +94,7 @@ function VerifyBody({
     });
 
   /**
-   * Saves the decision, then updates the list and the "1 waiting" badge. A
+   * Saves the decision, then updates the list (and with it the badge). A
    * code that ran out or was settled elsewhere (another phone, another tab)
    * goes back to the entry; the toast says why.
    */
@@ -110,7 +111,6 @@ function VerifyBody({
       }
     });
     onChanged();
-    refreshSession();
     if (saved) setStage(next);
     else if (isClosed) reset();
   };

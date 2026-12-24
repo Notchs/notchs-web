@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 
 import { adminContent, adminSectionByKey } from "../content";
-import { adminApi, type Application } from "../lib/api";
+import { adminApi, type Application, type Option } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
@@ -20,6 +20,37 @@ import { useAdminAction } from "./use-admin-action";
 
 const copy = adminContent.applications;
 
+/**
+ * The areas to pick from when approving, by city id. Each city is asked for
+ * once, and none when there is nothing here this admin can approve.
+ */
+function useAreas(applications: Application[] | undefined) {
+  const canReview = useAdmin().role === "admin";
+  const cities = [
+    ...new Set(
+      (canReview ? (applications ?? []) : [])
+        .filter((application) => application.status === "pending")
+        .map((application) => application.city_id),
+    ),
+  ]
+    .sort()
+    .join(",");
+  const fetcher = useCallback(async () => {
+    const lists = await Promise.all(
+      cities
+        .split(",")
+        .filter(Boolean)
+        .map(async (city): Promise<[string, Option[]]> => [
+          city,
+          // Approving works without an area, so a failed list is left empty.
+          await adminApi.areas(city).catch(() => []),
+        ]),
+    );
+    return new Map(lists);
+  }, [cities]);
+  return useAdminQuery(fetcher).data;
+}
+
 /** Venues that registered themselves, waiting for the team's review. */
 export function AdminApplications() {
   const { label, description } = adminSectionByKey("applications");
@@ -30,6 +61,7 @@ export function AdminApplications() {
     [page, status],
   );
   const { data, error, refresh } = useAdminQuery(fetcher);
+  const areas = useAreas(data?.items);
 
   return (
     <>
@@ -56,6 +88,7 @@ export function AdminApplications() {
               <li key={application.id}>
                 <ApplicationCard
                   application={application}
+                  areas={areas?.get(application.city_id) ?? []}
                   onChanged={refresh}
                 />
               </li>
@@ -75,20 +108,16 @@ export function AdminApplications() {
 
 function ApplicationCard({
   application,
+  areas,
   onChanged,
 }: {
   application: Application;
+  areas: Option[];
   onChanged: () => void;
 }) {
   const canReview = useAdmin().role === "admin";
   const action = useAdminAction();
   const [area, setArea] = useState("");
-  const areas = useAdminQuery(
-    useCallback(
-      () => adminApi.areas(application.city_id),
-      [application.city_id],
-    ),
-  );
   const pending = application.status === "pending";
 
   const approve = () => {
@@ -175,7 +204,7 @@ function ApplicationCard({
           <SelectBox
             label={copy.area}
             value={area}
-            options={[{ value: "", label: copy.noArea }, ...(areas.data ?? [])]}
+            options={[{ value: "", label: copy.noArea }, ...areas]}
             onChange={setArea}
           />
           <AdminButton tone="dark" disabled={action.busy} onClick={approve}>

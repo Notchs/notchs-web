@@ -7,6 +7,7 @@ import { cn } from "@/shared/lib/cn";
 
 import { content, pageTitles } from "../../content";
 import { useLogOut } from "../../hooks/use-log-out";
+import { useBilling } from "../../hooks/use-venue-data";
 import { useVenueDraft } from "../../hooks/use-venue-draft";
 import {
   instagramHandle,
@@ -31,6 +32,8 @@ const labels = content.venuePage.form;
 /** The venue's profile as a page to read; editing lives on Edit venue page. */
 export function ProfileScreen() {
   const { profile, stats, error, retry } = useVenueDraft();
+  // Only for the founding badge: the page works without it.
+  const foundingNumber = useBilling().data?.founding?.number ?? null;
   const logOut = useLogOut();
   return (
     <VenuePage
@@ -57,7 +60,11 @@ export function ProfileScreen() {
       ) : !profile || !stats ? (
         <PageSkeleton />
       ) : (
-        <ProfileView profile={profile} stats={stats} />
+        <ProfileView
+          profile={profile}
+          stats={stats}
+          foundingNumber={foundingNumber}
+        />
       )}
     </VenuePage>
   );
@@ -73,9 +80,11 @@ function clock(time: string) {
 function ProfileView({
   profile,
   stats,
+  foundingNumber,
 }: {
   profile: VenueProfile;
   stats: PublicStats;
+  foundingNumber: number | null;
 }) {
   const { opens, closes } = openingTimes(profile);
   const days = openDays(profile);
@@ -125,10 +134,10 @@ function ProfileView({
               )}
             </span>
             <span className="ml-auto flex flex-wrap gap-2 pb-1">
-              {stats.foundingBadge && (
+              {foundingNumber !== null && (
                 <Badge tone="ink">
                   <Icon name="award" size={12} />
-                  {stats.foundingBadge}
+                  {copy.founding(foundingNumber)}
                 </Badge>
               )}
               <Badge tone={profile.visibleOnDiscover ? "soft" : "line"}>

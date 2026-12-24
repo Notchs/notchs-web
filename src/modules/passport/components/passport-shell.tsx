@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { routes } from "@/config/routes";
@@ -45,6 +45,15 @@ const sectionOf = (pathname: string) =>
     ? routes.passportNotchs
     : pathname;
 
+/** The picture's link works for 15 minutes; after 10 the profile gets a new one. */
+const PHOTO_FRESH_MS = 10 * 60_000;
+
+/** The customer, and when their picture's link was made. */
+type LoadedMe = { me: Me; photoAt: number };
+
+const loadMe = (): Promise<LoadedMe> =>
+  getMe().then((me) => ({ me, photoAt: Date.now() }));
+
 /**
  * Frame for every passport page: the same sidebar, icon rail and phone tab
  * bar as the venue dashboard. Loads the customer once; someone who isn't
@@ -52,8 +61,9 @@ const sectionOf = (pathname: string) =>
  */
 export function PassportShell({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const me = useLoad(getMe);
-  const { data, setData } = me;
+  const me = useLoad(loadMe);
+  const { data: loaded, setData } = me;
+  const data = loaded?.me;
   const loggedOut = isLoggedOut(me.error);
 
   useEffect(() => {
@@ -68,9 +78,28 @@ export function PassportShell({ children }: { children: ReactNode }) {
     if (loggedIn) rememberSignedIn();
   }, [loggedIn]);
 
+  const setMe = useCallback(
+    (next: Me) =>
+      setData({
+        me: next,
+        // The same link is as old as it was.
+        photoAt:
+          loaded && next.photo_url === loaded.me.photo_url
+            ? loaded.photoAt
+            : Date.now(),
+      }),
+    [loaded, setData],
+  );
   const context = useMemo(
-    () => (data ? { me: data, setMe: setData } : null),
-    [data, setData],
+    () =>
+      loaded
+        ? {
+            me: loaded.me,
+            setMe,
+            isPhotoFresh: () => Date.now() - loaded.photoAt < PHOTO_FRESH_MS,
+          }
+        : null,
+    [loaded, setMe],
   );
 
   return (
