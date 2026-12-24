@@ -1121,6 +1121,7 @@ export const content = {
     },
     profilePage: {
       edit: "Edit profile",
+      founding: (number: number) => `Founding #${number}`,
       visits: "verified visits",
       rank: "rank in city",
       onDiscover: "On Discover",

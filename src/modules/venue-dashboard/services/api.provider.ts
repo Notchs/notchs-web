@@ -9,8 +9,6 @@ import {
   toPairingLink,
   toOverview,
   toSession,
-  toSettings,
-  toTeam,
   toVenueProfile,
   toVenueProfileBody,
   toVisits,
@@ -122,14 +120,17 @@ export const apiProvider: VenueDataProvider = {
   submitComplaint: exampleOr("submitComplaint", "Complaints"),
 
   getCounter: async () => {
-    const [counter, overview] = await Promise.all([
-      get<ApiCounter>("/venue/counter").catch((error: unknown) => {
+    const counter = await get<ApiCounter>("/venue/counter").catch(
+      (error: unknown) => {
         // No counter until the first pairing link is made.
         if (error instanceof ApiError && error.status === 404) return null;
         throw error;
-      }),
-      get<ApiOverview>("/venue/insights/overview", { range: "7d" }),
-    ]);
+      },
+    );
+    // Without a phone the page shows only how to pair one: no numbers needed.
+    const overview = counter?.paired
+      ? await get<ApiOverview>("/venue/insights/overview", { range: "7d" })
+      : null;
     return toCounter(counter, overview);
   },
   renameCounter: (name) =>
@@ -143,18 +144,15 @@ export const apiProvider: VenueDataProvider = {
   removeCounter: () => send("/venue/counter", "DELETE"),
 
   getVenueProfile: async () => {
-    const [profile, billing] = await Promise.all([
-      get<ApiVenueProfile>("/venue/profile"),
-      get<ApiVenueBilling>("/venue/billing").catch(() => null),
-    ]);
+    const profile = await get<ApiVenueProfile>("/venue/profile");
     areaOptions = profile.area_options;
-    return toVenueProfile(profile, billing);
+    return toVenueProfile(profile);
   },
   saveVenueProfile: (profile) =>
     send("/venue/profile", "PATCH", toVenueProfileBody(profile, areaOptions)),
 
-  // One login per place (team decision): no invites.
-  getTeam: async () => toTeam(await get<ApiVenueMe>("/venue/me")),
+  // One login per place (team decision): no team to ask the API for.
+  getTeam: async () => ({ enabled: false, members: [], permissions: [] }),
   inviteMember: notLive("Team"),
   removeMember: notLive("Team"),
 
@@ -162,7 +160,12 @@ export const apiProvider: VenueDataProvider = {
     toBilling(await get<ApiVenueBilling>("/venue/billing")),
   choosePlan: notLive("Choosing a plan"),
 
-  getSettings: async () => toSettings(await get<ApiVenueMe>("/venue/me")),
+  // Nothing here comes from the API yet; the login's email is in the session.
+  getSettings: async () => ({
+    supportEmail: "",
+    supportHours: "",
+    preferences: null,
+  }),
   saveNotificationPreferences: notLive("Settings"),
   changePassword: (current, next) =>
     send("/venue/auth/change-password", "POST", {

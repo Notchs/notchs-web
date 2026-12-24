@@ -1,5 +1,5 @@
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
 
 afterEach(cleanup);
 
@@ -12,3 +12,16 @@ if (!HTMLDialogElement.prototype.showModal) {
     this.removeAttribute("open");
   };
 }
+
+// Nor does it measure anything, so charts keep their first width.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
+// Next.js compiles these two; outside its build they need a stand-in.
+vi.mock("next/font/google", () => ({
+  JetBrains_Mono: () => ({ variable: "", className: "" }),
+}));
+vi.mock("next/image", () => ({ default: () => null }));

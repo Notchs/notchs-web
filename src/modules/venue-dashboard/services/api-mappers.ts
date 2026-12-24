@@ -12,9 +12,7 @@ import type {
   OverviewResponse,
   PairingLink,
   SessionResponse,
-  SettingsResponse,
   ShareStat,
-  TeamResponse,
   VenueProfile,
   VenueProfileResponse,
   VisitRecord,
@@ -373,29 +371,31 @@ export const toPairingLink = (api: {
 }): PairingLink => ({ url: api.url, expiresAt: api.expires_at });
 
 /** The counter page: the phone (none until one pairs) and what Notchs can
- * see of the setup. `overview` gives the latest visit and today's count. */
+ * see of the setup. `overview` gives the latest visit and today's count; null
+ * without a paired phone, when the page shows only how to pair one. */
 export function toCounter(
   counter: ApiCounter | null,
-  overview: ApiOverview,
+  overview: ApiOverview | null,
 ): CounterResponse {
   const paired = counter?.paired ?? false;
   const lastSeen = counter?.last_seen_at ?? "";
-  const today = overview.activity.daily_visits.at(-1)?.visits ?? 0;
+  const today = overview?.activity.daily_visits.at(-1)?.visits ?? 0;
   return {
     device: {
       name: counter?.counter_name ?? "Counter 1",
       status: !paired ? "none" : counter?.online ? "online" : "offline",
       lastHeartbeat: lastSeen,
-      minutesSinceHeartbeat: lastSeen
-        ? Math.max(
-            0,
-            Math.round(
-              (Date.parse(overview.calculated_at) - Date.parse(lastSeen)) /
-                60_000,
-            ),
-          )
-        : 0,
-      lastVerifiedVisit: overview.counter.last_verified_visit_at ?? "",
+      minutesSinceHeartbeat:
+        lastSeen && overview
+          ? Math.max(
+              0,
+              Math.round(
+                (Date.parse(overview.calculated_at) - Date.parse(lastSeen)) /
+                  60_000,
+              ),
+            )
+          : 0,
+      lastVerifiedVisit: overview?.counter.last_verified_visit_at ?? "",
       batteryPercent: null,
       charging: false,
       pairedOn: counter?.paired_at
@@ -412,7 +412,10 @@ export function toCounter(
     // Only the steps Notchs can see; signs and tents aren't tracked yet.
     checklist: [
       { key: "paired", done: paired },
-      { key: "liveTest", done: overview.first_days.verified_visits > 0 },
+      {
+        key: "liveTest",
+        done: (overview?.first_days.verified_visits ?? 0) > 0,
+      },
     ],
     exampleCodes: ["000000"],
     rotationSeconds: counter?.code_changes_every_seconds ?? 30,
@@ -472,10 +475,7 @@ const WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const DEFAULT_OPENS = "09:00";
 const DEFAULT_CLOSES = "23:00";
 
-export function toVenueProfile(
-  api: ApiVenueProfile,
-  billing: ApiVenueBilling | null,
-): VenueProfileResponse {
+export function toVenueProfile(api: ApiVenueProfile): VenueProfileResponse {
   const hours: DayHours[] = WEEK.map((day) => {
     const first = api.opening_hours?.[day]?.[0];
     return first
@@ -518,9 +518,6 @@ export function toVenueProfile(
       visitsLabel: "—",
       ratingLabel: "—",
       rankLabel: "—",
-      foundingBadge: billing?.founding_number
-        ? `Founding #${billing.founding_number}`
-        : "",
       coordinates: "",
     },
     categories: [CATEGORY_LABELS[api.category] ?? api.category],
@@ -575,33 +572,5 @@ export function toBilling(api: ApiVenueBilling): BillingResponse {
     nextCharge: "",
     failedOn: "",
     invoices: [],
-  };
-}
-
-/** One login per place (team decision): the team is just that login. */
-export function toTeam(me: ApiVenueMe): TeamResponse {
-  return {
-    enabled: false,
-    members: [
-      {
-        id: "me",
-        name: me.name,
-        email: me.email,
-        role: me.role === "owner" ? "Owner" : "Manager",
-        status: "Active",
-        lastActive: "",
-        isYou: true,
-      },
-    ],
-    permissions: [],
-  };
-}
-
-export function toSettings(me: ApiVenueMe): SettingsResponse {
-  return {
-    email: me.email,
-    supportEmail: "",
-    supportHours: "",
-    preferences: null,
   };
 }
