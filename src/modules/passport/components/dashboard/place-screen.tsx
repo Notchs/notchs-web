@@ -19,7 +19,8 @@ import { fullDate, nicheLabel, ordinal } from "../../lib/format";
 import { getPlaceVisits, type PlaceVisits } from "../../lib/places";
 import { useLoad } from "../../lib/use-load";
 import { LoadError, Loading } from "../states";
-import { OpensSoon, PassportPage } from "./passport-page";
+import { PassportPage } from "./passport-page";
+import { RewardsHere } from "./place-rewards";
 import { PlaceThumb } from "./place-thumb";
 
 const copy = dashboardContent.visitedPlace;
@@ -100,7 +101,7 @@ function PlaceBody({ place: { venue, kind, visits } }: { place: PlaceVisits }) {
               )}
             </span>
           </InkCard>
-          <OpensSoon {...copy.rewardsSoon} />
+          <RewardsHere venueCode={venue.venue_code} />
         </div>
 
         {visits && (

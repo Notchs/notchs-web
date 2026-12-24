@@ -177,6 +177,79 @@ export type Reward = {
 
 export type Option = { value: string; label: string };
 
+/* ---------- Rewards at each place (notchs-api `rewards`, customer routes) ---------- */
+
+/** "cancelled": the Notch there was removed or the account deleted. */
+export type RedemptionStatus =
+  "waiting" | "given" | "rejected" | "expired" | "cancelled";
+
+export type RejectReason = "stock" | "person" | "changed_mind" | "other";
+
+/** A claim: the 4-digit code to show at the counter, and what happened. */
+export type MyRedemption = {
+  redemption_code: string;
+  code: string;
+  reward_code: string;
+  reward_name: string;
+  venue_code: string;
+  venue_name: string;
+  points: number;
+  status: RedemptionStatus;
+  claimed_at: string;
+  /** The code stops working then (10 minutes after the claim). */
+  expires_at: string;
+  reject_reason: RejectReason | null;
+  closed_at: string | null;
+};
+
+/** One approved reward at a place, cheapest first. */
+export type PlaceReward = {
+  reward_code: string;
+  name: string;
+  points_needed: number;
+  /** The place switched it off for now. */
+  is_paused: boolean;
+  /** Their points here cover it and it isn't paused. */
+  is_ready: boolean;
+  /** Counted Notchs still needed here: 0 when ready. */
+  visits_to_go: number;
+  /** Ready, and claimable now: it also needs a Notch here today. */
+  can_claim: boolean;
+};
+
+/** GET /me/rewards: one place they've been notched at. */
+export type RewardPlace = {
+  venue_code: string;
+  venue_name: string;
+  area_name: string | null;
+  category: string;
+  visits: number;
+  /** Points to spend here: never below 0, and a waiting code's are held. */
+  points: number;
+  /** False while the place is paused or closed: points safe, nothing to claim. */
+  on_notchs: boolean;
+  rewards_enabled: boolean;
+  notched_today: boolean;
+  /** Empty while rewards are off here. */
+  rewards: PlaceReward[];
+  ready_reward: PlaceReward | null;
+  next_reward: PlaceReward | null;
+  /** A code claimed here that still works: show it again. */
+  waiting: MyRedemption | null;
+};
+
+/** Ready places first, then the most points. */
+export type MyRewards = {
+  points_per_visit: number;
+  ready_count: number;
+  places: RewardPlace[];
+};
+
+/** A finished claim. given: points spent; returned: rejected, expired or cancelled. */
+export type RewardHistoryItem = MyRedemption & {
+  result: "given" | "returned";
+};
+
 const request = sessionRequest("user");
 
 /** Calls the API and returns `data`, renewing the short-lived login when needed. */
@@ -228,6 +301,26 @@ export const getNotches = (page: number, size: number) =>
 export const getReward = () => call<Reward>("/me/reward");
 
 export const getHome = () => call<Home>("/me/home");
+
+export const getMyRewards = () => call<MyRewards>("/me/rewards");
+
+export const getRewardHistory = (page: number, size: number) =>
+  call<Paginated<RewardHistoryItem>>("/me/rewards/history", {
+    query: { page, size },
+  });
+
+/**
+ * Locks the points and gives a 4-digit code for 10 minutes. Claiming the
+ * same reward again while its code works answers with that same code.
+ */
+export const claimReward = (rewardCode: string) =>
+  call<MyRedemption>(`/me/rewards/${encodeURIComponent(rewardCode)}/claim`, {
+    method: "POST",
+  });
+
+/** One of my claims, to follow it while the code is on screen. */
+export const getRedemption = (redemptionCode: string) =>
+  call<MyRedemption>(`/me/redemptions/${encodeURIComponent(redemptionCode)}`);
 
 /** GET /me/referral: my invite link and Star Points. */
 export type Referral = {

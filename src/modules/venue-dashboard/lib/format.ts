@@ -51,6 +51,19 @@ export function formatRecentDay(iso: string, asOf: string) {
     .replace(",", "");
 }
 
+/** "today 11:05" on the day itself, otherwise "21 Dec". */
+export function formatWhen(iso: string, now = new Date()) {
+  if (!iso || Number.isNaN(Date.parse(iso))) return "";
+  if (daysBetween(iso, now.toISOString()) === 0) {
+    return `today ${formatTime(iso)}`;
+  }
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: TIME_ZONE,
+  });
+}
+
 /** "1 Oct – 31 Dec" for two ISO dates. */
 export function formatWindow(start: string | null, end: string | null) {
   if (!start || !end) return null;

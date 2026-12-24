@@ -13,7 +13,7 @@ import { useVenuePath } from "../../hooks/use-venue-path";
 
 export function VenueSidebar() {
   const { isPage, isUnder } = useVenuePath();
-  const account = useSession().data?.account;
+  const session = useSession().data;
 
   return (
     <DashboardSidebar
@@ -21,7 +21,7 @@ export function VenueSidebar() {
       navLabel={content.shell.mainNavigation}
       items={venueNavItems}
       isActive={({ href, exact }) => (exact ? isPage(href) : isUnder(href))}
-      badgeFor={(href) => navBadge(href, account)}
+      badgeFor={(href) => navBadge(href, session)}
       footer={<VenueCard />}
     />
   );

@@ -12,6 +12,7 @@ export const sessionDummyData: SessionResponse = {
     memberEmail: "owner@kahwahouse.example",
     firstName: "Riya",
   },
+  waitingCodes: 0,
   notifications: [
     {
       id: "n1",

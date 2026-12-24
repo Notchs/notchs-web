@@ -108,6 +108,7 @@ export const adminRoutes = {
   dashboard: adminBase || "/",
   applications: `${adminBase}/applications`,
   claims: `${adminBase}/claims`,
+  rewards: `${adminBase}/rewards`,
   venues: `${adminBase}/venues`,
   customers: `${adminBase}/customers`,
   notchs: `${adminBase}/notchs`,

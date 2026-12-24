@@ -55,6 +55,8 @@ export type VenueDataProvider = {
   setRewardOn(id: string, on: boolean): Promise<void>;
   /** Goes to the Notchs team; live only once they approve it. */
   suggestReward(suggestion: RewardSuggestion): Promise<void>;
+  /** A turned-down reward, edited and sent for approval again. */
+  sendRewardAgain(id: string, suggestion: RewardSuggestion): Promise<void>;
   requestRewardsAccess(): Promise<void>;
 
   getRedemptions(): Promise<RedemptionsResponse>;

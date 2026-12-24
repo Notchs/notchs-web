@@ -4,6 +4,7 @@ import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import {
   DashboardIcon,
   EyeIcon,
+  GiftIcon,
   MailIcon,
   SettingsIcon,
   UsersIcon,
@@ -16,6 +17,7 @@ const icons: Record<AdminSectionKey, ComponentType<ComponentProps<"svg">>> = {
   dashboard: DashboardIcon,
   applications: MailIcon,
   claims: EyeIcon,
+  rewards: GiftIcon,
   venues: VenueIcon,
   customers: UsersIcon,
   notchs: NotchGlyph,

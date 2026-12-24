@@ -76,3 +76,28 @@ export async function apiRequest<T>(
 
   return payload as T;
 }
+
+const VALUE_ERROR = /^Value error, /;
+
+/**
+ * The words to show for a failed call: the API's own message (each one is
+ * written for the person using the screen), or `fallback` when there is none
+ * fit to show: no answer, a server fault, a lost login, or a validation error
+ * that isn't one of the API's own sentences.
+ */
+export function userMessage(error: unknown, fallback: string): string {
+  if (!(error instanceof ApiError)) return fallback;
+  if (error.status >= 500 && error.status !== 503) return fallback;
+  if (error.status === 401 || error.code === "http_error") return fallback;
+  if (error.code === "validation_error") {
+    const first = Array.isArray(error.details) ? error.details[0] : null;
+    const message =
+      first && typeof first === "object" && "msg" in first
+        ? String(first.msg)
+        : "";
+    return VALUE_ERROR.test(message)
+      ? message.replace(VALUE_ERROR, "")
+      : fallback;
+  }
+  return error.message || fallback;
+}

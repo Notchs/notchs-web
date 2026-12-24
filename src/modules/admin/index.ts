@@ -5,6 +5,7 @@ export { AdminCustomers } from "./components/admin-customers";
 export { AdminDashboard } from "./components/admin-dashboard";
 export { AdminGate } from "./components/admin-gate";
 export { AdminNotchs } from "./components/admin-notchs";
+export { AdminRewards } from "./components/admin-rewards";
 export { AdminSectionPage } from "./components/admin-section-page";
 export { AdminSettings } from "./components/admin-settings";
 export { AdminShell } from "./components/admin-shell";

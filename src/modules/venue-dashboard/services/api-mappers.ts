@@ -34,6 +34,8 @@ export type ApiVenueMe = {
   email: string;
   role: string;
   venue: { name: string; venue_code: string; status: string };
+  /** Reward codes waiting at the counter right now. */
+  waiting_codes?: number | null;
 };
 
 type ApiDay = { day: string; visits: number; new_guests: number };
@@ -131,6 +133,7 @@ export function toSession(me: ApiVenueMe): SessionResponse {
       memberEmail: me.email,
       firstName,
     },
+    waitingCodes: me.waiting_codes ?? 0,
     notifications: [],
     ranges: dateRanges,
   };
