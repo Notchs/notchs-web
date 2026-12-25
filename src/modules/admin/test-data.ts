@@ -1,4 +1,4 @@
-import type { AdminVenueDetail } from "./lib/api";
+import type { AdminVenueDetail, AdminVenueScans } from "./lib/api";
 
 /** For tests only: a made-up venue. */
 export const venueDetail: AdminVenueDetail = {
@@ -63,6 +63,35 @@ export const venueDetail: AdminVenueDetail = {
       password_set: true,
       last_login_at: null,
       created_at: "2026-12-01T08:00:00Z",
+    },
+  ],
+};
+
+/** For tests only: made-up scan attempts. */
+export const venueScans: AdminVenueScans = {
+  venue_code: "VEN-TEST0001",
+  range: "7d",
+  scan_totals: {
+    total_scans: 4,
+    verified: 1,
+    refused: { already_today: 1, expired_code: 2 },
+  },
+  scans: [
+    {
+      received_at: "2026-12-25T10:35:00Z",
+      scan_result: "verified",
+      notch_number: 1234,
+      customer_handle: "test.m4821",
+      code: "123456",
+      counter_name: "Counter 1",
+    },
+    {
+      received_at: "2026-12-24T18:40:00Z",
+      scan_result: "expired_code",
+      notch_number: null,
+      customer_handle: null,
+      code: null,
+      counter_name: null,
     },
   ],
 };

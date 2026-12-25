@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeApi, settled } from "@/test/fake-api";
 
-import { venueDetail } from "./test-data";
+import { venueDetail, venueScans } from "./test-data";
 import {
   AdminApplications,
   AdminAuditLog,
@@ -75,6 +75,7 @@ const answers = (role = "admin", applications: unknown[] = []) => ({
   "/admin/notchs": page(),
   "/admin/venues": page(),
   "/admin/venues/VEN-TEST0001": venueDetail,
+  "/admin/venues/VEN-TEST0001/scans": venueScans,
   "/admin/rewards": page(),
   "/admin/rewards/access-requests": page(),
   "/admin/audit-logs": page(),
@@ -117,7 +118,10 @@ describe("each admin page asks the API only for what it shows", () => {
     [
       "one venue",
       () => <AdminVenueDetailPage code="VEN-TEST0001" />,
-      ["GET /admin/venues/VEN-TEST0001"],
+      [
+        "GET /admin/venues/VEN-TEST0001",
+        "GET /admin/venues/VEN-TEST0001/scans",
+      ],
     ],
     [
       "rewards",

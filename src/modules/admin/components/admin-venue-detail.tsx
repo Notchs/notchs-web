@@ -17,6 +17,7 @@ import { AdminPageHeader } from "./admin-page-header";
 import { AdminButton, LoadState, formatDate, formatDateTime } from "./admin-ui";
 import { AdminVenueForm } from "./admin-venue-form";
 import { OwnerLoginCard } from "./admin-venue-login";
+import { VenueScans } from "./admin-venue-scans";
 import { Fact, Facts, VenueCard } from "./venue-card";
 import { VenueStatusPill } from "./venue-status-pill";
 
@@ -164,6 +165,8 @@ function VenueDetail({ code }: { code: string }) {
           )}
         </div>
       </div>
+      {/* Gone since the page opened: loading the venue again says so. */}
+      <VenueScans venueCode={profile.venue_code} onVenueMissing={refresh} />
     </>
   );
 }

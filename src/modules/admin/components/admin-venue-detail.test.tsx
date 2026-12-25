@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adminRoutes } from "@/config/routes";
 
 import { adminContent } from "../content";
-import { venueDetail } from "../test-data";
+import { venueDetail, venueScans } from "../test-data";
 import { AdminVenueDetailPage } from "./admin-venue-detail";
 
 const copy = adminContent.venue;
@@ -25,7 +25,10 @@ const sent = () => calls.filter(({ call }) => !call.startsWith("GET"));
 beforeEach(() => {
   role = "admin";
   calls = [];
-  answers = { [`GET ${CODE}`]: { data: venueDetail } };
+  answers = {
+    [`GET ${CODE}`]: { data: venueDetail },
+    [`GET ${CODE}/scans?range=7d`]: { data: venueScans },
+  };
   vi.stubGlobal("confirm", vi.fn(() => true));
   vi.stubGlobal(
     "fetch",
@@ -243,6 +246,7 @@ describe("helping the owner log in", () => {
     await waitFor(() =>
       expect(calls.map(({ call }) => call)).toEqual([
         `GET ${CODE}`,
+        `GET ${CODE}/scans?range=7d`,
         `PUT ${CODE}/owner/email`,
         `GET ${CODE}`,
       ]),

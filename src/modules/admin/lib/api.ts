@@ -45,6 +45,38 @@ export type AdminVenue = {
   counter_last_seen_at: string | null;
   total_notchs: number;
   notchs_last_7_days: number;
+  /** Scan attempts since midnight 6 days ago, India time. */
+  scans_last_7_days: number;
+  refused_scans_last_7_days: number;
+};
+
+export type ScanRange = "7d" | "30d";
+
+/** One scan attempt. The customer's handle, never their number. */
+export type AdminScan = {
+  received_at: string;
+  /** "verified", or why it was refused. */
+  scan_result: string;
+  notch_number: number | null;
+  /** Null once the customer has deleted their account. */
+  customer_handle: string | null;
+  code: string | null;
+  counter_name: string | null;
+};
+
+/** GET /admin/venues/{code}/scans. */
+export type AdminVenueScans = {
+  venue_code: string;
+  range: ScanRange;
+  /** Every attempt in the range. */
+  scan_totals: {
+    total_scans: number;
+    verified: number;
+    /** How many, by reason. */
+    refused: Record<string, number>;
+  };
+  /** Newest first, at most 500. */
+  scans: AdminScan[];
 };
 
 /** The venue's counter phone. */
@@ -277,8 +309,8 @@ type Query = Record<string, string | number | undefined>;
 // Renews the admin's login when a call needs it (src/shared/lib/session.ts).
 const request = sessionRequest("admin");
 
-async function get<T>(path: string, query?: Query) {
-  const response = await request<ApiSuccess<T>>(path, { query });
+async function get<T>(path: string, query?: Query, cache?: RequestCache) {
+  const response = await request<ApiSuccess<T>>(path, { query, cache });
   if (response.data === undefined) throw new Error(`No data from ${path}`);
   return response.data;
 }
@@ -323,6 +355,9 @@ export const adminApi = {
   setVenueStatus: (code: string, status: string) =>
     send(`${venuePath(code)}/status`, "PATCH", { status }),
   venue: (code: string) => get<AdminVenueDetail>(venuePath(code)),
+  /** Never kept by the browser: it shows who was where. */
+  venueScans: (code: string, range: ScanRange) =>
+    get<AdminVenueScans>(`${venuePath(code)}/scans`, { range }, "no-store"),
   /** Admins only, like the owner's login below. Answers with the whole venue. */
   updateVenue: async (code: string, changes: VenueChanges) => {
     const { data } = await change<AdminVenueDetail>(

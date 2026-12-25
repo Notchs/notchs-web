@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
 import { adminContent, adminSectionByKey } from "../content";
@@ -23,12 +24,20 @@ import { useAdminAction } from "./use-admin-action";
 
 const copy = adminContent.customers;
 
-/** Customers by handle; only the last 4 digits of a phone number, ever. */
+/**
+ * Customers by handle; only the last 4 digits of a phone number, ever. A link
+ * can open a search: `?q=<handle>`.
+ */
 export function AdminCustomers() {
+  const asked = useSearchParams().get("q") ?? "";
+  return <CustomerList key={asked} opensOn={asked} />;
+}
+
+function CustomerList({ opensOn }: { opensOn: string }) {
   const { label, description } = adminSectionByKey("customers");
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(opensOn);
   const fetcher = useCallback(
     () =>
       adminApi.customers({
