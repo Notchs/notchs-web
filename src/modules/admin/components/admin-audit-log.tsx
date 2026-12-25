@@ -33,7 +33,6 @@ import {
   type AuditFilters,
 } from "../lib/audit-log";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
 import {
   AdminButton,
@@ -49,20 +48,19 @@ import {
 
 const copy = adminContent.auditLog;
 
-/** Who did what, newest first. Read-only, and for admins only. */
+/** Who did what, newest first. Read-only. */
 export function AdminAuditLog() {
   const { label, description } = adminSectionByKey("auditLog");
-  const canView = useAdmin().role === "admin";
   return (
     <>
       <AdminPageHeader title={label} description={description} />
-      {canView ? <AuditLog /> : <NoAccess />}
+      <AuditLog />
     </>
   );
 }
 
 function NoAccess() {
-  return <p className="py-4 text-center text-muted">{copy.adminsOnly}</p>;
+  return <p className="py-4 text-center text-muted">{adminContent.noAccess}</p>;
 }
 
 function AuditLog() {

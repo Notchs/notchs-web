@@ -6,13 +6,14 @@ import { ApiError } from "@/shared/lib/api-client";
 
 import { adminContent } from "../content";
 import { adminApi, type AdminReward, type Paginated } from "../lib/api";
+import { adminMe } from "../test-data";
 import { AdminRewards } from "./admin-rewards";
 
 const copy = adminContent.rewards;
 
 let role: "admin" | "reviewer" = "admin";
 vi.mock("./admin-gate", () => ({
-  useAdmin: () => ({ id: "1", name: "Test", email: "t@test", role }),
+  useAdmin: () => adminMe(role),
 }));
 
 /** Test data only. */

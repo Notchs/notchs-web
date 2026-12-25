@@ -6,7 +6,6 @@ import { useCallback, useState } from "react";
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminCustomer } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
 import {
   AdminButton,
@@ -21,6 +20,7 @@ import {
 } from "./admin-ui";
 import { HistoryLink } from "./history-link";
 import { useAdminAction } from "./use-admin-action";
+import { useCan } from "./use-can";
 
 const copy = adminContent.customers;
 
@@ -50,7 +50,7 @@ function CustomerList({ opensOn }: { opensOn: string }) {
   );
   const { data, error, refresh } = useAdminQuery(fetcher);
   const action = useAdminAction();
-  const canChange = useAdmin().role === "admin";
+  const canChange = useCan()("customers", "edit");
 
   const toggle = (customer: AdminCustomer) => {
     const next = customer.status === "active" ? "blocked" : "active";

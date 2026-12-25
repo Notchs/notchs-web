@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { AdminProfileMenu } from "./admin-profile-menu";
 import { AdminSidebar } from "./admin-sidebar";
+import { PageAccess } from "./page-access";
 
 /**
  * Frame of every admin page: sidebar (or top bar on phones) and content. The
@@ -16,7 +17,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <AdminProfileMenu />
         </header>
         <main className="px-gutter py-8 lg:py-10">
-          <div className="mx-auto max-w-[72rem]">{children}</div>
+          <div className="mx-auto max-w-[72rem]">
+            <PageAccess>{children}</PageAccess>
+          </div>
         </main>
       </div>
     </div>

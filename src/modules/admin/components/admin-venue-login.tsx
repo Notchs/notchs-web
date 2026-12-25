@@ -7,14 +7,14 @@ import type { ApiError } from "@/shared/lib/api-client";
 
 import { adminContent } from "../content";
 import { adminApi, type AdminVenueLogin } from "../lib/api";
-import { useAdmin } from "./admin-gate";
 import { AdminButton, formatDateTime } from "./admin-ui";
 import { useAdminAction } from "./use-admin-action";
+import { useCan } from "./use-can";
 import { Fact, Facts, VenueCard } from "./venue-card";
 
 const copy = adminContent.venue.login;
 
-/** The venue's logins; for admins, the ways to help its owner get in. */
+/** The venue's logins; for people who can edit venues, the ways to help its owner get in. */
 export function OwnerLoginCard({
   venueCode,
   logins,
@@ -24,7 +24,7 @@ export function OwnerLoginCard({
   logins: AdminVenueLogin[];
   onChanged: () => void;
 }) {
-  const canHelp = useAdmin().role === "admin";
+  const canHelp = useCan()("venues", "edit");
   // The API helps the first owner; a venue has one login today.
   const owner = logins.find((login) => login.role === "owner");
   return (

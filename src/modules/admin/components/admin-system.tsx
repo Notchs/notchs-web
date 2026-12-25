@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 
 import { BusyLabel } from "@/shared/components/ui/notch-loader";
 import { ApiError } from "@/shared/lib/api-client";
@@ -8,13 +8,10 @@ import { ApiError } from "@/shared/lib/api-client";
 import { adminContent } from "../content";
 import { adminApi, type SystemStatus } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { AdminButton, Panel, Pill } from "./admin-ui";
-import { useAdminAction } from "./use-admin-action";
+import { AdminButton, LoadState, Panel, Pill } from "./admin-ui";
+import { SystemPage } from "./system-page";
 
 const copy = adminContent.system;
-const passwordCopy = adminContent.password;
-const fieldStyles =
-  "min-h-10 rounded-xl border border-line bg-background px-3 text-sm";
 
 function Row({
   label,
@@ -44,15 +41,25 @@ function Row({
 }
 
 /**
- * Whether email, WhatsApp and the bot check are really switched on, and a test
- * email. An API without this (older deploy) shows nothing.
+ * System status: whether email, WhatsApp and the bot check are really switched
+ * on, and a test email.
  */
-export function AdminSystem({ canTest }: { canTest: boolean }) {
-  const { data } = useAdminQuery(adminApi.system);
+export function AdminSystem() {
+  const { data, error, refresh } = useAdminQuery(adminApi.system);
+  return (
+    <SystemPage section="system">
+      {data ? (
+        <Services data={data} />
+      ) : (
+        <LoadState error={error} onRetry={refresh} />
+      )}
+    </SystemPage>
+  );
+}
+
+function Services({ data }: { data: SystemStatus }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string | null>(null);
-
-  if (!data) return null;
 
   async function testEmail() {
     if (busy) return;
@@ -112,11 +119,9 @@ export function AdminSystem({ canTest }: { canTest: boolean }) {
         />
       </dl>
       <div className="flex flex-wrap items-center gap-3">
-        {canTest && (
-          <AdminButton tone="dark" disabled={busy} onClick={testEmail}>
-            {busy ? <BusyLabel>{copy.testing}</BusyLabel> : copy.testEmail}
-          </AdminButton>
-        )}
+        <AdminButton tone="dark" disabled={busy} onClick={testEmail}>
+          {busy ? <BusyLabel>{copy.testing}</BusyLabel> : copy.testEmail}
+        </AdminButton>
         <span className="text-xs text-muted">
           {copy.environment(data.environment, data.version)}
         </span>
@@ -137,74 +142,3 @@ const isLocal = (status: SystemStatus) =>
   [status.customer_app_url, status.venue_app_url, status.admin_app_url].some(
     (url) => url.includes("localhost"),
   );
-
-/** Every admin can change their own password. */
-export function ChangeMyPassword() {
-  const action = useAdminAction();
-  const [done, setDone] = useState(false);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    setDone(false);
-    const changed = await action.run(() =>
-      adminApi.changePassword(
-        String(data.get("current")),
-        String(data.get("next")),
-      ),
-    );
-    if (changed) {
-      setDone(true);
-      form.reset();
-    }
-  }
-
-  return (
-    <Panel className="p-5">
-      <form onSubmit={submit} className="grid gap-4">
-        <h2 className="font-display text-lg font-extrabold">
-          {passwordCopy.title}
-        </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1 text-sm">
-            <span className="text-muted">{passwordCopy.current}</span>
-            <input
-              name="current"
-              type="password"
-              autoComplete="current-password"
-              required
-              maxLength={128}
-              className={fieldStyles}
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            <span className="text-muted">{passwordCopy.next}</span>
-            <input
-              name="next"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={10}
-              maxLength={128}
-              className={fieldStyles}
-            />
-          </label>
-        </div>
-        <AdminButton
-          type="submit"
-          tone="dark"
-          disabled={action.busy}
-          className="justify-self-start"
-        >
-          {passwordCopy.save}
-        </AdminButton>
-        {(action.message ?? (done && passwordCopy.done)) && (
-          <p role="alert" className="text-sm font-semibold">
-            {action.message ?? passwordCopy.done}
-          </p>
-        )}
-      </form>
-    </Panel>
-  );
-}

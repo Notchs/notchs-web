@@ -1,4 +1,42 @@
-import type { AdminVenueDetail, AdminVenueScans } from "./lib/api";
+import type { AdminMe, AdminVenueDetail, AdminVenueScans } from "./lib/api";
+
+/** For tests only: what the built-in Reviewer can do (notchs-api, migration 0017). */
+export const reviewerPermissions = [
+  "dashboard.view",
+  "venue_applications.view",
+  "venues.view",
+  "notchs.view",
+  "notchs.delete",
+  "customers.view",
+  "claims.view",
+  "claims.edit",
+  "rewards.view",
+  "rewards.edit",
+  "tags.view",
+];
+
+/** For tests only: a made-up person, with their role's usual ticks or others. */
+export const adminMe = (
+  role: AdminMe["role"] = "admin",
+  permissions: string[] = role === "admin"
+    ? [
+        ...reviewerPermissions,
+        "venue_applications.edit",
+        "venues.edit",
+        "customers.edit",
+        "customers.delete",
+        "audit_log.view",
+      ]
+    : reviewerPermissions,
+): AdminMe => ({
+  id: "1",
+  name: "Test Person",
+  email: "t@test.example",
+  role,
+  role_code: role === "admin" ? "ROL-TEST0001" : "ROL-TEST0002",
+  role_name: role === "admin" ? "Admin" : "Reviewer",
+  permissions,
+});
 
 /** For tests only: a made-up venue. */
 export const venueDetail: AdminVenueDetail = {
