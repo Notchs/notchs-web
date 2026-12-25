@@ -9,7 +9,6 @@ import { formatNumber } from "../../lib/format";
 import type { VenueOff } from "../../types";
 import { MapPreview } from "./map-preview";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { ButtonLink } from "@/shared/components/dashboard/button";
 import {
   Card,
   Grid,
@@ -17,6 +16,7 @@ import {
   SideGrid,
 } from "@/shared/components/dashboard/card";
 import { MetricCard } from "@/shared/components/dashboard/metric-card";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.overview.off;
 
@@ -31,9 +31,9 @@ export function OffBar({ off }: { off: VenueOff }) {
         <b className="text-volt">{copy.bar}</b> {copy.barBody}{" "}
         <b className="text-volt">{copy.barAsks(off.asks)}</b> {copy.barEnd}
       </span>
-      <ButtonLink variant="volt" size="sm" href={venueRoutes.billing}>
+      <SectionLink variant="volt" size="sm" href={venueRoutes.billing}>
         {copy.restart}
-      </ButtonLink>
+      </SectionLink>
     </div>
   );
 }
@@ -53,13 +53,13 @@ export function OffOverview({ off }: { off: VenueOff }) {
           <p className="m-0 max-w-[60ch] text-muted">
             {copy.body(off.pinRemovedOn)}
           </p>
-          <ButtonLink
+          <SectionLink
             variant="primary"
             href={venueRoutes.billing}
             className="max-sm:hidden"
           >
             {copy.restart}
-          </ButtonLink>
+          </SectionLink>
         </div>
         <Overline className="text-xs">{copy.missing}</Overline>
         <Grid columns={3} className="gap-3">

@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { userMessage } from "@/shared/lib/api-client";
 
 import { content } from "../content";
+import { isRefused } from "../services/api.provider";
 import { useToast } from "@/shared/components/dashboard/toast";
 
 /**
@@ -27,7 +28,10 @@ export function useAction() {
         if (success) toast(success);
         return true;
       } catch (error) {
-        toast(userMessage(error, content.common.actionFailed));
+        // A refusal is already on screen (RoleWatch).
+        if (!isRefused(error)) {
+          toast(userMessage(error, content.common.actionFailed));
+        }
         return false;
       } finally {
         running.current = false;

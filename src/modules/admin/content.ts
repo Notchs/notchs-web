@@ -101,7 +101,7 @@ export const systemSections: readonly AdminSection<SystemSectionKey>[] = [
     label: "Roles editor",
     href: adminRoutes.roles,
     description:
-      "What each role can see and do. A change works from each person’s next click.",
+      "What each role can see and do, in this panel and on the venue site. A change works from the next click.",
     module: null,
   },
   {
@@ -618,6 +618,7 @@ export const adminContent = {
       { value: "application.", label: "Applications" },
       { value: "venue.", label: "Venues" },
       { value: "venue_member.", label: "Venue logins" },
+      { value: "venue_role.", label: "Venue roles" },
       { value: "counter.", label: "Counter phones" },
       { value: "customer.", label: "Customers" },
       { value: "claim.", label: "Claims" },
@@ -685,6 +686,7 @@ export const adminContent = {
       "venue.status_changed": "Venue status changed",
       "venue.rewards_requested": "Rewards requested",
       "venue.rewards_switched": "Rewards switched on/off",
+      "venue_role.permissions_changed": "Venue role’s permissions changed",
       "venue_member.created": "Venue login created",
       "venue_member.link_sent": "Venue login link sent",
       "venue_member.email_changed": "Venue login email fixed",
@@ -775,6 +777,10 @@ export const adminContent = {
   roles: {
     role: "Role",
     people: (count: number) => `${count} ${count === 1 ? "person" : "people"}`,
+    venues: (count: number) => `${count} ${count === 1 ? "venue" : "venues"}`,
+    /** The dropdown's two groups. */
+    teamGroup: "Notchs team",
+    venueGroup: "Venue",
     option: (name: string, people: string) => `${name} · ${people}`,
     needNew: "Need a new role? Ask a developer.",
     module: "Module",
@@ -789,10 +795,14 @@ export const adminContent = {
     none: "–",
     notAvailable: "Not available",
     locked: "Admin always has everything and can’t be changed.",
+    alwaysOn: "Always allowed, so venues can always reach their login.",
     save: "Save",
     saving: "Saving…",
     unsaved: "You have unsaved changes.",
     saved: "Saved. Works from their next click.",
+    savedVenues: "Saved for every venue.",
+    confirmVenues:
+      "This changes what every venue can do, from their next click. Continue?",
     leave: "You have unsaved changes. Leave without saving them?",
     errors: {
       locked: "Admin can’t be changed.",

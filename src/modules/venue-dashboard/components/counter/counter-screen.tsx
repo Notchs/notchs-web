@@ -8,6 +8,7 @@ import { cn } from "@/shared/lib/cn";
 
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
+import { useCan } from "../../hooks/use-can";
 import { useSession } from "../../hooks/use-session";
 import { useToast } from "@/shared/components/dashboard/toast";
 import { useCounter } from "../../hooks/use-venue-data";
@@ -18,7 +19,7 @@ import { venueData } from "../../services/venue-data.service";
 import type { CounterResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge, KeyValues } from "@/shared/components/dashboard/badges";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/dashboard/button";
 import {
   Card,
   Overline,
@@ -31,6 +32,7 @@ import { QueryBoundary } from "../ui/query-boundary";
 import { Banner, EmptyState } from "@/shared/components/dashboard/states";
 import { CounterPreview } from "./counter-preview";
 import { CounterTabs } from "./counter-tabs";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.counter;
 
@@ -129,6 +131,7 @@ function CounterBody({
   onChanged: () => void;
 }) {
   const session = useSession().data?.session;
+  const can = useCan();
   const toast = useToast();
   const { run, isBusy } = useAction();
   const [dialog, setDialog] = useState<"pair" | "remove" | null>(null);
@@ -137,7 +140,7 @@ function CounterBody({
   const { device, checklist } = data;
   const close = () => setDialog(null);
 
-  const pairModal = dialog === "pair" && (
+  const pairModal = dialog === "pair" && can("counter_phone", "create") && (
     <PairModal
       onClose={close}
       onPaired={() => {
@@ -151,14 +154,16 @@ function CounterBody({
     return (
       <>
         <EmptyState icon="phone" title={copy.noneTitle} body={copy.noneBody}>
-          <Button
-            variant="primary"
-            size="lg"
-            iconRight="arrowR"
-            onClick={() => setDialog("pair")}
-          >
-            {copy.pairCta}
-          </Button>
+          {can("counter_phone", "create") && (
+            <Button
+              variant="primary"
+              size="lg"
+              iconRight="arrowR"
+              onClick={() => setDialog("pair")}
+            >
+              {copy.pairCta}
+            </Button>
+          )}
         </EmptyState>
         {pairModal}
       </>
@@ -207,7 +212,7 @@ function CounterBody({
           <Card className="gap-4">
             <div className="flex flex-wrap items-center gap-3">
               <Icon name="phone" size={24} />
-              {renaming ? (
+              {renaming && can("counter_phone", "edit") ? (
                 <>
                   <input
                     aria-label={copy.nameLabel}
@@ -233,14 +238,16 @@ function CounterBody({
                   <h2 className="m-0 min-w-0 flex-1 font-display text-xl">
                     {device.name}
                   </h2>
-                  <Button
-                    variant="text"
-                    size="sm"
-                    icon="edit"
-                    onClick={() => setRenaming(true)}
-                  >
-                    {copy.rename}
-                  </Button>
+                  {can("counter_phone", "edit") && (
+                    <Button
+                      variant="text"
+                      size="sm"
+                      icon="edit"
+                      onClick={() => setRenaming(true)}
+                    >
+                      {copy.rename}
+                    </Button>
+                  )}
                 </>
               )}
               <Badge tone={offline ? "warn" : "soft"}>
@@ -263,11 +270,15 @@ function CounterBody({
                   ),
                   mono: true,
                 },
-                {
-                  label: details.lastVisit,
-                  value: formatTime(device.lastVerifiedVisit),
-                  mono: true,
-                },
+                ...(device.lastVerifiedVisit === null
+                  ? []
+                  : [
+                      {
+                        label: details.lastVisit,
+                        value: formatTime(device.lastVerifiedVisit),
+                        mono: true,
+                      },
+                    ]),
                 {
                   label: details.battery,
                   value:
@@ -288,21 +299,25 @@ function CounterBody({
               ]}
             />
             <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                icon="refresh"
-                onClick={() => setDialog("pair")}
-              >
-                {copy.pairNew}
-              </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                icon="trash"
-                onClick={() => setDialog("remove")}
-              >
-                {copy.removePhone}
-              </Button>
+              {can("counter_phone", "create") && (
+                <Button
+                  size="sm"
+                  icon="refresh"
+                  onClick={() => setDialog("pair")}
+                >
+                  {copy.pairNew}
+                </Button>
+              )}
+              {can("counter_phone", "delete") && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  icon="trash"
+                  onClick={() => setDialog("remove")}
+                >
+                  {copy.removePhone}
+                </Button>
+              )}
             </div>
           </Card>
           <Card className="gap-2">
@@ -331,9 +346,9 @@ function CounterBody({
                     {copy.checklist[item.key]}
                   </span>
                   {!item.done && (
-                    <ButtonLink variant="text" href={venueRoutes.counterSigns}>
+                    <SectionLink variant="text" href={venueRoutes.counterSigns}>
                       {copy.getSigns}
-                    </ButtonLink>
+                    </SectionLink>
                   )}
                 </div>
               ))}
@@ -371,17 +386,17 @@ function CounterBody({
           <span className="font-mono text-xs text-muted uppercase">
             {copy.screenCaption(data.rotationSeconds)}
           </span>
-          <ButtonLink
+          <SectionLink
             variant="text"
             iconRight="arrowR"
             href={venueRoutes.counterSigns}
           >
             {copy.signsLink}
-          </ButtonLink>
+          </SectionLink>
         </div>
       </SideGrid>
       {pairModal}
-      {dialog === "remove" && (
+      {dialog === "remove" && can("counter_phone", "delete") && (
         <Modal
           title={copy.removeTitle(device.name)}
           icon="alert"

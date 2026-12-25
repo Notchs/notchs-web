@@ -1,4 +1,6 @@
-import type { PermissionAction, PermissionModule } from "./api";
+import type { PermissionAction } from "@/shared/types/permissions";
+
+import type { PermissionModule } from "./api";
 
 /** The API's name for a tick, e.g. "venues.edit". */
 export const tickKey = (module: string, action: PermissionAction) =>

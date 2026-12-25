@@ -7,7 +7,12 @@ import { ToastProvider } from "@/shared/components/dashboard/toast";
 import { ApiError } from "@/shared/lib/api-client";
 
 import { adminContent } from "../content";
-import { adminApi, type AdminRole, type PermissionModule } from "../lib/api";
+import {
+  adminApi,
+  type AdminRole,
+  type PermissionModule,
+  type VenueRole,
+} from "../lib/api";
 import { AdminRoles } from "./admin-roles";
 
 const copy = adminContent.roles;
@@ -17,6 +22,7 @@ const modules: PermissionModule[] = [
   {
     module: "venues",
     label: "Venues",
+    always_on: false,
     actions: [
       { action: "view", description: "See venues" },
       { action: "edit", description: "Fix a venue" },
@@ -25,6 +31,7 @@ const modules: PermissionModule[] = [
   {
     module: "test_new",
     label: "Test module",
+    always_on: false,
     actions: [
       { action: "view", description: "See it" },
       { action: "create", description: "Add it" },
@@ -55,11 +62,41 @@ const support = role({
   permissions: [],
 });
 
+/** Test data only: the venue site's modules, and its one role. */
+const venueModules: PermissionModule[] = [
+  {
+    module: "rewards",
+    label: "Rewards",
+    always_on: false,
+    actions: [
+      { action: "view", description: "See rewards" },
+      { action: "create", description: "Suggest a reward" },
+    ],
+  },
+  {
+    module: "account",
+    label: "Account",
+    always_on: true,
+    actions: [
+      { action: "view", description: "See their login" },
+      { action: "edit", description: "Change their password" },
+    ],
+  },
+];
+const owner: VenueRole = {
+  role: "owner",
+  name: "Venue owner",
+  member_count: 42,
+  permissions: [],
+};
+
 let save: ReturnType<typeof vi.fn>;
 let confirm: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   vi.spyOn(adminApi, "permissions").mockResolvedValue(modules);
   vi.spyOn(adminApi, "roles").mockResolvedValue([admin, role({}), support]);
+  vi.spyOn(adminApi, "venuePermissions").mockResolvedValue(venueModules);
+  vi.spyOn(adminApi, "venueRoles").mockResolvedValue([owner]);
   save = vi.fn(async (code: string, permissions: string[]) =>
     role({ admin_role_code: code, permissions }),
   );
@@ -94,13 +131,14 @@ const refuse = (status: number, code: string) =>
 describe("the grid", () => {
   it("opens on the first role that can change, with its ticks", async () => {
     await open();
-    expect(picker().value).toBe("ROL-TEST0002");
+    expect(picker().value).toBe("team:ROL-TEST0002");
     expect(
       [...picker().options].map((option) => option.textContent),
     ).toEqual([
       "Admin · 1 person",
       "Reviewer · 3 people",
       "Support · 0 people",
+      "Venue owner · 42 venues",
     ]);
     expect(screen.getByText(copy.needNew)).toBeTruthy();
     expect(box("Venues", "View").checked).toBe(true);
@@ -118,7 +156,7 @@ describe("the grid", () => {
 
   it("shows Admin with everything ticked and nothing to change", async () => {
     await open();
-    await userEvent.selectOptions(picker(), "ROL-TEST0001");
+    await userEvent.selectOptions(picker(), "team:ROL-TEST0001");
     for (const tick of screen.getAllByRole<HTMLInputElement>("checkbox"))
       expect([tick.checked, tick.disabled]).toEqual([true, true]);
     expect(screen.getByText(copy.locked)).toBeTruthy();
@@ -197,7 +235,7 @@ describe("saving", () => {
     await press("Venues", "Edit");
     vi.mocked(adminApi.roles).mockResolvedValue([admin, support]);
     await userEvent.click(saveButton());
-    await waitFor(() => expect(picker().value).toBe("ROL-TEST0003"));
+    await waitFor(() => expect(picker().value).toBe("team:ROL-TEST0003"));
     expect(screen.getByText(copy.errors.notFound)).toBeTruthy();
     expect(screen.queryByRole("option", { name: /Reviewer/ })).toBeNull();
     expect(saveButton().disabled).toBe(true);
@@ -208,14 +246,14 @@ describe("unsaved changes", () => {
   it("asks before another role, and stays when the answer is no", async () => {
     await open();
     await press("Venues", "Edit");
-    await userEvent.selectOptions(picker(), "ROL-TEST0003");
+    await userEvent.selectOptions(picker(), "team:ROL-TEST0003");
     expect(confirm).toHaveBeenCalledExactlyOnceWith(copy.leave);
-    expect(picker().value).toBe("ROL-TEST0002");
+    expect(picker().value).toBe("team:ROL-TEST0002");
     expect(box("Venues", "Edit").checked).toBe(true);
 
     confirm.mockReturnValue(true);
-    await userEvent.selectOptions(picker(), "ROL-TEST0003");
-    expect(picker().value).toBe("ROL-TEST0003");
+    await userEvent.selectOptions(picker(), "team:ROL-TEST0003");
+    expect(picker().value).toBe("team:ROL-TEST0003");
     expect(box("Venues", "Edit").checked).toBe(false);
   });
 
@@ -238,5 +276,81 @@ describe("unsaved changes", () => {
 
     await press("Venues", "Edit");
     expect(closes()).toBe(true);
+  });
+});
+
+describe("venue roles", () => {
+  const saveVenue = vi.fn<typeof adminApi.saveVenueRolePermissions>();
+  beforeEach(() => {
+    saveVenue.mockReset();
+    saveVenue.mockImplementation(async (_role, permissions) => ({
+        ...owner,
+        permissions,
+      }));
+    vi.spyOn(adminApi, "saveVenueRolePermissions").mockImplementation(
+      saveVenue,
+    );
+  });
+  async function openOwner() {
+    await open();
+    await userEvent.selectOptions(picker(), "Venue owner · 42 venues");
+  }
+
+  it("are a group of their own, with the venue site's modules", async () => {
+    await openOwner();
+    expect(
+      [...picker().querySelectorAll("optgroup")].map(({ label }) => label),
+    ).toEqual([copy.teamGroup, copy.venueGroup]);
+    expect(screen.queryByText("Venues")).toBeNull();
+    expect(box("Rewards", "Create").checked).toBe(false);
+    for (const name of ["View", "Edit"]) {
+      const { checked, disabled } = box("Account", name);
+      expect([checked, disabled]).toEqual([true, true]);
+    }
+    expect(screen.getByText(copy.alwaysOn)).toBeTruthy();
+    expect(screen.queryByText(copy.needNew)).toBeNull();
+  });
+
+  it("asks before changing every venue, and never sends always-on", async () => {
+    vi.mocked(adminApi.venueRoles).mockResolvedValue([
+      { ...owner, permissions: ["account.view"] },
+    ]);
+    await openOwner();
+    await press("Rewards", "Create");
+    await userEvent.click(saveButton());
+    expect(confirm).toHaveBeenCalledExactlyOnceWith(copy.confirmVenues);
+    expect(saveVenue).not.toHaveBeenCalled();
+    expect(box("Rewards", "Create").checked).toBe(true);
+
+    confirm.mockReturnValue(true);
+    await userEvent.click(saveButton());
+    expect(saveVenue).toHaveBeenCalledExactlyOnceWith("owner", [
+      "rewards.create",
+      "rewards.view",
+    ]);
+    expect(save).not.toHaveBeenCalled();
+    expect(await screen.findByText(copy.savedVenues)).toBeTruthy();
+    expect(saveButton().disabled).toBe(true);
+  });
+
+  it("says when the list changed, and reloads when the role is gone", async () => {
+    confirm.mockReturnValue(true);
+    saveVenue.mockRejectedValueOnce(
+      new ApiError(422, "venue_roles.permission_unknown", "API words"),
+    );
+    await openOwner();
+    await press("Rewards", "View");
+    await userEvent.click(saveButton());
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      copy.errors.permissionUnknown,
+    );
+
+    saveVenue.mockRejectedValueOnce(
+      new ApiError(404, "venue_roles.not_found", "API words"),
+    );
+    vi.mocked(adminApi.venueRoles).mockResolvedValue([]);
+    await userEvent.click(saveButton());
+    await waitFor(() => expect(picker().value).toBe("team:ROL-TEST0002"));
+    expect(screen.queryByRole("option", { name: /Venue owner/ })).toBeNull();
   });
 });

@@ -3,11 +3,12 @@
 import { venueRoutes } from "@/config/routes";
 
 import { content } from "../../content";
+import { useCanOpen } from "../../hooks/use-can";
 import { useSession } from "../../hooks/use-session";
 import { formatNumber, formatRupees } from "../../lib/format";
-import { ButtonLink } from "@/shared/components/dashboard/button";
 import { GuardedLink } from "../ui/guarded-link";
 import { Icon } from "@/shared/components/dashboard/icon";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.shell.trial;
 
@@ -28,9 +29,9 @@ export function TrialBar() {
         {copy.about} <b className="text-volt">{formatRupees(soFar.sales)}</b>{" "}
         {copy.inSales}
       </span>
-      <ButtonLink variant="volt" size="sm" href={venueRoutes.billing}>
+      <SectionLink variant="volt" size="sm" href={venueRoutes.billing}>
         {copy.choose}
-      </ButtonLink>
+      </SectionLink>
     </div>
   );
 }
@@ -38,7 +39,8 @@ export function TrialBar() {
 /** The same on phones, as a link card. */
 export function TrialCard() {
   const trial = useSession().data?.account?.trial;
-  if (!trial) return null;
+  const canOpen = useCanOpen();
+  if (!trial || !canOpen(venueRoutes.billing)) return null;
   return (
     <GuardedLink
       href={venueRoutes.billing}
