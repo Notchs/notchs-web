@@ -13,6 +13,9 @@ if (!HTMLDialogElement.prototype.showModal) {
   };
 }
 
+// Nor popovers.
+HTMLElement.prototype.showPopover ??= function showPopover() {};
+
 // Nor does it measure anything, so charts keep their first width.
 globalThis.ResizeObserver ??= class {
   observe() {}
