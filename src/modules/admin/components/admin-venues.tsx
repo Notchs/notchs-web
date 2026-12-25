@@ -18,6 +18,7 @@ import {
   Td,
   formatDateTime,
 } from "./admin-ui";
+import { HistoryLink } from "./history-link";
 import { useAdminAction } from "./use-admin-action";
 
 const copy = adminContent.venues;
@@ -88,7 +89,8 @@ export function AdminVenues() {
                   <b className="block">{venue.name}</b>
                   <span className="font-mono text-xs text-muted">
                     {venue.venue_code}
-                  </span>
+                  </span>{" "}
+                  <HistoryLink about={venue.venue_code} />
                 </Td>
                 <Td>
                   {copy.category[venue.category] ?? venue.category}
