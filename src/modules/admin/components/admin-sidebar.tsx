@@ -11,7 +11,7 @@ import { cn } from "@/shared/lib/cn";
 
 import { adminContent } from "../content";
 import { AdminNav } from "./admin-nav";
-import { AdminThemeSwitch } from "./admin-theme";
+import { AdminProfileMenu } from "./admin-profile-menu";
 
 function AdminBrand({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -41,7 +41,8 @@ export function AdminSidebar() {
     <aside className="sticky top-0 z-40 border-b border-line bg-background lg:flex lg:h-svh lg:flex-col lg:border-r lg:border-b-0">
       <div className="flex h-16 items-center justify-between gap-3 px-gutter lg:h-20 lg:px-5">
         <AdminBrand onNavigate={closeMenu} />
-        <div className="flex items-center lg:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
+          <AdminProfileMenu onOpen={closeMenu} />
           <button
             type="button"
             aria-expanded={menuOpen}
@@ -69,9 +70,8 @@ export function AdminSidebar() {
         )}
       >
         <div className="overflow-hidden">
-          <div className="grid gap-4 px-gutter pb-4">
+          <div className="px-gutter pb-4">
             <AdminNav onNavigate={closeMenu} />
-            <AdminThemeSwitch />
           </div>
         </div>
       </div>
@@ -79,11 +79,8 @@ export function AdminSidebar() {
       {/* Desktop column. */}
       <div className="hidden flex-1 flex-col px-3 pb-4 lg:flex">
         <AdminNav />
-        <div className="mt-auto grid gap-3 border-t border-line pt-4">
-          <AdminThemeSwitch />
-          <p className="px-3 text-sm text-muted">
-            {siteConfig.name} {adminContent.badge}
-          </p>
+        <div className="mt-auto flex min-h-15 items-center border-t border-line px-3 pt-4 text-sm text-muted">
+          {siteConfig.name} {adminContent.badge}
         </div>
       </div>
     </aside>

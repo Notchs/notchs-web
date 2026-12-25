@@ -14,6 +14,7 @@ import {
   AdminGate,
   AdminLogin,
   AdminNotchs,
+  AdminProfile,
   AdminRewards,
   AdminSetPassword,
   AdminSettings,
@@ -111,6 +112,7 @@ describe("each admin page asks the API only for what it shows", () => {
     ["claims", AdminClaims, ["GET /admin/claims"]],
     ["customers", AdminCustomers, ["GET /admin/customers"]],
     ["Notchs", AdminNotchs, ["GET /admin/notchs"]],
+    ["my profile", AdminProfile, []],
     ["venues", AdminVenues, ["GET /admin/venues"]],
     [
       "one venue",
