@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 
 export type AdminSectionKey = Exclude<
   keyof typeof adminRoutes,
-  "login" | "setPassword"
+  "profile" | "login" | "setPassword"
 >;
 
 type AdminSection = {
@@ -88,8 +88,20 @@ export const adminContent = {
   home: `${siteConfig.name} admin home`,
   nav: "Admin",
   menu: "Menu",
+  profile: {
+    title: "My profile",
+    description: "Your details and how the panel looks to you.",
+    name: "Name",
+    email: "Email",
+    role: "Role",
+    open: (name: string) => `Account: ${name}`,
+    view: "View profile",
+    logOut: "Log out",
+    loggingOut: "Logging out…",
+  },
   theme: {
     label: "Theme",
+    help: "Device follows your phone’s or computer’s setting. Your choice is remembered on this browser.",
     options: [
       { value: "device", label: "Device" },
       { value: "light", label: "Light" },
@@ -742,4 +754,8 @@ export const adminSectionMetadata = (key: AdminSectionKey): Metadata => ({
 
 export const adminVenueMetadata: Metadata = {
   title: { absolute: `Venue · ${adminTitle}` },
+};
+
+export const adminProfileMetadata: Metadata = {
+  title: { absolute: `${adminContent.profile.title} · ${adminTitle}` },
 };
