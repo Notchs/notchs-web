@@ -118,3 +118,7 @@ export const adminRoutes = {
   login: `${adminBase}/login`,
   setPassword: `${adminBase}/set-password`,
 } as const;
+
+/** One venue's admin page, by its VEN-... code. */
+export const adminVenueRoute = (code: string) =>
+  `${adminRoutes.venues}/${encodeURIComponent(code)}`;

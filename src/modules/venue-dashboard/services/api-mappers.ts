@@ -1,5 +1,15 @@
+import {
+  DEFAULT_CLOSES,
+  DEFAULT_OPENS,
+  instagramHandle,
+  WEEK,
+} from "@/shared/lib/venue-profile";
+import type {
+  ApiVenueProfile,
+  OpeningHours,
+} from "@/shared/types/venue-profile";
+
 import { stateOfCity } from "../lib/locations";
-import { instagramHandle } from "../lib/venue-profile";
 import type {
   BillingResponse,
   CohortRow,
@@ -424,32 +434,6 @@ export function toCounter(
 
 /* ---------- The owner's own place (notchs-api `venues/profile.py`) ---------- */
 
-export type ApiVenueProfile = {
-  venue_code: string;
-  name: string;
-  category: string;
-  category_name: string;
-  scan_code: string;
-  status: string;
-  city: string;
-  area_id: string | null;
-  area: string | null;
-  address: string | null;
-  landmark: string | null;
-  /** The one-line tagline. */
-  tagline: string | null;
-  full_description: string | null;
-  menu_url: string | null;
-  website_url: string | null;
-  instagram_handle: string | null;
-  contact_phone: string | null;
-  amenities: string[];
-  visible_on_discover: boolean;
-  opening_hours: Record<string, [string, string][]> | null;
-  area_options: { id: string; name: string }[];
-  amenity_options: string[];
-};
-
 export type ApiVenueBilling = {
   amount_due_paise: number;
   free_months: number;
@@ -469,11 +453,6 @@ export const CATEGORY_LABELS: Record<string, string> = {
   theatre: "Theatre",
   other: "Other",
 };
-
-/** Monday first, as the screens show the week. */
-const WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
-const DEFAULT_OPENS = "09:00";
-const DEFAULT_CLOSES = "23:00";
 
 export function toVenueProfile(api: ApiVenueProfile): VenueProfileResponse {
   const hours: DayHours[] = WEEK.map((day) => {
@@ -532,7 +511,7 @@ export function toVenueProfileBody(
   profile: VenueProfile,
   areas: { id: string; name: string }[],
 ) {
-  const opening_hours: Record<string, [string, string][]> = {};
+  const opening_hours: OpeningHours = {};
   profile.hours.forEach((day, index) => {
     if (!day.closed) opening_hours[WEEK[index]] = [[day.opens, day.closes]];
   });

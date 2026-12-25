@@ -10,7 +10,7 @@ import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
 import { useDateRange } from "../../hooks/use-date-range";
 import { useLogOut } from "../../hooks/use-log-out";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { useSettings } from "../../hooks/use-venue-data";
 import { useSession } from "../../hooks/use-session";
 import { copyText } from "../../lib/browser-actions";

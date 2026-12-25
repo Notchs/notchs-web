@@ -4,16 +4,13 @@ import type { ReactNode } from "react";
 
 import { venueRoutes } from "@/config/routes";
 import { cn } from "@/shared/lib/cn";
+import { instagramHandle } from "@/shared/lib/venue-profile";
 
 import { content, pageTitles } from "../../content";
 import { useLogOut } from "../../hooks/use-log-out";
 import { useBilling } from "../../hooks/use-venue-data";
 import { useVenueDraft } from "../../hooks/use-venue-draft";
-import {
-  instagramHandle,
-  openDays,
-  openingTimes,
-} from "../../lib/venue-profile";
+import { openDays, openingTimes } from "../../lib/venue-profile";
 import type { PublicStats, VenueProfile } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";

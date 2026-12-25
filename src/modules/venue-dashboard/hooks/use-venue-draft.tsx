@@ -19,7 +19,7 @@ import { content } from "../content";
 import { profileErrors, type ProfileField } from "../lib/venue-profile";
 import { venueData } from "../services/venue-data.service";
 import type { PublicStats, VenueProfile, VenueProfileResponse } from "../types";
-import { useToast } from "./use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { useVenueQuery } from "./use-venue-query";
 
 const EDITOR_PATHS: readonly string[] = [

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -13,6 +12,7 @@ import {
 
 import { routes } from "@/config/routes";
 import { ApiError } from "@/shared/lib/api-client";
+import { useSessionEnd } from "@/shared/lib/use-session-end";
 
 import { SessionCheck } from "../components/shell/session-check";
 import { venueData } from "../services/venue-data.service";
@@ -30,11 +30,14 @@ const SessionContext = createContext<SessionState | null>(null);
 
 /**
  * Nothing of the dashboard is drawn, not even its menu, until the API says
- * who is logged in. Someone who isn't goes to the login page. The server
- * can't decide this: the cookie that renews a login only goes to the API.
+ * who is logged in. Someone who isn't, or whose login ends while the page is
+ * open, goes to the login page. The server can't decide this: the cookie that renews a login only goes to the API.
  */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const router = useRouter();
+  const ended = useSessionEnd("venue", {
+    login: routes.venueLogin,
+    home: routes.venueHome,
+  });
   const { data, error, refresh } = useVenueQuery(venueData.getSession);
   const loggedOut = error instanceof ApiError && error.status === 401;
   // Once open it stays open while the session is read again in the background.
@@ -42,10 +45,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [isClosed, setIsClosed] = useState(false);
   if (data && !isOpen) setIsOpen(true);
   if (loggedOut && isOpen) setIsOpen(false);
-
-  useEffect(() => {
-    if (loggedOut) router.replace(routes.venueLogin);
-  }, [loggedOut, router]);
 
   // The Back button can bring this page back as it was left: ask again.
   useEffect(() => {
@@ -63,7 +62,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [data, refresh, close],
   );
 
-  if (!isOpen || isClosed) {
+  if (!isOpen || isClosed || ended) {
     return (
       <SessionCheck
         onRetry={error && !loggedOut && !isClosed ? refresh : undefined}

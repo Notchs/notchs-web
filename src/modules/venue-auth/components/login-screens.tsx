@@ -10,6 +10,7 @@ import {
   AuthInput,
   AuthPasswordInput,
   AuthTextButton,
+  SessionEndedNotice,
 } from "@/shared/components/auth";
 import { MailIcon } from "@/shared/components/icons";
 import { useTurnstile } from "@/shared/components/turnstile";
@@ -73,6 +74,7 @@ export function LoginForm({
   return (
     <>
       <AuthHeader title={copy.title} compact />
+      <SessionEndedNotice />
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         <AuthInput
           label={flowContent.emailLabel}
