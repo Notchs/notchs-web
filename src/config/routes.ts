@@ -122,3 +122,7 @@ export const adminRoutes = {
 /** One venue's admin page, by its VEN-... code. */
 export const adminVenueRoute = (code: string) =>
   `${adminRoutes.venues}/${encodeURIComponent(code)}`;
+
+/** The admin Customers list, searched by handle. */
+export const adminCustomerSearchRoute = (handle: string) =>
+  `${adminRoutes.customers}?q=${encodeURIComponent(handle)}`;

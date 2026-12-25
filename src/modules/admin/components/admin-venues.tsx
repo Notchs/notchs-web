@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 
 import { adminVenueRoute } from "@/config/routes";
+import { cn } from "@/shared/lib/cn";
 
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminVenue } from "../lib/api";
@@ -25,6 +26,11 @@ import { useAdminAction } from "./use-admin-action";
 import { VenueStatusPill } from "./venue-status-pill";
 
 const copy = adminContent.venues;
+
+/** A confused counter or someone trying codes; a few scans say nothing yet. */
+const manyRefused = (venue: AdminVenue) =>
+  venue.scans_last_7_days >= 10 &&
+  venue.refused_scans_last_7_days * 3 > venue.scans_last_7_days;
 
 export function AdminVenues() {
   const { label, description } = adminSectionByKey("venues");
@@ -122,6 +128,17 @@ export function AdminVenues() {
                 </Td>
                 <Td className="tabular-nums">
                   {venue.notchs_last_7_days} / {venue.total_notchs}
+                </Td>
+                <Td className="whitespace-nowrap tabular-nums">
+                  {venue.scans_last_7_days}
+                  {" · "}
+                  <span
+                    className={cn(
+                      manyRefused(venue) && "font-semibold text-unnotched",
+                    )}
+                  >
+                    {copy.refused(venue.refused_scans_last_7_days)}
+                  </span>
                 </Td>
                 <Td>{formatDateTime(venue.joined_at)}</Td>
                 <Td>
