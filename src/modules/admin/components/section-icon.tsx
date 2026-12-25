@@ -6,6 +6,7 @@ import {
   EyeIcon,
   GiftIcon,
   MailIcon,
+  ReplayIcon,
   SettingsIcon,
   UsersIcon,
   VenueIcon,
@@ -21,6 +22,7 @@ const icons: Record<AdminSectionKey, ComponentType<ComponentProps<"svg">>> = {
   venues: VenueIcon,
   customers: UsersIcon,
   notchs: NotchGlyph,
+  auditLog: ReplayIcon,
   settings: SettingsIcon,
 };
 

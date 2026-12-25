@@ -112,6 +112,8 @@ export const adminRoutes = {
   venues: `${adminBase}/venues`,
   customers: `${adminBase}/customers`,
   notchs: `${adminBase}/notchs`,
+  /** Admins only; reviewers get no link and no access. */
+  auditLog: `${adminBase}/audit-log`,
   settings: `${adminBase}/settings`,
   login: `${adminBase}/login`,
   setPassword: `${adminBase}/set-password`,

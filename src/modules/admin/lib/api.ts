@@ -174,6 +174,27 @@ export type SystemStatus = {
   admin_app_url: string;
 };
 
+/**
+ * One entry of the audit log (notchs-api `audit`). People appear by code or
+ * @handle, never by phone number or email.
+ */
+export type AuditLogEntry = {
+  at: string;
+  action: string;
+  actor: {
+    /** admin, venue_member, user (a customer), device, system or public. */
+    type: string;
+    ref: string | null;
+    name: string | null;
+  };
+  entity_type: string;
+  entity_ref: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  ip_address: string | null;
+  request_id: string | null;
+};
+
 export type Option = { value: string; label: string };
 
 type Query = Record<string, string | number | undefined>;
@@ -273,6 +294,9 @@ export const adminApi = {
     send(`/admin/venues/${encodeURIComponent(code)}/rewards`, "PATCH", {
       rewards_enabled: enabled,
     }),
+  /** Admins only (403 for reviewers). Newest first. */
+  auditLogs: (query: Query) =>
+    get<Paginated<AuditLogEntry>>("/admin/audit-logs", query),
   system: () => get<SystemStatus>("/admin/system"),
   /** Resolves to the API's message; a refusal throws with the provider's reason. */
   sendTestEmail: async () =>

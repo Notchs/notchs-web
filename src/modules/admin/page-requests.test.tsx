@@ -6,6 +6,7 @@ import { fakeApi, settled } from "@/test/fake-api";
 
 import {
   AdminApplications,
+  AdminAuditLog,
   AdminClaims,
   AdminCustomers,
   AdminDashboard,
@@ -72,6 +73,7 @@ const answers = (role = "admin", applications: unknown[] = []) => ({
   "/admin/venues": page(),
   "/admin/rewards": page(),
   "/admin/rewards/access-requests": page(),
+  "/admin/audit-logs": page(),
   "/admin/users": [],
   "/dropdowns/areas": [],
 });
@@ -102,6 +104,7 @@ describe("each admin page asks the API only for what it shows", () => {
   it.each<[string, ComponentType, string[]]>([
     ["overview", AdminDashboard, ["GET /admin/overview"]],
     ["applications", AdminApplications, [LIST]],
+    ["audit log", AdminAuditLog, ["GET /admin/audit-logs"]],
     ["claims", AdminClaims, ["GET /admin/claims"]],
     ["customers", AdminCustomers, ["GET /admin/customers"]],
     ["Notchs", AdminNotchs, ["GET /admin/notchs"]],
@@ -114,6 +117,10 @@ describe("each admin page asks the API only for what it shows", () => {
     ["settings", AdminSettings, ["GET /admin/system", "GET /admin/users"]],
   ])("%s", async (_name, Screen, expected) => {
     expect(await open(Screen, answers())).toEqual([...expected, ME].sort());
+  });
+
+  it("audit log: a reviewer's page asks for nothing", async () => {
+    expect(await open(AdminAuditLog, answers("reviewer"))).toEqual([ME]);
   });
 
   it.each([

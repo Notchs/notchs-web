@@ -18,6 +18,7 @@ import {
   Td,
   formatDateTime,
 } from "./admin-ui";
+import { HistoryLink } from "./history-link";
 import { useAdminAction } from "./use-admin-action";
 
 const copy = adminContent.customers;
@@ -93,7 +94,8 @@ export function AdminCustomers() {
                   <b className="block font-mono">{customer.handle}</b>
                   <span className="text-xs text-muted">
                     {customer.name ?? adminContent.emptyValue}
-                  </span>
+                  </span>{" "}
+                  <HistoryLink about={`@${customer.handle}`} />
                 </Td>
                 <Td className="font-mono">{customer.phone_last_4_digits}</Td>
                 <Td>{customer.city ?? adminContent.emptyValue}</Td>
