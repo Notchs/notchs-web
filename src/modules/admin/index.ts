@@ -1,3 +1,4 @@
+export { AdminAddress } from "./components/admin-address";
 export { AdminApplications } from "./components/admin-applications";
 export { AdminAuditLog } from "./components/admin-audit-log";
 export { AdminClaims } from "./components/admin-claims";
@@ -10,6 +11,11 @@ export { AdminRewards } from "./components/admin-rewards";
 export { AdminSectionPage } from "./components/admin-section-page";
 export { AdminSettings } from "./components/admin-settings";
 export { AdminShell } from "./components/admin-shell";
+export { AdminVenueDetailPage } from "./components/admin-venue-detail";
 export { AdminThemeMarker } from "./components/admin-theme";
 export { AdminVenues } from "./components/admin-venues";
-export { adminMetadata, adminSectionMetadata } from "./content";
+export {
+  adminMetadata,
+  adminSectionMetadata,
+  adminVenueMetadata,
+} from "./content";

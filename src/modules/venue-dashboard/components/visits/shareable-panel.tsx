@@ -4,7 +4,7 @@ import { useRef, type ReactNode } from "react";
 
 import { content } from "../../content";
 import { useAction } from "../../hooks/use-action";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import {
   copyText,
   downloadElementPng,

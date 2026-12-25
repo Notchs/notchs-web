@@ -200,6 +200,17 @@ export function SelectBox({
   );
 }
 
+/** A day with its year, e.g. "3 Dec 2026". */
+export const formatDate = (iso: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Kolkata",
+      })
+    : adminContent.emptyValue;
+
 export const formatDateTime = (iso: string | null) =>
   iso
     ? new Date(iso).toLocaleString("en-GB", {

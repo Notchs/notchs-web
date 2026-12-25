@@ -7,7 +7,7 @@ import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { downloadElementPng } from "../../lib/browser-actions";
 import { VENUE_DATA_MODE } from "../../services/config";
 import { VenuePage } from "../shell/venue-page";

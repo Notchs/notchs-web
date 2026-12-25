@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Link from "next/link";
+
+import { adminVenueRoute } from "@/config/routes";
 
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminVenue } from "../lib/api";
@@ -11,7 +14,6 @@ import {
   AdminButton,
   LoadState,
   Pager,
-  Pill,
   SearchBox,
   SelectBox,
   Table,
@@ -20,6 +22,7 @@ import {
 } from "./admin-ui";
 import { HistoryLink } from "./history-link";
 import { useAdminAction } from "./use-admin-action";
+import { VenueStatusPill } from "./venue-status-pill";
 
 const copy = adminContent.venues;
 
@@ -86,7 +89,13 @@ export function AdminVenues() {
             {data.items.map((venue) => (
               <tr key={venue.venue_code}>
                 <Td>
-                  <b className="block">{venue.name}</b>
+                  <Link
+                    href={adminVenueRoute(venue.venue_code)}
+                    prefetch={false}
+                    className="block font-bold underline underline-offset-2"
+                  >
+                    {venue.name}
+                  </Link>
                   <span className="font-mono text-xs text-muted">
                     {venue.venue_code}
                   </span>{" "}
@@ -99,17 +108,7 @@ export function AdminVenues() {
                   </span>
                 </Td>
                 <Td>
-                  <Pill
-                    tone={
-                      venue.status === "counter_live"
-                        ? "good"
-                        : venue.status === "closed" || venue.status === "paused"
-                          ? "warn"
-                          : "plain"
-                    }
-                  >
-                    {copy.statusLabel[venue.status] ?? venue.status}
-                  </Pill>
+                  <VenueStatusPill status={venue.status} />
                 </Td>
                 <Td>
                   {!venue.counter_paired

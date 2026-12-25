@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 
-import { AdminGate, AdminShell, AdminThemeMarker } from "@/modules/admin";
+import {
+  AdminAddress,
+  AdminGate,
+  AdminShell,
+  AdminThemeMarker,
+} from "@/modules/admin";
 
 export default function AdminPanelLayout({
   children,
@@ -9,6 +14,7 @@ export default function AdminPanelLayout({
 }) {
   return (
     <>
+      <AdminAddress />
       <AdminThemeMarker />
       <AdminGate>
         <AdminShell>{children}</AdminShell>

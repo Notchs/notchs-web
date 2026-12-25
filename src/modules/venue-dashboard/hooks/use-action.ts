@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { userMessage } from "@/shared/lib/api-client";
 
 import { content } from "../content";
-import { useToast } from "./use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 
 /**
  * Runs a write once at a time, so a double click can't send it twice, and

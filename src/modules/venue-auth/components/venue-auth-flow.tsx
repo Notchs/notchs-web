@@ -7,6 +7,7 @@ import { routes } from "@/config/routes";
 import { AuthFormPanel, AuthSuccess } from "@/shared/components/auth";
 import { ButtonLink } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/cn";
+import { leaveTo, nextAfterLogin } from "@/shared/lib/login-return";
 
 import { flowContent } from "../content";
 import { getVenueMe, type VenueMember } from "../lib/api";
@@ -44,7 +45,7 @@ const linkedScreens: Record<string, VenueAuthScreen> = {
  * Venue owner log in, password reset request and venue application,
  * as one page that swaps screens in place. `?view=apply` or `?view=forgot`
  * opens that screen first. A logged-in owner goes on to `dashboardHref`, or
- * sees the logged-in panel on builds without the dashboard.
+ * back to the page they were on when their login ended (`?next=`), or sees the logged-in panel on builds without the dashboard.
  */
 export function VenueAuthFlow({ dashboardHref }: { dashboardHref?: string }) {
   const view = useSearchParams().get("view");
@@ -88,7 +89,7 @@ export function VenueAuthFlow({ dashboardHref }: { dashboardHref?: string }) {
 
   useEffect(() => {
     if (screen === "loggedIn" && dashboardHref) {
-      window.location.replace(dashboardHref);
+      leaveTo(nextAfterLogin(dashboardHref));
     }
   }, [screen, dashboardHref]);
 

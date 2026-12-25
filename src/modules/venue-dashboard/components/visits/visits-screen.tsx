@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { content, pageTitles } from "../../content";
 import { usePagedRows } from "../../hooks/use-data-table";
 import { useVisits } from "../../hooks/use-venue-data";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { exportVisitsCsv } from "../../lib/exports";
 import { formatDay, formatNumber, formatTime } from "../../lib/format";
 import { signedPoints, visitKind } from "../../lib/visits";
