@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { routes } from "@/config/routes";
@@ -70,21 +70,21 @@ export function VenueAuthFlow({ dashboardHref }: { dashboardHref?: string }) {
     setMode(applying ? "apply" : "login");
   }, [applying, setMode]);
 
-  // Someone who is still logged in skips the form.
+  // Someone who is still logged in skips the log in form. Asked once, and only
+  // when that form shows: applying or resetting a password doesn't need it.
+  const askedWhoIsIn = useRef(false);
+  const onLogin = screen === "login";
   useEffect(() => {
-    let live = true;
+    if (!onLogin || askedWhoIsIn.current) return;
+    askedWhoIsIn.current = true;
     getVenueMe().then(
       (response) => {
-        if (!live) return;
         setMember(response.data);
         setScreen((current) => (current === "login" ? "loggedIn" : current));
       },
       () => {},
     );
-    return () => {
-      live = false;
-    };
-  }, []);
+  }, [onLogin]);
 
   useEffect(() => {
     if (screen === "loggedIn" && dashboardHref) {

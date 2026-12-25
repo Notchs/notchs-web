@@ -15,8 +15,9 @@ type QueryResult<T> = {
 /**
  * Loads data through a stable fetcher (wrap it in useCallback). A new fetcher
  * shows loading again; `refresh` updates quietly behind what's on screen.
+ * Null asks for nothing yet.
  */
-export function useVenueQuery<T>(fetcher: () => Promise<T>) {
+export function useVenueQuery<T>(fetcher: (() => Promise<T>) | null) {
   const version = useSyncExternalStore(
     subscribeDataVersion,
     getDataVersion,
@@ -26,6 +27,7 @@ export function useVenueQuery<T>(fetcher: () => Promise<T>) {
   const [result, setResult] = useState<QueryResult<T> | null>(null);
 
   useEffect(() => {
+    if (!fetcher) return;
     let current = true;
     fetcher().then(
       (data) => {

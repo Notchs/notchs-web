@@ -8,7 +8,7 @@ import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
 import { useSession } from "../../hooks/use-session";
 import { useRewards } from "../../hooks/use-venue-data";
-import { formatNumber, formatRupees } from "../../lib/format";
+import { formatNumber, formatRupees, formatWhen } from "../../lib/format";
 import { venueData } from "../../services/venue-data.service";
 import type { Reward, RewardsResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
@@ -43,7 +43,6 @@ export function RewardsScreen() {
 
   return (
     <VenuePage
-      example
       hiddenWhenOff
       title={pageTitles.rewards}
       scenarioPage="rewards"
@@ -102,7 +101,10 @@ export function RewardsScreen() {
               </SideGrid>
             </>
           ) : (
-            <NotAvailable />
+            <NotAvailable
+              requestedAt={data.accessRequestedAt}
+              onAsked={query.refresh}
+            />
           )
         }
       </QueryBoundary>
@@ -110,7 +112,13 @@ export function RewardsScreen() {
   );
 }
 
-function NotAvailable() {
+function NotAvailable({
+  requestedAt,
+  onAsked,
+}: {
+  requestedAt: string | null;
+  onAsked: () => void;
+}) {
   const { run, isBusy } = useAction();
   return (
     <UnavailableBox
@@ -118,15 +126,25 @@ function NotAvailable() {
       title={copy.unavailableTitle}
       body={copy.unavailableBody}
     >
-      <Button
-        variant="dark"
-        disabled={isBusy}
-        onClick={() =>
-          run(venueData.requestRewardsAccess, copy.earlyAccessDone)
-        }
-      >
-        {copy.earlyAccess}
-      </Button>
+      {requestedAt ? (
+        <p role="status" className="m-0 text-sm font-semibold">
+          {copy.accessRequested(formatWhen(requestedAt))}
+        </p>
+      ) : (
+        <Button
+          variant="dark"
+          disabled={isBusy}
+          onClick={async () => {
+            if (
+              await run(venueData.requestRewardsAccess, copy.earlyAccessDone)
+            ) {
+              onAsked();
+            }
+          }}
+        >
+          {copy.earlyAccess}
+        </Button>
+      )}
     </UnavailableBox>
   );
 }
@@ -135,7 +153,10 @@ function Rules({ data }: { data: RewardsResponse }) {
   const venue = useSession().data?.session.venueName ?? "";
   const rules = [
     { value: `+${data.rules.pointsPerVisit}`, text: copy.perVisit },
-    { value: copy.hours(data.rules.hoursBetween), text: copy.between },
+    {
+      value: copy.perDay(data.rules.visitsPerDay),
+      text: copy.perDayNote(data.rules.visitsPerDay),
+    },
     { value: copy.free, text: copy.freeNote(venue) },
   ];
   return (
@@ -223,15 +244,13 @@ function RewardCard({
   const { label, tone } = statusOf(reward);
   const isLive = reward.status === "live";
   const line = [
-    copy.line(
-      reward.points,
-      Math.ceil(reward.points / data.rules.pointsPerVisit),
-    ),
+    copy.line(reward.points, reward.visitsNeeded),
     isLive
-      ? reward.note
+      ? reward.switchedAt &&
+        copy.switched(reward.on, formatWhen(reward.switchedAt))
       : reward.status === "pending"
         ? reward.cost != null && copy.cost(formatRupees(reward.cost))
-        : copy.sent(reward.sentOn),
+        : copy.sent(formatWhen(reward.sentAt)),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -280,6 +299,9 @@ function RewardCard({
               {copy.costEach}
             </span>
           )}
+          {reward.dailyLimit != null && (
+            <span>{copy.limit(reward.dailyLimit)}</span>
+          )}
           <span>{reward.on ? copy.claimable : copy.hidden}</span>
         </div>
       )}
@@ -289,7 +311,7 @@ function RewardCard({
           aria-label={copy.progressLabel}
           className="m-0 flex list-none flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line p-0 pt-3 text-[13px]"
         >
-          {copy.progress(reward.sentOn).map((step, index) => (
+          {copy.progress(formatWhen(reward.sentAt)).map((step, index) => (
             <li
               key={step}
               className={cn(

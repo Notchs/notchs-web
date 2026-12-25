@@ -9,8 +9,6 @@ import { CloseIcon, MenuIcon } from "@/shared/components/icons";
 import { cn } from "@/shared/lib/cn";
 import { useDismiss } from "@/shared/lib/use-dismiss";
 
-import { ThemeToggle } from "./theme-toggle";
-
 export type TopBarLink = { label: string; href: string };
 
 /** Literal class names per breakpoint, so Tailwind sees each one. */
@@ -28,7 +26,7 @@ type TopBarProps = {
   navLabel?: string;
   /** Breakpoint from which the links sit in the bar. */
   linksFrom?: keyof typeof SHOW_FROM;
-  /** Shown after the theme toggle, e.g. the main button or account menu. */
+  /** Shown on the right, e.g. the main button or account menu. */
   actions?: ReactNode;
   /**
    * Below `linksFrom`, a Menu button opens the links in a panel. Leave off
@@ -53,7 +51,7 @@ const linkStyles =
 /**
  * The one top bar for every page (team pick 4.4): a single solid bar in the
  * page colour (Ink in dark mode, Paper in light) with a thin border and 16px
- * corners. Logo on the left; links, a divider, the theme toggle and actions
+ * corners. Logo on the left; links, a divider and actions
  * on the right.
  */
 export function TopBar({
@@ -88,6 +86,11 @@ export function TopBar({
             href={homeHref}
             aria-label={homeLabel}
             onClick={closeMenu}
+            // Already on the home page: glide to the top, with a clean address.
+            scroll={pathname !== homeHref}
+            onNavigate={() => {
+              if (pathname === homeHref) window.scrollTo({ top: 0 });
+            }}
             className="mr-auto inline-flex min-h-11 items-center"
           >
             <BrandLockup className="h-7 sm:h-8" />
@@ -116,7 +119,7 @@ export function TopBar({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "mx-2 hidden h-6 w-px bg-foreground/15",
+                  "mr-5.5 ml-2 hidden h-6 w-px bg-foreground/15",
                   SHOW_FROM[linksFrom],
                 )}
               />
@@ -124,7 +127,6 @@ export function TopBar({
           )}
 
           <div className="flex items-center gap-1.5">
-            <ThemeToggle />
             {actions}
             {menu && (
               <button

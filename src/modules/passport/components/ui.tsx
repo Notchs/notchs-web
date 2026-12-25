@@ -94,46 +94,6 @@ export function Switch({
   );
 }
 
-/** Two or more options side by side, e.g. This month / All time. */
-export function Tabs<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div
-      role="tablist"
-      aria-label={label}
-      className="grid gap-1 rounded-full bg-block p-1"
-      style={{
-        gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
-      }}
-    >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="tab"
-          aria-selected={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={cn(
-            "min-h-11 cursor-pointer rounded-full px-2 text-sm font-semibold",
-            value === option.value && "bg-card",
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** "Remove your photo?" with Yes and Cancel, in place of the button that asked. */
 export function ConfirmRow({
   question,

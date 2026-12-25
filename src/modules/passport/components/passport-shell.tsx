@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { routes } from "@/config/routes";
@@ -13,11 +13,12 @@ import {
   type DashNavItem,
 } from "@/shared/components/dashboard/shell";
 import { ErrorState } from "@/shared/components/dashboard/states";
+import { forgetSignedIn, rememberSignedIn } from "@/shared/lib/signed-in";
 
 import { shellContent } from "../content";
 import { getMe, isLoggedOut, type Me } from "../lib/api";
+import { initials } from "../lib/format";
 import { useLoad } from "../lib/use-load";
-import { exampleBoard, exampleTotals } from "../mock/dashboard.dummydata";
 import { MeContext } from "./me-context";
 import { PageLoading } from "./states";
 
@@ -44,14 +45,14 @@ const sectionOf = (pathname: string) =>
     ? routes.passportNotchs
     : pathname;
 
-export const initials = (name: string | null) =>
-  (name ?? "")
-    .split(" ")
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase() || "N";
+/** The picture's link works for 15 minutes; after 10 the profile gets a new one. */
+const PHOTO_FRESH_MS = 10 * 60_000;
+
+/** The customer, and when their picture's link was made. */
+type LoadedMe = { me: Me; photoAt: number };
+
+const loadMe = (): Promise<LoadedMe> =>
+  getMe().then((me) => ({ me, photoAt: Date.now() }));
 
 /**
  * Frame for every passport page: the same sidebar, icon rail and phone tab
@@ -60,17 +61,45 @@ export const initials = (name: string | null) =>
  */
 export function PassportShell({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const me = useLoad(getMe);
-  const { data, setData } = me;
+  const me = useLoad(loadMe);
+  const { data: loaded, setData } = me;
+  const data = loaded?.me;
   const loggedOut = isLoggedOut(me.error);
 
   useEffect(() => {
-    if (loggedOut) router.replace(routes.login);
+    if (!loggedOut) return;
+    forgetSignedIn();
+    router.replace(routes.login);
   }, [loggedOut, router]);
 
+  // Lets the homepage open this customer's home city.
+  const loggedIn = Boolean(data);
+  useEffect(() => {
+    if (loggedIn) rememberSignedIn();
+  }, [loggedIn]);
+
+  const setMe = useCallback(
+    (next: Me) =>
+      setData({
+        me: next,
+        // The same link is as old as it was.
+        photoAt:
+          loaded && next.photo_url === loaded.me.photo_url
+            ? loaded.photoAt
+            : Date.now(),
+      }),
+    [loaded, setData],
+  );
   const context = useMemo(
-    () => (data ? { me: data, setMe: setData } : null),
-    [data, setData],
+    () =>
+      loaded
+        ? {
+            me: loaded.me,
+            setMe,
+            isPhotoFresh: () => Date.now() - loaded.photoAt < PHOTO_FRESH_MS,
+          }
+        : null,
+    [loaded, setMe],
   );
 
   return (
@@ -94,10 +123,6 @@ export function PassportShell({ children }: { children: ReactNode }) {
 
 function PassportSidebar({ me }: { me: Me | undefined }) {
   const pathname = sectionOf(usePathname());
-  const { xp } = exampleTotals();
-  const rank = exampleBoard("all", { name: null, handle: null, xp }).find(
-    (row) => row.me,
-  )?.rank;
 
   return (
     <DashboardSidebar
@@ -113,7 +138,7 @@ function PassportSidebar({ me }: { me: Me | undefined }) {
           round
           initials={me ? initials(me.name) : null}
           name={me?.name ?? (me ? `@${me.handle}` : null)}
-          detail={rank ? shellContent.accountDetail(xp, rank) : null}
+          detail={me ? shellContent.accountDetail(me.totals.points) : null}
         />
       }
     />

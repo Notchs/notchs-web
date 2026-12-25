@@ -59,14 +59,14 @@ function PageList({
   label: string;
   items: typeof venueNavItems;
 }) {
-  const account = useSession().data?.account;
+  const session = useSession().data;
   return (
     <nav
       aria-label={label}
       className="flex flex-col divide-y divide-line overflow-hidden rounded-[10px] border border-line bg-card"
     >
       {items.map((item) => {
-        const badge = navBadge(item.href, account);
+        const badge = navBadge(item.href, session);
         return (
           <GuardedLink
             key={item.href}

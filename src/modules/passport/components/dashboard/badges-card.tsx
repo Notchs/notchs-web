@@ -7,15 +7,13 @@ import { Card, SectionHead } from "@/shared/components/dashboard/card";
 import { cn } from "@/shared/lib/cn";
 
 import { dashboardContent } from "../../content";
-import { SHOWS_EXAMPLE_DATA } from "../../lib/config";
 import { exampleBadges } from "../../mock/dashboard.dummydata";
 
 const copy = dashboardContent.badges;
 
-/** The profile's badges. Example data, so it hides on the live site. */
+/** The profile's badges. Example data until the API has them: mock mode only. */
 export function BadgesCard() {
   const [picked, setPicked] = useState(2);
-  if (!SHOWS_EXAMPLE_DATA) return null;
   const badge = exampleBadges[picked];
   const got = exampleBadges.filter((item) => item.got).length;
 

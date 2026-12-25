@@ -39,7 +39,6 @@ export const venueProfileDummyData: VenueProfileResponse = {
     visitsLabel: "312",
     ratingLabel: "4.6",
     rankLabel: "#4",
-    foundingBadge: "Founding #7",
     coordinates: "23.0258° N, 72.5603° E",
   },
   categories: [...VENUE_CATEGORIES],

@@ -90,9 +90,12 @@ function SettingsBody({ data }: { data: SettingsResponse }) {
   const toast = useToast();
   const logOut = useLogOut();
   const { range } = useDateRange();
-  const venueName = useSession().data?.session.venueName ?? "";
+  const { data: sessionData, refresh: refreshSession } = useSession();
+  const venueName = sessionData?.session.venueName ?? "";
   const { run } = useAction();
-  const [email, setEmail] = useState(data.email);
+  /** Set once they change it here, until the session has it too. */
+  const [newEmail, setNewEmail] = useState<string | null>(null);
+  const email = newEmail ?? sessionData?.session.memberEmail ?? "";
   const [preferences, setPreferences] = useState(data.preferences);
   const [dialog, setDialog] = useState<"password" | "email" | "delete" | null>(
     null,
@@ -299,7 +302,8 @@ function SettingsBody({ data }: { data: SettingsResponse }) {
         <ChangeEmailModal
           onClose={close}
           onChanged={(next) => {
-            setEmail(next);
+            setNewEmail(next);
+            refreshSession();
             close();
           }}
         />

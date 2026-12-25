@@ -14,8 +14,8 @@ export const aboutMetadata = pageMetadata({
 
 export const heroContent = {
   kicker: "About",
-  /** The h1; `highlight` is shown in Volt. */
-  title: { before: "We count what ", highlight: "really happened." },
+  /** The h1. */
+  title: "We count what really happened.",
   description:
     "Notchs is the proof layer of real life. You go out, you get a Notch, and your city gets a little more honest about where people actually go.",
 } as const;

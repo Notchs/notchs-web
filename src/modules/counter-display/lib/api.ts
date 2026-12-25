@@ -4,11 +4,18 @@ import type { ApiSuccess } from "@/shared/types/api";
 /** What the counter phone needs (notchs-api `DisplayConfigOut`). */
 export type DisplayConfig = {
   counter_id: string;
-  label: string;
+  counter_name: string;
   venue: { name: string; venue_code: string; slug: string; scan_code: string };
-  totp: { secret: string; digits: number; interval_s: number };
+  code_settings: {
+    secret: string;
+    digits: number;
+    code_changes_every_seconds: number;
+  };
   /** Null until the Notchs WhatsApp number is set up on the API. */
-  scan: { link_template: string; text_example: string } | null;
+  whatsapp_qr: {
+    whatsapp_link_template: string;
+    example_message: string;
+  } | null;
 };
 
 /** Uses the pairing link's token once; sets the phone's device cookie. */

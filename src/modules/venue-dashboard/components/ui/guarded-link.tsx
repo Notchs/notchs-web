@@ -8,12 +8,13 @@ import {
   type DashLinkProps,
 } from "@/shared/components/dashboard/link";
 
-import { useVenueDraft } from "../../hooks/use-venue-draft";
+import { useDraftGuard } from "../../hooks/use-venue-draft";
 
 /** Makes every dashboard link ask first when the venue page has unpublished edits. */
 export function VenueLinkGuard({ children }: { children: ReactNode }) {
-  const { holdNavigation } = useVenueDraft();
-  return <DashLinkProvider guard={holdNavigation}>{children}</DashLinkProvider>;
+  return (
+    <DashLinkProvider guard={useDraftGuard()}>{children}</DashLinkProvider>
+  );
 }
 
 /** A link that asks first when the venue page has unpublished edits. */

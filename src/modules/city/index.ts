@@ -1,5 +1,4 @@
-export { CityNotice } from "./components/city-notice";
+export { CityBar } from "./components/city-bar";
 export { CityProvider, useCity } from "./components/city-provider";
-export { CitySelector } from "./components/city-selector";
-export { cities, cityContent, requestCityHref } from "./content";
-export type { City, CityStatus, Neighbourhood } from "./types";
+export { distanceKm } from "./lib/nearest";
+export type { City, LngLat } from "./types";

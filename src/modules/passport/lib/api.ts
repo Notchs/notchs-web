@@ -1,12 +1,11 @@
 import { ApiError, type ApiRequestOptions } from "@/shared/lib/api-client";
 import { endSession, sessionRequest } from "@/shared/lib/session";
+import { forgetSignedIn } from "@/shared/lib/signed-in";
 import type { ApiSuccess, Paginated } from "@/shared/types/api";
 
 import { USES_MOCK } from "./config";
 
 export type PlaceRef = { id: string; name: string };
-
-export type Theme = "light" | "dark";
 
 /** GET /me → age: the birthday and the words they agree to when saving it. */
 export type Age = {
@@ -15,7 +14,7 @@ export type Age = {
   /** "18-24", "25-34", "35-44" or "45+"; worked out from birth_date. */
   age_range: string | null;
   /** When they confirmed they are 18+ (on WhatsApp). */
-  adult_confirmed_at: string | null;
+  confirmed_18_plus_at: string | null;
   /** Shown word for word next to the date field; the API stores these words. */
   consent_text: string;
   consent_version: string;
@@ -35,20 +34,18 @@ export type Me = {
   city: PlaceRef | null;
   area: PlaceRef | null;
   is_public: boolean;
-  theme: Theme;
-  founding_member_no: number | null;
+  founding_member_number: number | null;
   instagram_handle: string | null;
   show_instagram_to_venues: boolean;
   member_since: string;
   age: Age;
-  totals: { notches: number; places: number; points: number };
+  totals: { total_notchs: number; places: number; points: number };
 };
 
 /** PATCH /me: only the fields sent change. */
 export type MeUpdate = {
   name?: string;
   area_id?: string;
-  theme?: Theme;
   /** null removes it. */
   instagram_handle?: string | null;
   show_instagram_to_venues?: boolean;
@@ -58,8 +55,8 @@ export type MeUpdate = {
 
 /** GET /me/places: one kind of place, the kind with most visits first. */
 export type PlaceKind = {
-  niche: string;
-  label: string;
+  category: string;
+  category_name: string;
   colour: string;
   places: number;
   visits: number;
@@ -79,10 +76,10 @@ export type VisitedPlace = {
 /** GET /me/notches/by-location: one city, the busiest first. */
 export type CityNotchs = {
   city: PlaceRef;
-  notchs: number;
+  total_notchs: number;
   places: number;
   /** area is null for places with no area set. */
-  areas: { area: PlaceRef | null; notchs: number; places: number }[];
+  areas: { area: PlaceRef | null; total_notchs: number; places: number }[];
 };
 
 /** POST /me/phone-change: send `message` from the new number. */
@@ -102,7 +99,7 @@ export type Standing = {
   month: MyRank | null;
   all_time: MyRank | null;
   /** Rank decay: the share of my points that counts for rank today (100 = all). */
-  rank_points_percent: number;
+  points_counted_percent: number;
   /** When it next drops unless I get a Notch first; null if it can't. */
   rank_drops_on: string | null;
 };
@@ -120,20 +117,20 @@ export type LeaderboardRow = {
 export type Leaderboard = {
   city_id: string;
   period: Period;
-  total_ranked: number;
-  rows: LeaderboardRow[];
+  total_people_ranked: number;
+  leaders: LeaderboardRow[];
 };
 
 /** One verified visit. */
 export type Notch = {
-  notch_no: number;
+  notch_number: number;
   venue_name: string;
   venue_area: string | null;
-  niche: string;
+  category: string;
   colour: string;
   visit_date: string;
   visited_at: string;
-  visit_no_at_venue: number;
+  visit_number_here: number;
   points: number;
 };
 
@@ -143,7 +140,7 @@ export type HomePlace = {
   name: string;
   area: string | null;
   /** The kind of place ("cafe", "turf_gym"...) and its colour, as in `Notch`. */
-  niche: string;
+  category: string;
   colour: string;
 };
 
@@ -173,12 +170,85 @@ export type Home = {
 export type Reward = {
   month: string;
   new_cafes: number;
-  needed: number;
-  eligible: boolean;
-  value_rupees: number;
+  new_cafes_needed: number;
+  qualifies_for_reward: boolean;
+  reward_amount_rupees: number;
 };
 
 export type Option = { value: string; label: string };
+
+/* ---------- Rewards at each place (notchs-api `rewards`, customer routes) ---------- */
+
+/** "cancelled": the Notch there was removed or the account deleted. */
+export type RedemptionStatus =
+  "waiting" | "given" | "rejected" | "expired" | "cancelled";
+
+export type RejectReason = "stock" | "person" | "changed_mind" | "other";
+
+/** A claim: the 4-digit code to show at the counter, and what happened. */
+export type MyRedemption = {
+  redemption_code: string;
+  code: string;
+  reward_code: string;
+  reward_name: string;
+  venue_code: string;
+  venue_name: string;
+  points: number;
+  status: RedemptionStatus;
+  claimed_at: string;
+  /** The code stops working then (10 minutes after the claim). */
+  expires_at: string;
+  reject_reason: RejectReason | null;
+  closed_at: string | null;
+};
+
+/** One approved reward at a place, cheapest first. */
+export type PlaceReward = {
+  reward_code: string;
+  name: string;
+  points_needed: number;
+  /** The place switched it off for now. */
+  is_paused: boolean;
+  /** Their points here cover it and it isn't paused. */
+  is_ready: boolean;
+  /** Counted Notchs still needed here: 0 when ready. */
+  visits_to_go: number;
+  /** Ready, and claimable now: it also needs a Notch here today. */
+  can_claim: boolean;
+};
+
+/** GET /me/rewards: one place they've been notched at. */
+export type RewardPlace = {
+  venue_code: string;
+  venue_name: string;
+  area_name: string | null;
+  category: string;
+  visits: number;
+  /** Points to spend here: never below 0, and a waiting code's are held. */
+  points: number;
+  /** False while the place is paused or closed: points safe, nothing to claim. */
+  on_notchs: boolean;
+  rewards_enabled: boolean;
+  notched_today: boolean;
+  /** Empty while rewards are off here. */
+  rewards: PlaceReward[];
+  ready_reward: PlaceReward | null;
+  next_reward: PlaceReward | null;
+  /** A code claimed here that still works: show it again. */
+  waiting: MyRedemption | null;
+};
+
+/** Ready places first, then the most points. */
+export type MyRewards = {
+  points_per_visit: number;
+  ready_count: number;
+  places: RewardPlace[];
+};
+
+/** A finished claim. given: points spent; returned: rejected, expired or cancelled. */
+export type RewardHistoryItem = MyRedemption & {
+  result: "given" | "returned";
+};
 
 const request = sessionRequest("user");
 
@@ -232,13 +302,33 @@ export const getReward = () => call<Reward>("/me/reward");
 
 export const getHome = () => call<Home>("/me/home");
 
+export const getMyRewards = () => call<MyRewards>("/me/rewards");
+
+export const getRewardHistory = (page: number, size: number) =>
+  call<Paginated<RewardHistoryItem>>("/me/rewards/history", {
+    query: { page, size },
+  });
+
+/**
+ * Locks the points and gives a 4-digit code for 10 minutes. Claiming the
+ * same reward again while its code works answers with that same code.
+ */
+export const claimReward = (rewardCode: string) =>
+  call<MyRedemption>(`/me/rewards/${encodeURIComponent(rewardCode)}/claim`, {
+    method: "POST",
+  });
+
+/** One of my claims, to follow it while the code is on screen. */
+export const getRedemption = (redemptionCode: string) =>
+  call<MyRedemption>(`/me/redemptions/${encodeURIComponent(redemptionCode)}`);
+
 /** GET /me/referral: my invite link and Star Points. */
 export type Referral = {
-  code: string;
-  link: string;
+  invite_code: string;
+  invite_link: string;
   star_points: number;
-  invited: number;
-  rewarded: number;
+  friends_invited: number;
+  friends_notched: number;
   invited_by: string | null;
   can_add_inviter: boolean;
 };
@@ -246,8 +336,11 @@ export type Referral = {
 export const getReferral = () => call<Referral>("/me/referral");
 
 /** Once, in the first 14 days. */
-export const addInviter = (code: string) =>
-  call<Referral>("/me/referral/inviter", { method: "POST", body: { code } });
+export const addInviter = (inviteCode: string) =>
+  call<Referral>("/me/referral/inviter", {
+    method: "POST",
+    body: { invite_code: inviteCode },
+  });
 
 /** A code to send from the new number; a new one cancels the old. */
 export const startPhoneChange = () =>
@@ -259,7 +352,7 @@ export type ClaimVenue = {
   name: string;
   area: string | null;
   /** Already a label, e.g. "café". */
-  niche: string;
+  category_name: string;
 };
 
 /** POST /me/claims: what to send on WhatsApp, then the bill photo, today. */
@@ -279,7 +372,7 @@ export type MyClaim = {
   venue_name: string;
   visit_date: string;
   status: ClaimStatus;
-  notch_no: number | null;
+  notch_number: number | null;
   reject_reason: string | null;
   created_at: string;
 };
@@ -300,10 +393,14 @@ export const getAreas = (cityId: string) =>
 
 /** Deletes the account for good; the backend clears the login cookies. */
 export const deleteAccount = () =>
-  call<null>("/me/delete", { method: "POST", body: { confirm: "DELETE" } });
+  call<null>("/me/delete", {
+    method: "POST",
+    body: { confirm: "DELETE" },
+  }).then(forgetSignedIn);
 
 /** Ends the session; the backend clears its cookies. */
 export function logOut() {
+  forgetSignedIn();
   if (USES_MOCK) return Promise.resolve();
   return endSession("user");
 }

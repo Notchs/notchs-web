@@ -35,7 +35,7 @@ export function WaveBand({ id, className, children }: WaveBandProps) {
   return (
     <section
       id={id}
-      className="scroll-mt-24 tone-paper text-foreground in-light:tone-ink"
+      className="scroll-mt-24 tone-paper text-foreground light:tone-ink"
     >
       <Wave />
       <div className="bg-background">

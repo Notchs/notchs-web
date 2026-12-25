@@ -1,9 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import { routes } from "@/config/routes";
-import { chooseTheme } from "@/shared/components/layout/theme-toggle";
 import { Button } from "@/shared/components/ui/button";
 import { BusyLabel } from "@/shared/components/ui/notch-loader";
 
@@ -19,12 +19,11 @@ import {
   logOut,
   updateMe,
   type MeUpdate,
-  type Theme,
 } from "../lib/api";
+import { USES_MOCK } from "../lib/config";
 import { monthYear } from "../lib/format";
 import { useLoad } from "../lib/use-load";
 import { BirthdayCard } from "./birthday-card";
-import { BadgesCard } from "./dashboard/badges-card";
 import { PassportPage } from "./dashboard/passport-page";
 import { DeleteAccountCard } from "./delete-account";
 import { InactivityNote } from "./inactivity-note";
@@ -34,8 +33,13 @@ import { PhoneCard } from "./phone-change";
 import { PhotoEditor } from "./photo-editor";
 import { LoadError, Loading } from "./states";
 import { TotalsGrid } from "./totals-grid";
-import { fieldClass, PillButton, Section, Switch, Tabs } from "./ui";
+import { fieldClass, PillButton, Section, Switch } from "./ui";
 import { VisibilitySwitch } from "./visibility-switch";
+
+/** Mock mode only: example badges, until the API has them. */
+const BadgesCard = dynamic(() =>
+  import("./dashboard/badges-card").then((module) => module.BadgesCard),
+);
 
 const labelClass =
   "flex flex-col gap-1.5 text-[.8125rem] font-semibold text-muted";
@@ -48,7 +52,9 @@ function ProfileHeader({ onExpired }: { onExpired: () => void }) {
     `@${me.handle}`,
     location,
     copy.memberSince(monthYear(me.member_since)),
-    me.founding_member_no ? copy.foundingMember(me.founding_member_no) : null,
+    me.founding_member_number
+      ? copy.foundingMember(me.founding_member_number)
+      : null,
   ].filter(Boolean);
 
   return (
@@ -124,13 +130,12 @@ function InstagramCard() {
   );
 }
 
-/** Name, area, Instagram and theme. Sends only what changed. */
+/** Name, area and Instagram. Sends only what changed. */
 function EditProfileForm() {
   const { me, setMe } = useMe();
   const [name, setName] = useState(me.name ?? "");
   const [areaId, setAreaId] = useState(me.area?.id ?? "");
   const [instagram, setInstagram] = useState(me.instagram_handle ?? "");
-  const [theme, setTheme] = useState<Theme>(me.theme);
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const cityId = me.city?.id;
@@ -144,7 +149,6 @@ function EditProfileForm() {
     const cleanName = name.trim();
     if (cleanName && cleanName !== (me.name ?? "")) update.name = cleanName;
     if (areaId && areaId !== (me.area?.id ?? "")) update.area_id = areaId;
-    if (theme !== me.theme) update.theme = theme;
     const handle = instagram.trim().replace(/^@/, "");
     if (handle.toLowerCase() !== (me.instagram_handle ?? ""))
       update.instagram_handle = handle || null;
@@ -164,7 +168,6 @@ function EditProfileForm() {
       const updated = await updateMe(update);
       setMe(updated);
       setInstagram(updated.instagram_handle ?? "");
-      if (update.theme) chooseTheme(updated.theme);
       setStatus(copy.saved);
     } catch (caught) {
       setStatus(errorMessage(caught, copy.saveFailed));
@@ -216,20 +219,6 @@ function EditProfileForm() {
             className={fieldClass}
           />
         </label>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[.8125rem] font-semibold text-muted">
-            {copy.edit.theme}
-          </span>
-          <Tabs
-            label={copy.edit.theme}
-            options={(["light", "dark"] as const).map((value) => ({
-              value,
-              label: copy.edit.themes[value],
-            }))}
-            value={theme}
-            onChange={setTheme}
-          />
-        </div>
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" disabled={saving} className="w-auto" size="sm">
             {saving ? <BusyLabel>{copy.saving}</BusyLabel> : copy.save}
@@ -244,21 +233,20 @@ function EditProfileForm() {
 }
 
 /**
- * The customer's profile. It loads /me again whenever it opens: the picture
- * link only works for 15 minutes, so it's never kept.
+ * The customer's profile. The passport frame has already loaded /me, so it is
+ * loaded again only when the picture's link (15 minutes) is getting old.
  */
 export function ProfileScreen() {
-  const { setMe } = useMe();
-  const fresh = useLoad(
-    () =>
-      getMe().then((me) => {
-        setMe(me);
-        return me;
-      }),
-    "profile",
-  );
+  const { me: current, setMe, isPhotoFresh } = useMe();
   // A picture that stops loading gets one fresh link per visit.
   const refreshed = useRef(false);
+  const fresh = useLoad(() => {
+    if (!refreshed.current && isPhotoFresh()) return Promise.resolve(current);
+    return getMe().then((me) => {
+      setMe(me);
+      return me;
+    });
+  }, "profile");
   const [leaving, setLeaving] = useState(false);
 
   function photoExpired() {
@@ -303,7 +291,7 @@ function ProfileBody({
     <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
       <div className="flex min-w-0 flex-col gap-5">
         <ProfileHeader onExpired={onExpired} />
-        <BadgesCard />
+        {USES_MOCK && <BadgesCard />}
         <InactivityNote />
         <PhoneCard />
         <InstagramCard />

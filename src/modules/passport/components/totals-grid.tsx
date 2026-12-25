@@ -14,7 +14,7 @@ export function TotalsGrid({
   compact?: boolean;
 }) {
   const items = [
-    { label: copy.notchs, value: totals.notches },
+    { label: copy.notchs, value: totals.total_notchs },
     { label: copy.places, value: totals.places },
     { label: copy.points, value: totals.points, accent: true },
   ];

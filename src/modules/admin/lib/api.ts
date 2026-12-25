@@ -20,15 +20,15 @@ export type AdminMe = {
 };
 
 export type Overview = {
-  as_of: string;
+  calculated_at: string;
   venues_live: number;
   venues_signed: number;
   venues_paused: number;
   applications_pending: number;
   customers: number;
-  customers_new_7d: number;
+  new_customers_last_7_days: number;
   notchs_today: number;
-  notchs_7d: number;
+  notchs_last_7_days: number;
   scans_refused_today: number;
 };
 
@@ -42,18 +42,18 @@ export type AdminVenue = {
   counter_paired: boolean;
   counter_online: boolean;
   counter_last_seen_at: string | null;
-  notchs_total: number;
-  notchs_7d: number;
+  total_notchs: number;
+  notchs_last_7_days: number;
 };
 
 export type AdminNotch = {
   venue_code: string;
   venue_name: string;
-  notch_no: number;
+  notch_number: number;
   customer_handle: string | null;
   visit_date: string;
   visited_at: string;
-  visit_no_at_venue: number;
+  visit_number_here: number;
   status: "valid" | "revoked";
   points: number;
 };
@@ -61,11 +61,11 @@ export type AdminNotch = {
 export type AdminCustomer = {
   handle: string;
   name: string | null;
-  phone_last4: string;
+  phone_last_4_digits: string;
   city: string | null;
   status: "active" | "blocked";
-  founding_member_no: number | null;
-  notchs: number;
+  founding_member_number: number | null;
+  total_notchs: number;
   joined_at: string;
   last_seen_at: string | null;
 };
@@ -81,7 +81,7 @@ export type Application = {
   landmark: string | null;
   contact_name: string;
   email: string;
-  phone_e164: string;
+  phone: string;
   notes: string | null;
   created_at: string;
 };
@@ -92,7 +92,7 @@ export type AdminClaim = {
   status: "awaiting_photo" | "in_review" | "approved" | "rejected";
   venue_name: string;
   venue_code: string;
-  niche: string;
+  category_name: string;
   customer_handle: string;
   visit_date: string;
   created_at: string;
@@ -102,10 +102,49 @@ export type AdminClaim = {
   reviewed_by: string | null;
   reviewed_at: string | null;
   reject_reason: string | null;
-  notch_no: number | null;
+  notch_number: number | null;
 };
 
 export type ClaimDecision = { claim: AdminClaim; customer_notified: boolean };
+
+/** A venue's reward, for the Notchs team to review (notchs-api `rewards`). */
+export type AdminReward = {
+  reward_code: string;
+  name: string;
+  points_needed: number;
+  visits_needed: number;
+  cost_rupees: number | null;
+  daily_limit: number | null;
+  /** The venue's note for the team, e.g. "Only before 6 PM". */
+  note: string | null;
+  status: "pending" | "live" | "rejected";
+  is_on: boolean;
+  given_this_month: number;
+  switched_at: string | null;
+  sent_at: string;
+  reviewed_at: string | null;
+  /** Shown to the venue when turned down. */
+  review_note: string | null;
+  venue_code: string;
+  venue_name: string;
+  /** Whether customers of this venue see rewards at all. */
+  venue_rewards_enabled: boolean;
+};
+
+/** A venue that asked for rewards and doesn't have them yet. */
+export type RewardsAccessRequest = {
+  venue_code: string;
+  venue_name: string;
+  venue_status: string;
+  access_requested_at: string;
+};
+
+export type VenueRewardsState = {
+  venue_code: string;
+  venue_name: string;
+  rewards_enabled: boolean;
+  access_requested_at: string | null;
+};
 
 /** An admin account, in Settings (notchs-api `admin_users`). */
 export type AdminAccount = {
@@ -129,7 +168,7 @@ export type SystemStatus = {
   whatsapp: "sending" | "dry_run" | "not_configured";
   whatsapp_webhook_ready: boolean;
   whatsapp_number_set: boolean;
-  bot_check: "on" | "off" | "not_configured";
+  captcha_status: "on" | "off" | "not_configured";
   customer_app_url: string;
   venue_app_url: string;
   admin_app_url: string;
@@ -215,6 +254,25 @@ export const adminApi = {
   approveClaim: (code: string) => decide(`${claimPath(code)}/approve`),
   rejectClaim: (code: string, reason: string) =>
     decide(`${claimPath(code)}/reject`, { reason }),
+  rewards: (query: Query) =>
+    get<Paginated<AdminReward>>("/admin/rewards", query),
+  approveReward: (code: string) =>
+    send(`/admin/rewards/${encodeURIComponent(code)}/approve`, "POST"),
+  /** The note (1 to 300 characters) is shown to the venue. */
+  turnDownReward: (code: string, reviewNote: string) =>
+    send(`/admin/rewards/${encodeURIComponent(code)}/turn-down`, "POST", {
+      review_note: reviewNote,
+    }),
+  rewardsAccessRequests: (query: Query) =>
+    get<Paginated<RewardsAccessRequest>>(
+      "/admin/rewards/access-requests",
+      query,
+    ),
+  /** Admins only: rewards on or off for a whole venue. */
+  setVenueRewards: (code: string, enabled: boolean) =>
+    send(`/admin/venues/${encodeURIComponent(code)}/rewards`, "PATCH", {
+      rewards_enabled: enabled,
+    }),
   system: () => get<SystemStatus>("/admin/system"),
   /** Resolves to the API's message; a refusal throws with the provider's reason. */
   sendTestEmail: async () =>

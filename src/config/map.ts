@@ -6,9 +6,13 @@
 export const mapConfig = {
   /** A quiet light base map, so venue pins stand out. */
   style: "https://tiles.openfreemap.org/styles/positron",
-  /** Ahmedabad, for when there are no venues to fit the map to. */
+  /**
+   * Ahmedabad: the city that opens when someone has no other, and where the
+   * map sits when there are no venues to fit it to.
+   */
   city: {
     slug: "ahmedabad",
+    name: "Ahmedabad",
     center: [72.5714, 23.0225] as [number, number],
     zoom: 11.5,
   },

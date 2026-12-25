@@ -5,7 +5,6 @@ import { env } from "@/config/env";
 import { siteConfig } from "@/config/site";
 import { TeamBar } from "@/modules/team-hub";
 import { openGraphBase, shareImage } from "@/shared/lib/metadata";
-import { themeInitScript } from "@/shared/lib/theme";
 
 import "./globals.css";
 
@@ -51,22 +50,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // Dark is the default; the theme toggle updates this for a saved choice.
-  themeColor: siteConfig.themeColors.dark,
+  // The browser bar follows the device's theme, like the page.
+  themeColor: [
+    {
+      media: "(prefers-color-scheme: light)",
+      color: siteConfig.themeColors.light,
+    },
+    {
+      media: "(prefers-color-scheme: dark)",
+      color: siteConfig.themeColors.dark,
+    },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // Dark is the default. The theme script swaps in a saved choice before
-    // first paint, so there is no flash.
-    <html
-      lang="en-IN"
-      data-theme="dark"
-      className={`${inter.variable} ${unbounded.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en-IN" className={`${inter.variable} ${unbounded.variable}`}>
       <body className="grid min-h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto] bg-background font-sans text-foreground antialiased">
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {children}
         {/* Team builds only: a corner link to the All pages hub. */}
         {env.siteAccess === "team" && <TeamBar />}

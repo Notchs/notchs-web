@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { venueRoutes } from "@/config/routes";
+import { ApiError } from "@/shared/lib/api-client";
 
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
@@ -42,7 +43,6 @@ export function VerifyScreen() {
   const query = useRedemptions();
   return (
     <VenuePage
-      example
       title={pageTitles.verify}
       scenarioPage="verify"
       actions={
@@ -70,6 +70,15 @@ function VerifyBody({
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<Stage>({ name: "entry" });
 
+  // The menu badge comes from the login; this list is newer, so it catches up
+  // (also after a code is given or rejected, which loads the list again).
+  const badgeCount = sessionData?.waitingCodes;
+  useEffect(() => {
+    if (badgeCount !== undefined && badgeCount !== data.waitingCount) {
+      refreshSession();
+    }
+  }, [badgeCount, data.waitingCount, refreshSession]);
+
   const check = () =>
     run(async () => {
       if (code.length < CODE_LENGTH) {
@@ -84,12 +93,26 @@ function VerifyBody({
       );
     });
 
-  /** Saves the decision, then updates the list and the "1 waiting" badge. */
+  /**
+   * Saves the decision, then updates the list (and with it the badge). A
+   * code that ran out or was settled elsewhere (another phone, another tab)
+   * goes back to the entry; the toast says why.
+   */
   const settle = async (save: () => Promise<void>, next: Stage) => {
-    if (!(await run(save))) return;
-    setStage(next);
+    let isClosed = false;
+    const saved = await run(async () => {
+      try {
+        await save();
+      } catch (error) {
+        isClosed =
+          error instanceof ApiError &&
+          (error.status === 409 || error.status === 404);
+        throw error;
+      }
+    });
     onChanged();
-    refreshSession();
+    if (saved) setStage(next);
+    else if (isClosed) reset();
   };
 
   const reset = () => {
