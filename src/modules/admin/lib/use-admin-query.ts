@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 
 /**
  * Loads data through a stable fetcher (wrap it in useCallback). `refresh`
- * loads it again after a change.
+ * loads it again after a change; `setData` shows a newer copy, e.g. the answer
+ * to a PATCH.
  */
 export function useAdminQuery<T>(fetcher: () => Promise<T>) {
   const [attempt, setAttempt] = useState(0);
@@ -27,6 +28,10 @@ export function useAdminQuery<T>(fetcher: () => Promise<T>) {
   }, [fetcher, attempt]);
 
   const refresh = useCallback(() => setAttempt((count) => count + 1), []);
+  const setData = useCallback(
+    (data: T) => setResult({ fetcher, attempt, data }),
+    [fetcher, attempt],
+  );
   const settled =
     result?.fetcher === fetcher && result.attempt === attempt ? result : null;
   return {
@@ -35,5 +40,6 @@ export function useAdminQuery<T>(fetcher: () => Promise<T>) {
     error: settled?.error,
     isLoading: !settled,
     refresh,
+    setData,
   };
 }

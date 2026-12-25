@@ -2,7 +2,7 @@
 
 import { content } from "../../content";
 import { useAction } from "../../hooks/use-action";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { copyText } from "../../lib/browser-actions";
 import { formatDay, formatTimeSeconds } from "../../lib/format";
 import { visitKind } from "../../lib/visits";

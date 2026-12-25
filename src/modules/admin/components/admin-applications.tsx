@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
 import { adminContent, adminSectionByKey } from "../content";
@@ -51,11 +52,22 @@ function useAreas(applications: Application[] | undefined) {
   return useAdminQuery(fetcher).data;
 }
 
-/** Venues that registered themselves, waiting for the team's review. */
+/**
+ * Venues that registered themselves, waiting for the team's review. A link can
+ * open another status: `?status=approved`.
+ */
 export function AdminApplications() {
+  const asked = useSearchParams().get("status");
+  const status = copy.statusOptions.find((option) => option.value === asked);
+  return (
+    <ApplicationList key={status?.value} opensOn={status?.value ?? "pending"} />
+  );
+}
+
+function ApplicationList({ opensOn }: { opensOn: string }) {
   const { label, description } = adminSectionByKey("applications");
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("pending");
+  const [status, setStatus] = useState(opensOn);
   const fetcher = useCallback(
     () => adminApi.applications({ page, size: 20, status }),
     [page, status],

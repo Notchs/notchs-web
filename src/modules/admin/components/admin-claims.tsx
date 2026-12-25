@@ -15,6 +15,7 @@ import {
   SelectBox,
   formatDateTime,
 } from "./admin-ui";
+import { HistoryLink } from "./history-link";
 import { useAdminAction } from "./use-admin-action";
 
 const copy = adminContent.claims;
@@ -110,7 +111,8 @@ function ClaimCard({
         <div>
           <b className="font-display text-xl">{claim.venue_name}</b>
           <p className="text-sm text-muted">
-            {claim.category_name} · {claim.venue_code} · {claim.claim_code}
+            {claim.category_name} · {claim.venue_code} · {claim.claim_code}{" "}
+            <HistoryLink about={claim.claim_code} />
           </p>
         </div>
         <Pill

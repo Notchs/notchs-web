@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { content } from "../../content";
 import { useSession } from "../../hooks/use-session";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { formatNumber } from "../../lib/format";
 import type { PlanChoice, PlanOffer } from "../../types";
 import { Button } from "@/shared/components/dashboard/button";

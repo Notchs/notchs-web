@@ -6,7 +6,7 @@ import { DashboardFrame } from "@/shared/components/dashboard/shell";
 
 import { DateRangeProvider } from "../../hooks/use-date-range";
 import { SessionProvider } from "../../hooks/use-session";
-import { ToastProvider } from "../../hooks/use-toast";
+import { ToastProvider } from "@/shared/components/dashboard/toast";
 import { VenueDraftProvider } from "../../hooks/use-venue-draft";
 import { VenueLinkGuard } from "../ui/guarded-link";
 import { VenueSidebar } from "./venue-sidebar";

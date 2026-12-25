@@ -4,18 +4,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeApi, settled } from "@/test/fake-api";
 
+import { venueDetail, venueScans } from "./test-data";
 import {
   AdminApplications,
+  AdminAuditLog,
   AdminClaims,
   AdminCustomers,
   AdminDashboard,
   AdminGate,
   AdminLogin,
   AdminNotchs,
+  AdminProfile,
   AdminRewards,
   AdminSetPassword,
   AdminSettings,
   AdminShell,
+  AdminVenueDetailPage,
   AdminVenues,
 } from "./index";
 
@@ -70,8 +74,11 @@ const answers = (role = "admin", applications: unknown[] = []) => ({
   "/admin/customers": page(),
   "/admin/notchs": page(),
   "/admin/venues": page(),
+  "/admin/venues/VEN-TEST0001": venueDetail,
+  "/admin/venues/VEN-TEST0001/scans": venueScans,
   "/admin/rewards": page(),
   "/admin/rewards/access-requests": page(),
+  "/admin/audit-logs": page(),
   "/admin/users": [],
   "/dropdowns/areas": [],
 });
@@ -102,10 +109,20 @@ describe("each admin page asks the API only for what it shows", () => {
   it.each<[string, ComponentType, string[]]>([
     ["overview", AdminDashboard, ["GET /admin/overview"]],
     ["applications", AdminApplications, [LIST]],
+    ["audit log", AdminAuditLog, ["GET /admin/audit-logs"]],
     ["claims", AdminClaims, ["GET /admin/claims"]],
     ["customers", AdminCustomers, ["GET /admin/customers"]],
     ["Notchs", AdminNotchs, ["GET /admin/notchs"]],
+    ["my profile", AdminProfile, []],
     ["venues", AdminVenues, ["GET /admin/venues"]],
+    [
+      "one venue",
+      () => <AdminVenueDetailPage code="VEN-TEST0001" />,
+      [
+        "GET /admin/venues/VEN-TEST0001",
+        "GET /admin/venues/VEN-TEST0001/scans",
+      ],
+    ],
     [
       "rewards",
       AdminRewards,
@@ -114,6 +131,10 @@ describe("each admin page asks the API only for what it shows", () => {
     ["settings", AdminSettings, ["GET /admin/system", "GET /admin/users"]],
   ])("%s", async (_name, Screen, expected) => {
     expect(await open(Screen, answers())).toEqual([...expected, ME].sort());
+  });
+
+  it("audit log: a reviewer's page asks for nothing", async () => {
+    expect(await open(AdminAuditLog, answers("reviewer"))).toEqual([ME]);
   });
 
   it.each([

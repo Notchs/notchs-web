@@ -9,7 +9,7 @@ import { cn } from "@/shared/lib/cn";
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
 import { useSession } from "../../hooks/use-session";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { useCounter } from "../../hooks/use-venue-data";
 import { useVenueQuery } from "../../hooks/use-venue-query";
 import { copyText } from "../../lib/browser-actions";

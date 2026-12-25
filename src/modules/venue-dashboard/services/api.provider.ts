@@ -1,6 +1,7 @@
 import { ApiError } from "@/shared/lib/api-client";
 import { sessionRequest } from "@/shared/lib/session";
 import type { ApiSuccess } from "@/shared/types/api";
+import type { ApiVenueProfile } from "@/shared/types/venue-profile";
 
 import {
   toBilling,
@@ -18,7 +19,6 @@ import {
   type ApiScans,
   type ApiVenueBilling,
   type ApiVenueMe,
-  type ApiVenueProfile,
 } from "./api-mappers";
 import { SHOWS_EXAMPLES } from "./config";
 import {
@@ -53,7 +53,7 @@ let areaOptions: { id: string; name: string }[] = [];
  * serve yet reject with NotLiveError and show "Opens soon"; none of them
  * falls back to example data.
  */
-// The owner's login lasts 15 minutes and renews quietly for 30 days.
+// Renews the owner's login when a call needs it (src/shared/lib/session.ts).
 const request = sessionRequest("venue");
 
 async function get<T>(path: string, query?: Record<string, string>) {

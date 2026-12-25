@@ -112,7 +112,19 @@ export const adminRoutes = {
   venues: `${adminBase}/venues`,
   customers: `${adminBase}/customers`,
   notchs: `${adminBase}/notchs`,
+  /** Admins only; reviewers get no link and no access. */
+  auditLog: `${adminBase}/audit-log`,
   settings: `${adminBase}/settings`,
+  /** The logged-in admin's own details; opened from the top right menu. */
+  profile: `${adminBase}/profile`,
   login: `${adminBase}/login`,
   setPassword: `${adminBase}/set-password`,
 } as const;
+
+/** One venue's admin page, by its VEN-... code. */
+export const adminVenueRoute = (code: string) =>
+  `${adminRoutes.venues}/${encodeURIComponent(code)}`;
+
+/** The admin Customers list, searched by handle. */
+export const adminCustomerSearchRoute = (handle: string) =>
+  `${adminRoutes.customers}?q=${encodeURIComponent(handle)}`;

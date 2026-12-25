@@ -7,7 +7,7 @@ import { venueRoutes } from "@/config/routes";
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
 import { useSession } from "../../hooks/use-session";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { useRevenue } from "../../hooks/use-venue-data";
 import { exportRevenueCsv } from "../../lib/exports";
 import { digitsToNumber, formatNumber, formatRupees } from "../../lib/format";

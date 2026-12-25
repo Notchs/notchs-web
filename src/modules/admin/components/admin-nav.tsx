@@ -8,6 +8,7 @@ import { adminConfig } from "@/config/admin";
 import { cn } from "@/shared/lib/cn";
 
 import { adminContent, adminSections, type AdminSectionKey } from "../content";
+import { useAdmin } from "./admin-gate";
 import { SectionIcon } from "./section-icon";
 
 const subscribeNever = () => () => {};
@@ -41,17 +42,21 @@ function sectionFor(pathname: string): AdminSectionKey | null {
  */
 export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { role } = useAdmin();
   const hydrated = useSyncExternalStore(
     subscribeNever,
     () => true,
     () => false,
   );
   const active = hydrated ? sectionFor(pathname) : null;
+  const sections = adminSections.filter(
+    (section) => !section.adminsOnly || role === "admin",
+  );
 
   return (
     <nav aria-label={adminContent.nav}>
       <ul className="grid gap-1">
-        {adminSections.map((section) => {
+        {sections.map((section) => {
           const current = section.key === active;
           return (
             <li key={section.key}>
