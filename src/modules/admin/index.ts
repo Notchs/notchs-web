@@ -12,6 +12,7 @@ export { AdminSectionPage } from "./components/admin-section-page";
 export { AdminSettings } from "./components/admin-settings";
 export { AdminShell } from "./components/admin-shell";
 export { AdminVenueDetailPage } from "./components/admin-venue-detail";
+export { AdminThemeMarker } from "./components/admin-theme";
 export { AdminVenues } from "./components/admin-venues";
 export {
   adminMetadata,

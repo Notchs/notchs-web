@@ -31,9 +31,9 @@ export function AdminButton({
       className={cn(
         "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50",
         tone === "plain" && "border border-line hover:bg-block",
-        tone === "dark" && "bg-ink text-paper hover:opacity-90",
+        tone === "dark" && "bg-foreground text-background hover:opacity-90",
         tone === "danger" &&
-          "border border-[#ff5b35] text-[#c2410c] hover:bg-[#ff5b35]/10",
+          "border border-[#ff5b35] text-unnotched hover:bg-[#ff5b35]/10",
         className,
       )}
       {...props}
@@ -54,7 +54,7 @@ export function Pill({
         "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
         tone === "plain" && "bg-block text-muted",
         tone === "good" && "bg-ink text-volt",
-        tone === "warn" && "bg-[#ff5b35]/15 text-[#c2410c]",
+        tone === "warn" && "bg-[#ff5b35]/15 text-unnotched",
       )}
     >
       {children}
