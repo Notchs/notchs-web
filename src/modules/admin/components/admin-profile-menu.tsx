@@ -14,14 +14,16 @@ import { adminApi } from "../lib/api";
 import { AdminAvatar } from "./admin-avatar";
 import { useAdmin } from "./admin-gate";
 import { useAdminAction } from "./use-admin-action";
+import { useManagesSystem } from "./use-can";
 
 const copy = adminContent.profile;
 const itemStyles =
   "flex min-h-11 w-full cursor-pointer items-center rounded-xl px-3 text-left text-sm font-semibold hover:bg-block disabled:cursor-not-allowed disabled:opacity-50";
 
-/** Top right of every admin page: view your profile, or log out. */
+/** Top right of every admin page: your profile, System management, log out. */
 export function AdminProfileMenu({ onOpen }: { onOpen?: () => void }) {
   const me = useAdmin();
+  const managesSystem = useManagesSystem();
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -71,6 +73,15 @@ export function AdminProfileMenu({ onOpen }: { onOpen?: () => void }) {
           >
             {copy.view}
           </Link>
+          {managesSystem && (
+            <Link
+              href={adminRoutes.team}
+              onClick={close}
+              className={itemStyles}
+            >
+              {copy.system}
+            </Link>
+          )}
           <button
             type="button"
             disabled={busy}

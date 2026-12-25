@@ -2,78 +2,69 @@
 
 import { useState, type FormEvent } from "react";
 
-import { adminContent, adminSectionByKey } from "../content";
-import { adminApi, type AdminAccount } from "../lib/api";
+import { adminContent } from "../content";
+import { adminApi, type AdminAccount, type AdminRole } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { useAdmin } from "./admin-gate";
-import { AdminPageHeader } from "./admin-page-header";
-import { AdminSystem, ChangeMyPassword } from "./admin-system";
 import {
   AdminButton,
   LoadState,
   Panel,
   Pill,
-  SelectBox,
   Table,
   Td,
   formatDateTime,
 } from "./admin-ui";
+import { SystemPage } from "./system-page";
 import { useAdminAction } from "./use-admin-action";
 
-const copy = adminContent.settings;
+const copy = adminContent.team;
 const fieldStyles =
   "min-h-10 rounded-xl border border-line bg-background px-3 text-sm";
 
+const load = () => Promise.all([adminApi.admins(), adminApi.roles()]);
+
 /** The team's admin accounts: add people, change roles, turn them off. */
-export function AdminSettings() {
-  const { label, description } = adminSectionByKey("settings");
-  const me = useAdmin();
+export function AdminTeam() {
+  const myId = useAdmin().id;
+  const { data, error, refresh } = useAdminQuery(load);
+  const [accounts, roles] = data ?? [];
 
   return (
-    <>
-      <AdminPageHeader title={label} description={description} />
+    <SystemPage section="team">
       <div className="grid gap-6">
-        <AdminSystem canTest={me.role === "admin"} />
-        {me.role === "admin" ? (
-          <Team myId={me.id} />
+        <AddAdmin roles={roles ?? []} onAdded={refresh} />
+        {!accounts || !roles ? (
+          <LoadState error={error} onRetry={refresh} />
         ) : (
-          <p className="py-4 text-center text-muted">{copy.adminsOnly}</p>
+          <Table head={copy.head} empty={accounts.length === 0}>
+            {accounts.map((account) => (
+              <AccountRow
+                key={account.id}
+                account={account}
+                roles={roles}
+                isMe={account.id === myId}
+                onChanged={refresh}
+              />
+            ))}
+          </Table>
         )}
-        <ChangeMyPassword />
       </div>
-    </>
+    </SystemPage>
   );
 }
 
-function Team({ myId }: { myId: string }) {
-  const { data, error, refresh } = useAdminQuery(adminApi.admins);
-
-  return (
-    <div className="grid gap-6">
-      <AddAdmin onAdded={refresh} />
-      {!data ? (
-        <LoadState error={error} onRetry={refresh} />
-      ) : (
-        <Table head={copy.head} empty={data.length === 0}>
-          {data.map((account) => (
-            <AccountRow
-              key={account.id}
-              account={account}
-              isMe={account.id === myId}
-              onChanged={refresh}
-            />
-          ))}
-        </Table>
-      )}
-    </div>
-  );
-}
-
-function AddAdmin({ onAdded }: { onAdded: () => void }) {
+function AddAdmin({
+  roles,
+  onAdded,
+}: {
+  roles: AdminRole[];
+  onAdded: () => void;
+}) {
   const action = useAdminAction();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("reviewer");
+  const [role, setRole] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
   async function submit(event: FormEvent) {
@@ -87,6 +78,7 @@ function AddAdmin({ onAdded }: { onAdded: () => void }) {
       setNotice(copy.added(added));
       setName("");
       setEmail("");
+      setRole("");
     }
   }
 
@@ -118,12 +110,19 @@ function AddAdmin({ onAdded }: { onAdded: () => void }) {
               className={fieldStyles}
             />
           </label>
-          <SelectBox
-            label={copy.role}
-            value={role}
-            options={copy.roles}
-            onChange={setRole}
-          />
+          <label className="grid gap-1 text-sm">
+            <span className="text-muted">{copy.role}</span>
+            {/* No role is picked for them: each one opens different things. */}
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              required
+              className={fieldStyles}
+            >
+              <option value="">{copy.chooseRole}</option>
+              <RoleOptions roles={roles} />
+            </select>
+          </label>
         </div>
         <AdminButton
           type="submit"
@@ -143,12 +142,22 @@ function AddAdmin({ onAdded }: { onAdded: () => void }) {
   );
 }
 
+function RoleOptions({ roles }: { roles: AdminRole[] }) {
+  return roles.map((role) => (
+    <option key={role.admin_role_code} value={role.admin_role_code}>
+      {role.name}
+    </option>
+  ));
+}
+
 function AccountRow({
   account,
+  roles,
   isMe,
   onChanged,
 }: {
   account: AdminAccount;
+  roles: AdminRole[];
   isMe: boolean;
   onChanged: () => void;
 }) {
@@ -156,8 +165,11 @@ function AccountRow({
   const [notice, setNotice] = useState<string | null>(null);
   const code = account.admin_user_code;
 
-  const setRole = (role: string) =>
-    void action.run(() => adminApi.updateAdmin(code, { role }), onChanged);
+  const setRole = (roleCode: string) =>
+    void action.run(
+      () => adminApi.updateAdmin(code, { role_code: roleCode }),
+      onChanged,
+    );
   const toggle = () => {
     if (account.is_active && !window.confirm(copy.confirmOff(account.name)))
       return;
@@ -180,20 +192,16 @@ function AccountRow({
       <Td className="break-all">{account.email}</Td>
       <Td>
         {isMe ? (
-          copy.roleLabel[account.role]
+          account.role_name
         ) : (
           <select
             aria-label={`${copy.role}: ${account.name}`}
-            value={account.role}
+            value={account.role_code}
             disabled={action.busy}
             onChange={(e) => setRole(e.target.value)}
             className={fieldStyles}
           >
-            {copy.roles.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
+            <RoleOptions roles={roles} />
           </select>
         )}
       </Td>

@@ -7,26 +7,23 @@ import { ApiError } from "@/shared/lib/api-client";
 
 import { adminContent } from "../content";
 import { adminApi } from "../lib/api";
+import { adminMe } from "../test-data";
 import { AdminProfile } from "./admin-profile";
 import { AdminProfileMenu } from "./admin-profile-menu";
 import { AdminSidebar } from "./admin-sidebar";
 
 const copy = adminContent.profile;
 
-/** Test data only. */
+let role: "admin" | "reviewer" = "reviewer";
 vi.mock("./admin-gate", () => ({
-  useAdmin: () => ({
-    id: "1",
-    name: "Test Person",
-    email: "t@test.example",
-    role: "reviewer",
-  }),
+  useAdmin: () => adminMe(role),
 }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin" }));
 
 const goTo = vi.fn();
 beforeEach(() => {
+  role = "reviewer";
   goTo.mockReset();
   vi.stubGlobal("location", { replace: goTo });
 });
@@ -49,6 +46,14 @@ describe("AdminProfileMenu", () => {
     expect(screen.getAllByRole("link")).toHaveLength(1);
     // The menu's own button and Log out.
     expect(screen.getAllByRole("button")).toEqual([trigger(), logOut()]);
+  });
+
+  it("offers System management to the Admin role only", async () => {
+    role = "admin";
+    await openMenu();
+    expect(
+      screen.getByRole("link", { name: copy.system }).getAttribute("href"),
+    ).toBe(adminRoutes.team);
   });
 
   it("closes on Escape", async () => {
@@ -97,10 +102,13 @@ describe("AdminProfileMenu", () => {
 });
 
 describe("AdminProfile", () => {
-  it("shows the admin's own details and the theme choices", () => {
+  it("shows the admin's own details, the theme and changing the password", () => {
     render(<AdminProfile />);
     for (const text of ["Test Person", "t@test.example", "Reviewer"])
       expect(screen.getByText(text)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Dark" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: adminContent.password.save }),
+    ).toBeTruthy();
   });
 });

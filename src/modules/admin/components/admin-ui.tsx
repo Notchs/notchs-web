@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 
 import { adminContent } from "../content";
+import { isRefused } from "../lib/api";
 
 export function Panel({
   className,
@@ -142,7 +143,9 @@ export function LoadState({
   }
   return (
     <div className="grid justify-items-center gap-3 py-10 text-center">
-      <p className="font-semibold">{adminContent.loadFailed}</p>
+      <p className="font-semibold">
+        {isRefused(error) ? adminContent.denied : adminContent.loadFailed}
+      </p>
       <AdminButton onClick={onRetry}>{adminContent.retry}</AdminButton>
     </div>
   );

@@ -9,7 +9,6 @@ import { cn } from "@/shared/lib/cn";
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminVenue } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
 import {
   AdminButton,
@@ -23,6 +22,7 @@ import {
 } from "./admin-ui";
 import { HistoryLink } from "./history-link";
 import { useAdminAction } from "./use-admin-action";
+import { useCan } from "./use-can";
 import { VenueStatusPill } from "./venue-status-pill";
 
 const copy = adminContent.venues;
@@ -49,7 +49,7 @@ export function AdminVenues() {
   );
   const { data, error, refresh } = useAdminQuery(fetcher);
   const action = useAdminAction();
-  const canChange = useAdmin().role === "admin";
+  const canChange = useCan()("venues", "edit");
 
   const change = (venue: AdminVenue, next: string) => {
     if (next === "closed" && !window.confirm(copy.confirmClose(venue.name)))

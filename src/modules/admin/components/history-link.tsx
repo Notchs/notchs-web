@@ -4,11 +4,11 @@ import Link from "next/link";
 
 import { adminContent } from "../content";
 import { auditLogHref } from "../lib/audit-log";
-import { useAdmin } from "./admin-gate";
+import { useCan } from "./use-can";
 
-/** Opens the audit log for one record. Admins only: reviewers can't read it. */
+/** Opens the audit log for one record, for people who can view the log. */
 export function HistoryLink({ about }: { about: string }) {
-  if (useAdmin().role !== "admin") return null;
+  if (!useCan()("audit_log", "view")) return null;
   return (
     <Link
       href={auditLogHref({ about })}

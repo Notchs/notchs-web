@@ -1,10 +1,11 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeApi, settled } from "@/test/fake-api";
 
-import { venueDetail, venueScans } from "./test-data";
+import { adminContent } from "./content";
+import { adminMe, venueDetail, venueScans } from "./test-data";
 import {
   AdminApplications,
   AdminAuditLog,
@@ -17,20 +18,26 @@ import {
   AdminProfile,
   AdminRewards,
   AdminSetPassword,
-  AdminSettings,
+  AdminRoles,
   AdminShell,
+  AdminSystem,
+  AdminTeam,
   AdminVenueDetailPage,
   AdminVenues,
 } from "./index";
 
+let pathname = "/admin";
 const router = { push: vi.fn(), replace: vi.fn() };
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/admin",
+  usePathname: () => pathname,
   useRouter: () => router,
   useSearchParams: () => new URLSearchParams(),
 }));
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  pathname = "/admin";
+  vi.unstubAllGlobals();
+});
 
 /** Test data only. */
 const application = (id: string, city: string, status = "pending") => ({
@@ -55,8 +62,8 @@ const page = (items: unknown[] = []) => ({
   size: 20,
   pages: 1,
 });
-const answers = (role = "admin", applications: unknown[] = []) => ({
-  "/admin/me": { id: "1", name: "Test", email: "t@test.example", role },
+const answers = (role: "admin" | "reviewer" = "admin", applications: unknown[] = []) => ({
+  "/admin/me": adminMe(role),
   "/admin/overview": {
     calculated_at: "2026-12-24T08:00:00Z",
     venues_live: 0,
@@ -80,6 +87,8 @@ const answers = (role = "admin", applications: unknown[] = []) => ({
   "/admin/rewards/access-requests": page(),
   "/admin/audit-logs": page(),
   "/admin/users": [],
+  "/admin/roles": [],
+  "/admin/permissions": [],
   "/dropdowns/areas": [],
 });
 
@@ -128,13 +137,21 @@ describe("each admin page asks the API only for what it shows", () => {
       AdminRewards,
       ["GET /admin/rewards", "GET /admin/rewards/access-requests"],
     ],
-    ["settings", AdminSettings, ["GET /admin/system", "GET /admin/users"]],
+    ["team", AdminTeam, ["GET /admin/roles", "GET /admin/users"]],
+    ["roles", AdminRoles, ["GET /admin/permissions", "GET /admin/roles"]],
   ])("%s", async (_name, Screen, expected) => {
     expect(await open(Screen, answers())).toEqual([...expected, ME].sort());
   });
 
-  it("audit log: a reviewer's page asks for nothing", async () => {
-    expect(await open(AdminAuditLog, answers("reviewer"))).toEqual([ME]);
+  it.each<[string, ComponentType]>([
+    ["/admin/audit-log", AdminAuditLog],
+    ["/admin/users", AdminTeam],
+    ["/admin/roles", AdminRoles],
+    ["/admin/system", AdminSystem],
+  ])("%s asks a reviewer for nothing", async (path, Screen) => {
+    pathname = path;
+    expect(await open(Screen, answers("reviewer"))).toEqual([ME]);
+    expect(screen.getByText(adminContent.noAccess)).toBeTruthy();
   });
 
   it.each([

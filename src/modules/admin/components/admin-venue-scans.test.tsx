@@ -6,7 +6,7 @@ import { adminRoutes } from "@/config/routes";
 
 import { adminContent } from "../content";
 import type { AdminScan, AdminVenue, AdminVenueScans } from "../lib/api";
-import { venueDetail, venueScans } from "../test-data";
+import { adminMe, venueDetail, venueScans } from "../test-data";
 import { AdminCustomers } from "./admin-customers";
 import { AdminVenueDetailPage } from "./admin-venue-detail";
 import { AdminVenues } from "./admin-venues";
@@ -20,7 +20,7 @@ const MONTH = `${VENUE}/scans?range=30d`;
 let role: "admin" | "reviewer" = "admin";
 let search = "";
 vi.mock("./admin-gate", () => ({
-  useAdmin: () => ({ id: "1", name: "Test", email: "t@test", role }),
+  useAdmin: () => adminMe(role),
 }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(search),

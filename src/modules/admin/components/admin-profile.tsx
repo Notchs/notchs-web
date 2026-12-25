@@ -4,21 +4,19 @@ import { adminContent } from "../content";
 import { AdminAvatar } from "./admin-avatar";
 import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
+import { ChangeMyPassword } from "./change-my-password";
 import { AdminThemeSwitch } from "./admin-theme";
 import { Panel } from "./admin-ui";
 
 const copy = adminContent.profile;
 
-/** The logged-in admin's own details and theme. Opened from the top right menu. */
+/** The logged-in admin's own details, password and theme. Opened from the top right menu. */
 export function AdminProfile() {
   const me = useAdmin();
   const facts = [
     { label: copy.name, value: me.name },
     { label: copy.email, value: me.email },
-    {
-      label: copy.role,
-      value: adminContent.settings.roleLabel[me.role] ?? me.role,
-    },
+    { label: copy.role, value: me.role_name },
   ];
   return (
     <>
@@ -48,6 +46,7 @@ export function AdminProfile() {
             <AdminThemeSwitch />
           </div>
         </Panel>
+        <ChangeMyPassword />
       </div>
     </>
   );

@@ -12,12 +12,12 @@ import { adminContent } from "../content";
 import { adminApi, type AdminVenueDetail } from "../lib/api";
 import { auditLogHref } from "../lib/audit-log";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
 import { AdminButton, LoadState, formatDate, formatDateTime } from "./admin-ui";
 import { AdminVenueForm } from "./admin-venue-form";
 import { OwnerLoginCard } from "./admin-venue-login";
 import { VenueScans } from "./admin-venue-scans";
+import { useCan } from "./use-can";
 import { Fact, Facts, VenueCard } from "./venue-card";
 import { VenueStatusPill } from "./venue-status-pill";
 
@@ -25,7 +25,7 @@ const copy = adminContent.venue;
 
 const linkStyles = "font-semibold underline underline-offset-2";
 
-/** Everything about one venue. Reviewers can read it; admins can change it. */
+/** Everything about one venue, with changes for people who can edit venues. */
 export function AdminVenueDetailPage({ code }: { code: string }) {
   return (
     <ToastProvider>
@@ -49,7 +49,7 @@ const isMissing = (error: unknown) =>
 function VenueDetail({ code }: { code: string }) {
   const fetcher = useCallback(() => adminApi.venue(code), [code]);
   const { data, error, refresh, setData } = useAdminQuery(fetcher);
-  const canChange = useAdmin().role === "admin";
+  const can = useCan();
   const toast = useToast();
   const [editing, setEditing] = useState(false);
 
@@ -73,7 +73,7 @@ function VenueDetail({ code }: { code: string }) {
         title={profile.name}
         description={`${profile.venue_code} · ${category}`}
         actions={
-          canChange &&
+          can("venues", "edit") &&
           !editing && (
             <AdminButton tone="dark" onClick={() => setEditing(true)}>
               {copy.edit}
@@ -137,20 +137,21 @@ function VenueDetail({ code }: { code: string }) {
             {data.application_code ? (
               <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
                 <span className="font-mono">{data.application_code}</span>
-                <Link
-                  href={`${adminRoutes.applications}?status=approved`}
-                  prefetch={false}
-                  className={linkStyles}
-                >
-                  {copy.application.open}
-                </Link>
+                {can("venue_applications", "view") && (
+                  <Link
+                    href={`${adminRoutes.applications}?status=approved`}
+                    prefetch={false}
+                    className={linkStyles}
+                  >
+                    {copy.application.open}
+                  </Link>
+                )}
               </p>
             ) : (
               <p className="text-sm text-muted">{copy.application.none}</p>
             )}
           </VenueCard>
-          {/* Reviewers can't read the audit log. */}
-          {canChange && (
+          {can("audit_log", "view") && (
             <VenueCard title={copy.history.title}>
               <p className="text-sm">
                 <Link

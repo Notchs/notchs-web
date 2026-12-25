@@ -6,7 +6,6 @@ import { useCallback, useState } from "react";
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type Application, type Option } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
 import {
   AdminButton,
@@ -18,6 +17,7 @@ import {
   formatDateTime,
 } from "./admin-ui";
 import { useAdminAction } from "./use-admin-action";
+import { useCan } from "./use-can";
 
 const copy = adminContent.applications;
 
@@ -26,7 +26,7 @@ const copy = adminContent.applications;
  * once, and none when there is nothing here this admin can approve.
  */
 function useAreas(applications: Application[] | undefined) {
-  const canReview = useAdmin().role === "admin";
+  const canReview = useCan()("venue_applications", "edit");
   const cities = [
     ...new Set(
       (canReview ? (applications ?? []) : [])
@@ -127,7 +127,7 @@ function ApplicationCard({
   areas: Option[];
   onChanged: () => void;
 }) {
-  const canReview = useAdmin().role === "admin";
+  const canReview = useCan()("venue_applications", "edit");
   const action = useAdminAction();
   const [area, setArea] = useState("");
   const pending = application.status === "pending";

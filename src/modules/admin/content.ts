@@ -1,35 +1,43 @@
 import type { Metadata } from "next";
 
+import { adminConfig } from "@/config/admin";
 import { adminRoutes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 
-export type AdminSectionKey = Exclude<
+export type SystemSectionKey = "team" | "roles" | "system";
+export type SidebarSectionKey = Exclude<
   keyof typeof adminRoutes,
-  "profile" | "login" | "setPassword"
+  SystemSectionKey | "profile" | "login" | "setPassword"
 >;
+export type AdminSectionKey = SidebarSectionKey | SystemSectionKey;
 
-type AdminSection = {
-  key: AdminSectionKey;
+export type AdminSection<Key extends AdminSectionKey = AdminSectionKey> = {
+  key: Key;
   label: string;
   href: string;
   description: string;
-  /** Hidden from reviewers. */
-  adminsOnly?: boolean;
+  /**
+   * The API's module: its "view" tick opens the section's pages. Null for
+   * System management, which only the Admin role opens.
+   */
+  module: string | null;
 };
 
 /** Sidebar order. Each section has a page under src/app/admin. */
-export const adminSections: readonly AdminSection[] = [
+export const adminSections: readonly AdminSection<SidebarSectionKey>[] = [
   {
     key: "dashboard",
     label: "Dashboard",
     href: adminRoutes.dashboard,
     description: "Venues, customers and Notchs at a glance.",
+    module: "dashboard",
   },
   {
     key: "applications",
     label: "Applications",
     href: adminRoutes.applications,
     description: "Venues that registered themselves, waiting for review.",
+    module: "venue_applications",
   },
   {
     key: "claims",
@@ -37,6 +45,7 @@ export const adminSections: readonly AdminSection[] = [
     href: adminRoutes.claims,
     description:
       "Bill photos from customers whose counter phone wasn’t working. Check them within 30 days: WhatsApp deletes photos after that.",
+    module: "claims",
   },
   {
     key: "rewards",
@@ -44,12 +53,14 @@ export const adminSections: readonly AdminSection[] = [
     href: adminRoutes.rewards,
     description:
       "Rewards venues suggest, waiting for approval, and venues asking for rewards. A reward goes live switched off; the venue switches it on.",
+    module: "rewards",
   },
   {
     key: "venues",
     label: "Venues",
     href: adminRoutes.venues,
     description: "The places where customers collect Notchs.",
+    module: "venues",
   },
   {
     key: "customers",
@@ -57,31 +68,81 @@ export const adminSections: readonly AdminSection[] = [
     href: adminRoutes.customers,
     description:
       "People who collect Notchs. Only the last 4 digits of a number show.",
+    module: "customers",
   },
   {
     key: "notchs",
     label: "Notchs",
     href: adminRoutes.notchs,
     description: "Every Notch, newest first. Remove fraudulent ones here.",
+    module: "notchs",
   },
   {
     key: "auditLog",
     label: "Audit log",
     href: adminRoutes.auditLog,
     description: "Who did what, and when. Newest first.",
-    adminsOnly: true,
-  },
-  {
-    key: "settings",
-    label: "Settings",
-    href: adminRoutes.settings,
-    description:
-      "The team’s admin accounts. Admins can do everything; reviewers can view, check bill-photo claims and review rewards.",
+    module: "audit_log",
   },
 ];
 
+/** System management, in the profile menu. */
+export const systemSections: readonly AdminSection<SystemSectionKey>[] = [
+  {
+    key: "team",
+    label: "Team",
+    href: adminRoutes.team,
+    description:
+      "The team’s admin accounts. What each role can do is set in the Roles editor.",
+    module: null,
+  },
+  {
+    key: "roles",
+    label: "Roles editor",
+    href: adminRoutes.roles,
+    description:
+      "What each role can see and do. A change works from each person’s next click.",
+    module: null,
+  },
+  {
+    key: "system",
+    label: "System status",
+    href: adminRoutes.system,
+    description: "Whether the API can really send messages.",
+    module: null,
+  },
+];
+
+const allSections: readonly AdminSection[] = [
+  ...adminSections,
+  ...systemSections,
+];
+
 export const adminSectionByKey = (key: AdminSectionKey) =>
-  adminSections.find((section) => section.key === key) ?? adminSections[0];
+  allSections.find((section) => section.key === key) ?? allSections[0];
+
+/** "/admin/venues" -> "/venues"; other paths unchanged. */
+function withoutAppPath(path: string) {
+  const { appPath } = adminConfig;
+  return path === appPath || path.startsWith(`${appPath}/`)
+    ? path.slice(appPath.length) || "/"
+    : path;
+}
+
+/**
+ * The section a page belongs to. Accepts both /venues (admin host) and
+ * /admin/venues (rewritten path, and the links on team builds, where the panel
+ * lives under /admin).
+ */
+export function adminSectionAt(pathname: string) {
+  const path = withoutAppPath(pathname);
+  return allSections.find(({ href }) => {
+    const section = withoutAppPath(href);
+    return section === "/"
+      ? path === "/"
+      : path === section || path.startsWith(`${section}/`);
+  });
+}
 
 export const adminContent = {
   badge: "Admin",
@@ -96,6 +157,7 @@ export const adminContent = {
     role: "Role",
     open: (name: string) => `Account: ${name}`,
     view: "View profile",
+    system: "System management",
     logOut: "Log out",
     loggingOut: "Logging out…",
   },
@@ -117,6 +179,8 @@ export const adminContent = {
   loadFailed: "Couldn't load this. Check the connection and try again.",
   retry: "Try again",
   actionFailed: "That didn't go through. Please try again.",
+  noAccess: "You don’t have access to this page. Ask an admin.",
+  denied: "Your role doesn’t allow this. Ask an admin.",
   previous: "Previous",
   next: "Next",
   totalLabel: (total: number) => `${total.toLocaleString("en-IN")} in total`,
@@ -524,7 +588,6 @@ export const adminContent = {
       `Switch rewards off for ${venue}? Customers stop seeing its rewards; their points there stay safe.`,
   },
   auditLog: {
-    adminsOnly: "Only admins can see the audit log.",
     history: "History",
     historyOf: (ref: string) => `History of ${ref}`,
     since: "From",
@@ -551,6 +614,7 @@ export const adminContent = {
       { value: "", label: "All" },
       { value: "auth.", label: "Logins and passwords" },
       { value: "admin.", label: "Admins" },
+      { value: "admin_role.", label: "Team roles" },
       { value: "application.", label: "Applications" },
       { value: "venue.", label: "Venues" },
       { value: "venue_member.", label: "Venue logins" },
@@ -604,6 +668,10 @@ export const adminContent = {
       "admin.invited": "Admin invited",
       "admin.updated": "Admin updated",
       "admin.link_sent": "Set-password link sent",
+      "admin_role.permissions_changed": "Role’s permissions changed",
+      "admin_role.created": "Role created",
+      "admin_role.renamed": "Role renamed",
+      "admin_role.deleted": "Role deleted",
       "application.email_code_sent": "Application: email code sent",
       "application.email_verified": "Application: email verified",
       "application.submitted": "Application submitted",
@@ -659,9 +727,9 @@ export const adminContent = {
     } as Record<string, string>,
   },
   system: {
-    title: "System",
+    title: "Outside services",
     intro:
-      "Whether the API can really send messages. A “dry run” only writes them to the server log, so nobody receives anything.",
+      "A “dry run” only writes them to the server log, so nobody receives anything.",
     email: "Email",
     whatsapp: "WhatsApp",
     botCheck: "Bot check on forms",
@@ -704,21 +772,40 @@ export const adminContent = {
     save: "Change password",
     done: "Password changed. Other devices were logged out.",
   },
-  settings: {
-    adminsOnly:
-      "Only admins can manage the team. Ask an admin to make changes.",
+  roles: {
+    role: "Role",
+    people: (count: number) => `${count} ${count === 1 ? "person" : "people"}`,
+    option: (name: string, people: string) => `${name} · ${people}`,
+    needNew: "Need a new role? Ask a developer.",
+    module: "Module",
+    /** The grid's columns. Its rows always come from GET /admin/permissions. */
+    actions: [
+      { action: "view", label: "View" },
+      { action: "create", label: "Create" },
+      { action: "edit", label: "Edit" },
+      { action: "delete", label: "Delete" },
+    ],
+    box: (module: string, action: string) => `${module}: ${action}`,
+    none: "–",
+    notAvailable: "Not available",
+    locked: "Admin always has everything and can’t be changed.",
+    save: "Save",
+    saving: "Saving…",
+    unsaved: "You have unsaved changes.",
+    saved: "Saved. Works from their next click.",
+    leave: "You have unsaved changes. Leave without saving them?",
+    errors: {
+      locked: "Admin can’t be changed.",
+      permissionUnknown: "The permission list changed. Reload the page.",
+      notFound: "That role is gone. These are the roles now.",
+    },
+  },
+  team: {
     addTitle: "Add someone",
     name: "Name",
     email: "Email",
     role: "Role",
-    roles: [
-      { value: "reviewer", label: "Reviewer" },
-      { value: "admin", label: "Admin" },
-    ],
-    roleLabel: { admin: "Admin", reviewer: "Reviewer" } as Record<
-      string,
-      string
-    >,
+    chooseRole: "Choose a role",
     add: "Add and email a link",
     added: (email: string) =>
       `Added. ${email} will get a link to set a password.`,
