@@ -11,6 +11,7 @@ import { cn } from "@/shared/lib/cn";
 
 import { adminContent } from "../content";
 import { AdminNav } from "./admin-nav";
+import { AdminThemeSwitch } from "./admin-theme";
 
 function AdminBrand({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -68,8 +69,9 @@ export function AdminSidebar() {
         )}
       >
         <div className="overflow-hidden">
-          <div className="px-gutter pb-4">
+          <div className="grid gap-4 px-gutter pb-4">
             <AdminNav onNavigate={closeMenu} />
+            <AdminThemeSwitch />
           </div>
         </div>
       </div>
@@ -77,8 +79,11 @@ export function AdminSidebar() {
       {/* Desktop column. */}
       <div className="hidden flex-1 flex-col px-3 pb-4 lg:flex">
         <AdminNav />
-        <div className="mt-auto flex min-h-15 items-center border-t border-line px-3 pt-4 text-sm text-muted">
-          {siteConfig.name} {adminContent.badge}
+        <div className="mt-auto grid gap-3 border-t border-line pt-4">
+          <AdminThemeSwitch />
+          <p className="px-3 text-sm text-muted">
+            {siteConfig.name} {adminContent.badge}
+          </p>
         </div>
       </div>
     </aside>

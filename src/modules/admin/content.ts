@@ -88,6 +88,14 @@ export const adminContent = {
   home: `${siteConfig.name} admin home`,
   nav: "Admin",
   menu: "Menu",
+  theme: {
+    label: "Theme",
+    options: [
+      { value: "device", label: "Device" },
+      { value: "light", label: "Light" },
+      { value: "dark", label: "Dark" },
+    ],
+  },
   pendingTitle: "Connects when the API is ready",
   pendingBody:
     "This section is laid out and waiting for its backend endpoints. Data shows up here once they are live.",
