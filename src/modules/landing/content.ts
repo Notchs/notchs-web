@@ -437,7 +437,12 @@ export const mapContent = {
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
   cluster: (count: number) => `${count} places here, zoom in`,
+  clusterClosed: (count: number) =>
+    `${count} places here, all temporarily closed, zoom in`,
   cta: "Notch it here",
+  /** A paused place. The API gives no reason, so none is shown. */
+  closed: "Temporarily closed",
+  closedNote: "Not taking Notchs right now",
 } as const;
 
 /** The API's kinds of place, as people say them. */
@@ -465,8 +470,14 @@ export const placeMapContent = {
   mapAlt: (city: string) => `Map of ${city} with the places on Notchs`,
   kind: (category: string) => placeKinds[category] ?? "Place",
   newPlace: "New on Notchs",
-  pinLabel: (name: string, kind: string, area: string, rank: number | null) =>
-    `${name}, ${kind}, ${area}${rank ? `, ranked #${rank}` : ""}`,
+  pinLabel: (
+    name: string,
+    kind: string,
+    area: string,
+    rank: number | null,
+    isOpen: boolean,
+  ) =>
+    `${name}, ${kind}, ${area}${rank ? `, ranked #${rank}` : ""}${isOpen ? "" : `, ${mapContent.closed.toLowerCase()}`}`,
   rankNote: (rank: number, city: string) =>
     `#${rank} café in ${city} by real visits in the last 30 days.`,
 } as const;

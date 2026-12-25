@@ -17,12 +17,18 @@ export type Place = {
    * hidden. Other kinds are ranked among themselves, so their rank isn't shown.
    */
   rank: number | null;
+  /**
+   * False: temporarily closed. It stays on the map, greyed out, with no rank.
+   * The API never says why, so neither does the site.
+   */
+  isOpen: boolean;
 };
 
 export type PlaceMap = {
   /**
-   * Cafés first (in rank order when ranks show, otherwise A to Z, never by a
-   * hidden rank), then every other place A to Z.
+   * Open places first: cafés (in rank order when ranks show, otherwise A to
+   * Z, never by a hidden rank), then every other place A to Z. Temporarily
+   * closed places come after them, in the API's order.
    */
   places: Place[];
   /** At least `mapConfig.minRankedCafes` cafés have a rank. */
@@ -53,9 +59,11 @@ function toPlace(feature: unknown): Place | null {
   ) {
     return null;
   }
-  const { venue_code, name, area, category, rank } = properties;
+  const { venue_code, name, area, category, rank, is_open } = properties;
   if (!isText(venue_code) || !isText(name) || !isText(category)) return null;
   const isCafe = category === "cafe";
+  // Only a clear "false" closes a place; an older API doesn't send the field.
+  const isOpen = is_open !== false;
   return {
     code: venue_code,
     name: name.trim(),
@@ -64,9 +72,10 @@ function toPlace(feature: unknown): Place | null {
     isCafe,
     lngLat: [lng, lat],
     rank:
-      isCafe && Number.isInteger(rank) && (rank as number) >= 1
+      isOpen && isCafe && Number.isInteger(rank) && (rank as number) >= 1
         ? (rank as number)
         : null,
+    isOpen,
   };
 }
 
@@ -82,8 +91,10 @@ function toPlaceMap(payload: unknown): PlaceMap {
   }
 
   const places = venues.features.map(toPlace).filter((place) => place !== null);
-  const cafes = places.filter((place) => place.isCafe);
-  const others = places.filter((place) => !place.isCafe);
+  const open = places.filter((place) => place.isOpen);
+  const closed = places.filter((place) => !place.isOpen);
+  const cafes = open.filter((place) => place.isCafe);
+  const others = open.filter((place) => !place.isCafe);
   const showRanks =
     cafes.filter((cafe) => cafe.rank !== null).length >=
     mapConfig.minRankedCafes;
@@ -97,6 +108,7 @@ function toPlaceMap(payload: unknown): PlaceMap {
         ? cafes.sort(byRank)
         : cafes.map((cafe) => ({ ...cafe, rank: null })).sort(byName)),
       ...others.sort(byName),
+      ...closed,
     ],
     showRanks,
   };
@@ -124,11 +136,16 @@ export async function fetchPlaceMap(
   }
 }
 
-/** The same places, nearest to `at` first. Sorted here, in the browser. */
+/**
+ * The same places, nearest to `at` first, with the temporarily closed ones
+ * still after the open ones. Sorted here, in the browser.
+ */
 export const closestFirst = (map: PlaceMap, at: LngLat): PlaceMap => ({
   ...map,
   places: map.places
     .map((place) => ({ place, km: distanceKm(at, place.lngLat) }))
-    .sort((a, b) => a.km - b.km)
+    .sort(
+      (a, b) => Number(b.place.isOpen) - Number(a.place.isOpen) || a.km - b.km,
+    )
     .map(({ place }) => place),
 });
