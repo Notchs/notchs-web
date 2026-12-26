@@ -224,6 +224,8 @@ describe("the venues list", () => {
       notchs_last_7_days: 1,
       scans_last_7_days: scans,
       refused_scans_last_7_days: refused,
+      latitude: null,
+      longitude: null,
     };
     answers["/admin/venues?page=1&size=25"] = {
       data: { items: [venue], total: 1, page: 1, size: 25, pages: 1 },
