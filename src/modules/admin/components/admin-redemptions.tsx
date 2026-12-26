@@ -270,7 +270,7 @@ function ClaimRow({ claim }: { claim: AdminRedemption }) {
         )}
       </Td>
       <Td className="min-w-28">{claim.reward_name}</Td>
-      <Td>
+      <Td className="min-w-40">
         {claim.customer_handle === null ? (
           <span className="text-muted">{copy.deletedCustomer}</span>
         ) : (
