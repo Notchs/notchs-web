@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 
-import { ApiError } from "@/shared/lib/api-client";
+import { ApiError, userMessage } from "@/shared/lib/api-client";
 
 import { profileContent } from "../content";
-import { errorCode, errorMessage, removePhoto, uploadPhoto } from "../lib/api";
+import { errorCode, isLoggedOut, removePhoto, uploadPhoto } from "../lib/api";
 import { Avatar } from "./avatar";
 import { useMe } from "./me-context";
 import { ConfirmRow, PillButton } from "./ui";
@@ -22,6 +22,26 @@ function checkFile(file: File) {
   return null;
 }
 
+/** What to tell the customer, and whether the same try can work next time. */
+type Problem = { message: string; retry: boolean };
+
+/** No connection, or a fault on our side that may pass. */
+function canRetry(error: unknown) {
+  if (!(error instanceof ApiError)) return true;
+  return (
+    error.status >= 500 &&
+    errorCode(error) !== "passport.photo_storage_not_configured"
+  );
+}
+
+function toProblem(error: unknown, fallback: string): Problem {
+  const tooBig = error instanceof ApiError && error.status === 413;
+  return {
+    message: tooBig ? copy.tooBig : userMessage(error, fallback),
+    retry: canRetry(error),
+  };
+}
+
 /**
  * The profile picture with Add, Change and Remove. A chosen picture is checked
  * here first, then shown round before it's sent.
@@ -34,9 +54,7 @@ export function PhotoEditor({ onExpired }: { onExpired: () => void }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState<"upload" | "remove" | null>(null);
   const [asking, setAsking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // Uploads are off where the API has no picture storage yet.
-  const [unavailable, setUnavailable] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
 
   // Frees the preview's memory when it's replaced or the page closes.
   useEffect(
@@ -50,53 +68,55 @@ export function PhotoEditor({ onExpired }: { onExpired: () => void }) {
     const chosen = event.target.files?.[0];
     event.target.value = "";
     if (!chosen) return;
-    const problem = checkFile(chosen);
-    setError(problem);
-    if (problem) return;
+    const refused = checkFile(chosen);
+    setProblem(refused ? { message: refused, retry: false } : null);
+    if (refused) return;
     setFile(chosen);
     setPreview(URL.createObjectURL(chosen));
   }
 
-  function cancel() {
+  function clearChosen() {
     setFile(null);
     setPreview(null);
   }
 
-  function failed(caught: unknown) {
-    const code = errorCode(caught);
-    if (code === "passport.photo_storage_not_configured") {
-      setUnavailable(true);
-      setError(null);
-      cancel();
-      return;
-    }
-    if (caught instanceof ApiError && caught.status === 413)
-      setError(copy.tooBig);
-    else setError(errorMessage(caught, copy.failed));
+  function cancel() {
+    clearChosen();
+    setAsking(false);
+    setProblem(null);
   }
 
   async function upload() {
     if (!file || busy) return;
     setBusy("upload");
-    setError(null);
+    setProblem(null);
     try {
       setMe(await uploadPhoto(file));
-      cancel();
+      clearChosen();
     } catch (caught) {
-      failed(caught);
+      // The passport frame is already on its way to the login page.
+      if (isLoggedOut(caught)) return;
+      const next = toProblem(caught, copy.failed);
+      setProblem(next);
+      // The upload limit passes, so that picture stays ready to send.
+      const limited = caught instanceof ApiError && caught.status === 429;
+      if (!next.retry && !limited) clearChosen();
     } finally {
       setBusy(null);
     }
   }
 
   async function remove() {
+    if (busy) return;
     setBusy("remove");
-    setError(null);
+    setProblem(null);
     try {
       setMe(await removePhoto());
       setAsking(false);
     } catch (caught) {
-      failed(caught);
+      if (isLoggedOut(caught)) return;
+      // The question stays open, so they can try again.
+      setProblem(toProblem(caught, copy.removeFailed));
     } finally {
       setBusy(null);
     }
@@ -120,65 +140,76 @@ export function PhotoEditor({ onExpired }: { onExpired: () => void }) {
         ) : (
           <Avatar
             name={me.name}
-            photoUrl={unavailable ? null : me.photo_url}
+            photoUrl={me.photo_url}
             alt={me.photo_url ? copy.alt : ""}
             onExpired={onExpired}
             className={avatarClass}
           />
         )}
 
-        {!unavailable && (
-          <div className="flex flex-col gap-2">
-            {preview ? (
+        <div className="flex flex-col gap-2">
+          {preview ? (
+            <div className="flex flex-wrap gap-2">
+              <PillButton
+                variant="solid"
+                onClick={upload}
+                disabled={busy !== null}
+              >
+                {busy === "upload"
+                  ? copy.uploading
+                  : problem?.retry
+                    ? copy.retry
+                    : copy.use}
+              </PillButton>
+              <PillButton onClick={cancel} disabled={busy !== null}>
+                {copy.cancel}
+              </PillButton>
+            </div>
+          ) : (
+            !asking && (
               <div className="flex flex-wrap gap-2">
                 <PillButton
-                  variant="solid"
-                  onClick={upload}
+                  onClick={() => inputRef.current?.click()}
+                  aria-describedby={hintId}
                   disabled={busy !== null}
                 >
-                  {busy === "upload" ? copy.uploading : copy.use}
+                  {me.photo_url ? copy.change : copy.add}
                 </PillButton>
-                <PillButton onClick={cancel} disabled={busy !== null}>
-                  {copy.cancel}
-                </PillButton>
-              </div>
-            ) : (
-              !asking && (
-                <div className="flex flex-wrap gap-2">
+                {me.photo_url && (
                   <PillButton
-                    onClick={() => inputRef.current?.click()}
-                    aria-describedby={hintId}
+                    variant="quiet"
+                    onClick={() => {
+                      setProblem(null);
+                      setAsking(true);
+                    }}
                     disabled={busy !== null}
                   >
-                    {me.photo_url ? copy.change : copy.add}
+                    {copy.remove}
                   </PillButton>
-                  {me.photo_url && (
-                    <PillButton
-                      variant="quiet"
-                      onClick={() => setAsking(true)}
-                      disabled={busy !== null}
-                    >
-                      {copy.remove}
-                    </PillButton>
-                  )}
-                </div>
-              )
-            )}
-            <p id={hintId} className="text-[.8125rem] text-muted">
-              {copy.hint}
-            </p>
-          </div>
-        )}
+                )}
+              </div>
+            )
+          )}
+          <p id={hintId} className="text-[.8125rem] text-muted">
+            {copy.hint}
+          </p>
+        </div>
       </div>
 
       {asking && (
         <ConfirmRow
           question={copy.removeQuestion}
-          confirm={busy === "remove" ? copy.removing : copy.removeYes}
+          confirm={
+            busy === "remove"
+              ? copy.removing
+              : problem?.retry
+                ? copy.retry
+                : copy.removeYes
+          }
           cancel={copy.cancel}
           busy={busy !== null}
           onConfirm={remove}
-          onCancel={() => setAsking(false)}
+          onCancel={cancel}
         />
       )}
 
@@ -192,9 +223,9 @@ export function PhotoEditor({ onExpired }: { onExpired: () => void }) {
         aria-hidden="true"
       />
 
-      {error && (
+      {problem && (
         <p role="alert" className="text-sm font-semibold">
-          {error}
+          {problem.message}
         </p>
       )}
     </div>
