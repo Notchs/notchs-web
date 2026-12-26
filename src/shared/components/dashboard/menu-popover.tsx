@@ -28,7 +28,7 @@ export function MenuPopover({
         <span
           role="menu"
           className={cn(
-            "absolute top-[calc(100%+6px)] right-0 z-40 flex w-56 animate-pop flex-col gap-0.5 rounded-xl border border-ink/16 bg-card p-1.5 shadow-[0_16px_40px_-16px_rgb(15_15_20/0.35)]",
+            "absolute top-[calc(100%+6px)] right-0 z-menu flex w-56 animate-pop flex-col gap-0.5 rounded-xl border border-line-strong bg-card p-1.5 shadow-popover",
             className,
           )}
         >
@@ -40,4 +40,4 @@ export function MenuPopover({
 }
 
 export const menuItemStyles =
-  "flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-2.5 text-left text-sm hover:bg-ink/5";
+  "flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-2.5 text-left text-sm hover:bg-foreground/5";

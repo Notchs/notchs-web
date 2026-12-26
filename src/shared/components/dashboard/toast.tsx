@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           ref={element}
           popover="manual"
           role="status"
-          className="fixed inset-x-4 top-auto bottom-7 mx-auto flex w-fit max-w-[calc(100%-2rem)] animate-pop items-center gap-3 rounded-xl border-0 bg-ink px-4.5 py-3.5 text-[15px] text-paper shadow-[0_16px_40px_-16px_rgb(0_0_0/0.5),0_0_0_1px_rgb(245_243_236/0.18)] max-sm:bottom-24"
+          className="fixed inset-x-4 top-auto bottom-7 mx-auto flex w-fit max-w-[calc(100%-2rem)] animate-pop items-center gap-3 rounded-xl border-0 bg-foreground px-4.5 py-3.5 text-ui text-background shadow-[0_16px_40px_-16px_rgb(0_0_0/0.5),0_0_0_1px_rgb(245_243_236/0.18)] max-sm:bottom-24"
         >
           <Icon name={icon} size={18} />
           {message}

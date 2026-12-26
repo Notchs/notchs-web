@@ -50,8 +50,11 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-foreground-hover: var(--foreground-hover);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-unnotched: var(--unnotched);
+  --color-unnotched-fg: var(--unnotched-fg);
   --color-block: var(--block);
   --color-card: var(--card);
   --color-panel: var(--panel);
@@ -78,6 +81,37 @@
   --breakpoint-split: 56.25rem;
   /* Where the venue dashboard gets its full sidebar and widest grids. */
   --breakpoint-wide: 68.75rem;
+
+  /* ---- Shared sizes -------------------------------------------------------
+     The one place for the shape and size of controls. A new name here must
+     also be added to src/shared/lib/cn.ts, or `cn` can't tell what it
+     overrides. */
+
+  /* Corners: buttons and inputs; cards and panels. */
+  --radius-control: 10px;
+  --radius-card: 10px;
+
+  /* Heights: h-control, min-h-control-sm and so on. */
+  --spacing-control-sm: 2.5rem;
+  --spacing-control: 3rem;
+  --spacing-control-lg: 3.5rem;
+  --spacing-field: 2.875rem;
+
+  /* Text between Tailwind's steps: counts and tab labels; hints and labels;
+     controls and tables. */
+  --text-micro: 0.6875rem;
+  --text-caption: 0.8125rem;
+  --text-ui: 0.9375rem;
+
+  /* Things that float over the page. */
+  --shadow-popover: 0 16px 40px -16px rgb(15 15 20 / 0.35);
+  --shadow-drawer: -30px 0 60px -30px rgb(15 15 20 / 0.35);
+  --shadow-dialog: 0 30px 80px -20px rgb(0 0 0 / 0.5);
+
+  /* Stacking, lowest first. Dialogs and toasts use the browser's top layer. */
+  --z-index-tooltip: 20;
+  --z-index-drawer: 30;
+  --z-index-menu: 40;
 
   --ease-notch: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* A soft spring with a small overshoot, for glass that changes shape. */
@@ -306,8 +340,14 @@
   --background: var(--ink);
   --foreground: var(--paper);
   --muted: #8a8a94;
+  /* Hover on a surface filled with the text colour. */
+  --foreground-hover: #dedcd5;
   --line: rgb(245 243 236 / 0.1);
+  /* Outlines of controls: inputs, chips, quiet buttons. */
+  --line-strong: rgb(245 243 236 / 0.18);
   --unnotched: #ff5b35;
+  /* Text on a solid Unnotched surface. */
+  --unnotched-fg: var(--ink);
   --block: #24242c;
   --card: #17171d;
   /* Always-dark panels (e.g. passport totals): lifted off the Ink page. */
@@ -339,8 +379,11 @@
   --background: var(--paper);
   --foreground: var(--ink);
   --muted: #5c5c66;
+  --foreground-hover: #24242c;
   --line: rgb(15 15 20 / 0.09);
+  --line-strong: rgb(15 15 20 / 0.16);
   --unnotched: #c2381a;
+  --unnotched-fg: #ffffff;
   --block: #ebe8de;
   --card: #ffffff;
   --panel: var(--ink);

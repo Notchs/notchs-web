@@ -25,7 +25,7 @@ export function LinkTabs({
           className={cn(
             "flex h-9 items-center rounded-[9px] px-3.5 text-sm font-semibold whitespace-nowrap text-muted transition-colors duration-150",
             tab.href === current &&
-              "bg-card text-ink shadow-[0_1px_0_rgb(15_15_20/0.16)]",
+              "bg-card text-foreground shadow-[0_1px_0_var(--line-strong)]",
           )}
         >
           {tab.label}

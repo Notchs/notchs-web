@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { jetbrainsMono } from "@/shared/lib/mono-font";
+
 import { AdminProfileMenu } from "./admin-profile-menu";
 import { AdminSidebar } from "./admin-sidebar";
 import { PageAccess } from "./page-access";
@@ -10,7 +12,9 @@ import { PageAccess } from "./page-access";
  */
 export function AdminShell({ children }: { children: ReactNode }) {
   return (
-    <div className="row-span-full grid min-h-svh grid-rows-[auto_1fr] lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-none">
+    <div
+      className={`${jetbrainsMono.variable} row-span-full grid min-h-svh grid-rows-[auto_1fr] lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-none`}
+    >
       <AdminSidebar />
       <div className="min-w-0">
         <header className="sticky top-0 z-30 hidden h-20 items-center justify-end border-b border-line bg-background px-gutter lg:flex">

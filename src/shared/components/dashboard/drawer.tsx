@@ -32,7 +32,7 @@ export function Drawer({
     <aside
       role="dialog"
       aria-label={label}
-      className="fixed inset-y-0 right-0 z-30 flex w-full max-w-100 animate-panel flex-col border-l border-ink/16 bg-card shadow-[-30px_0_60px_-30px_rgb(15_15_20/0.35)]"
+      className="fixed inset-y-0 right-0 z-drawer flex w-full max-w-100 animate-panel flex-col border-l border-line-strong bg-card shadow-drawer"
     >
       <div className="flex items-center gap-3 border-b border-line px-5 py-4">
         <b className="min-w-0 flex-1">{title}</b>
@@ -41,7 +41,7 @@ export function Drawer({
           type="button"
           aria-label={dashboardCopy.close}
           onClick={onClose}
-          className="grid size-10 flex-none cursor-pointer place-items-center rounded-[10px] hover:bg-ink/5"
+          className="grid size-10 flex-none cursor-pointer place-items-center rounded-control hover:bg-foreground/5"
         >
           <Icon name="x" />
         </button>
