@@ -16,6 +16,14 @@
   // ask for the team login.
   "workers_dev": false,
   "preview_urls": true,
+  // The addresses this Worker serves. A deploy makes Cloudflare match this list
+  // exactly: it takes over an address's existing DNS record without asking, and
+  // drops any address missing here. Add one only when it is agreed to move it
+  // from Netlify, and never remove one that is live.
+  "routes": [
+    { "pattern": "cf-check.notchs.com", "custom_domain": true },
+    { "pattern": "admin.notchs.com", "custom_domain": true },
+  ],
   // nodejs_compat: Next.js needs Node APIs. global_fetch_strictly_public: the
   // server may fetch only public addresses, never the Worker's own network.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
