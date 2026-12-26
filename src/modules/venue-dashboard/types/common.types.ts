@@ -60,6 +60,11 @@ export type SessionResponse = {
   account?: VenueAccount;
   /** Reward codes waiting at the counter, for the badge on Verify. */
   waitingCodes: number;
+  /**
+   * What the login can do, as "module.action" keys, e.g. "rewards.edit". Read
+   * them with useCan(). Missing from an API without venue roles.
+   */
+  permissions?: string[];
   notifications: VenueNotification[];
   ranges: DateRangeOption[];
 };

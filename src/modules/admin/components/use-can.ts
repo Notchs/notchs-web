@@ -2,8 +2,9 @@
 
 import { useCallback } from "react";
 
+import type { PermissionAction } from "@/shared/types/permissions";
+
 import type { AdminSection } from "../content";
-import type { PermissionAction } from "../lib/api";
 import { useAdmin } from "./admin-gate";
 
 /**

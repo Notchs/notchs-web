@@ -7,6 +7,7 @@ import { ApiError } from "@/shared/lib/api-client";
 
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
+import { useCan } from "../../hooks/use-can";
 import { useSession } from "../../hooks/use-session";
 import { useRedemptions } from "../../hooks/use-venue-data";
 import { formatTime } from "../../lib/format";
@@ -19,7 +20,7 @@ import type {
 } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/dashboard/button";
 import {
   Card,
   InkCard,
@@ -30,6 +31,7 @@ import { Icon } from "@/shared/components/dashboard/icon";
 import { QueryBoundary } from "../ui/query-boundary";
 import { CODE_LENGTH, CodeEntry } from "./code-entry";
 import { RedemptionCard } from "./redemption-card";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.verify;
 
@@ -41,6 +43,7 @@ type Stage =
 
 export function VerifyScreen() {
   const query = useRedemptions();
+  const canCheck = useCan()("redemptions", "edit");
   return (
     <VenuePage
       title={pageTitles.verify}
@@ -52,7 +55,13 @@ export function VerifyScreen() {
       }
     >
       <QueryBoundary query={query}>
-        {(data) => <VerifyBody data={data} onChanged={query.refresh} />}
+        {(data) =>
+          canCheck ? (
+            <VerifyBody data={data} onChanged={query.refresh} />
+          ) : (
+            <TodayList redemptions={data.redemptions} />
+          )
+        }
       </QueryBoundary>
     </VenuePage>
   );
@@ -201,7 +210,7 @@ function VerifyBody({
               {copy.rejectedBody(stage.redemption.points)}
             </span>
             <span className="flex flex-wrap gap-2.5">
-              <ButtonLink href={venueRoutes.rewards}>{copy.pause}</ButtonLink>
+              <SectionLink href={venueRoutes.rewards}>{copy.pause}</SectionLink>
               <Button onClick={reset}>{copy.next}</Button>
             </span>
           </Card>
@@ -287,14 +296,14 @@ function TodayList({ redemptions }: { redemptions: Redemption[] }) {
           );
         })}
       </div>
-      <ButtonLink
+      <SectionLink
         variant="text"
         size="sm"
         className="self-start text-sm"
         href={venueRoutes.visits}
       >
         {copy.all}
-      </ButtonLink>
+      </SectionLink>
     </Card>
   );
 }

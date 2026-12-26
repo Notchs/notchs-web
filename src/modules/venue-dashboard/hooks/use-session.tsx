@@ -12,9 +12,12 @@ import {
 
 import { routes } from "@/config/routes";
 import { ApiError } from "@/shared/lib/api-client";
+import { useRoleWatch } from "@/shared/lib/use-role-watch";
 import { useSessionEnd } from "@/shared/lib/use-session-end";
 
 import { SessionCheck } from "../components/shell/session-check";
+import { content } from "../content";
+import { onRefused } from "../services/api.provider";
 import { venueData } from "../services/venue-data.service";
 import type { SessionResponse } from "../types";
 import { useVenueQuery } from "./use-venue-query";
@@ -38,7 +41,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     login: routes.venueLogin,
     home: routes.venueHome,
   });
-  const { data, error, refresh } = useVenueQuery(venueData.getSession);
+  const { data: latest, error, refresh } = useVenueQuery(venueData.getSession);
+  // Kept when asking again fails: that must not close a page being worked on.
+  const [known, setKnown] = useState<SessionResponse>();
+  if (latest && latest !== known) setKnown(latest);
+  const data = latest ?? known;
   const loggedOut = error instanceof ApiError && error.status === 401;
   // Once open it stays open while the session is read again in the background.
   const [isOpen, setIsOpen] = useState(false);
@@ -70,8 +77,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+    <SessionContext.Provider value={value}>
+      <RoleWatch askAgain={refresh} />
+      {children}
+    </SessionContext.Provider>
   );
+}
+
+/** Its own component, drawn only once someone is logged in: see useRoleWatch. */
+function RoleWatch({ askAgain }: { askAgain: () => void }) {
+  useRoleWatch({ onRefused, askAgain, refusedWords: content.common.refused });
+  return null;
 }
 
 export function useSession() {

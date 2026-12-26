@@ -123,6 +123,9 @@ export const content = {
     errorBody:
       "Your visits are safe. This is a connection problem on our side or yours.",
     actionFailed: "That didn't go through. Please try again.",
+    noAccess:
+      "You don't have access to this page. Contact Notchs support if you need it.",
+    refused: "Your login can't do this. Contact Notchs support if you need it.",
     exampleTitle: "Example data",
     exampleBody:
       "This page isn't connected to real numbers yet, so test links show an example. Places on the live site see “Opens soon” here.",
@@ -1393,6 +1396,8 @@ export const content = {
     updatePayment: "Update payment",
   },
   settings: {
+    limited: "Your access is limited right now.",
+    limitedBody: "Contact Notchs support if you need it.",
     account: "Account & security",
     email: "Email",
     password: "Password",
