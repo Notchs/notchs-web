@@ -8,6 +8,7 @@ export { AdminDashboard } from "./components/admin-dashboard";
 export { AdminGate } from "./components/admin-gate";
 export { AdminNotchs } from "./components/admin-notchs";
 export { AdminProfile } from "./components/admin-profile";
+export { AdminRedemptions } from "./components/admin-redemptions";
 export { AdminRewards } from "./components/admin-rewards";
 export { AdminRoles } from "./components/admin-roles";
 export { AdminSectionPage } from "./components/admin-section-page";

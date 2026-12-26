@@ -109,6 +109,8 @@ export const adminRoutes = {
   applications: `${adminBase}/applications`,
   claims: `${adminBase}/claims`,
   rewards: `${adminBase}/rewards`,
+  /** Every reward claim customers made, view only. */
+  redemptions: `${adminBase}/redemptions`,
   venues: `${adminBase}/venues`,
   customers: `${adminBase}/customers`,
   notchs: `${adminBase}/notchs`,

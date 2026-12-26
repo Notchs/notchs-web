@@ -203,6 +203,28 @@ export function SelectBox({
   );
 }
 
+export function DateBox({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="grid gap-1 text-sm">
+      <span className="text-muted">{label}</span>
+      <input
+        type="date"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="min-h-10 rounded-xl border border-line bg-background px-3"
+      />
+    </label>
+  );
+}
+
 /** A day with its year, e.g. "3 Dec 2026". */
 export const formatDate = (iso: string | null) =>
   iso

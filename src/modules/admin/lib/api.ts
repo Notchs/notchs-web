@@ -292,6 +292,61 @@ export type VenueRewardsState = {
   access_requested_at: string | null;
 };
 
+/**
+ * One reward a customer claimed (notchs-api `admin_panel`). The customer's
+ * handle, never their number, and never the 4-digit counter code.
+ */
+export type AdminRedemption = {
+  redemption_code: string;
+  claimed_at: string;
+  venue_code: string;
+  venue_name: string;
+  reward_code: string;
+  reward_name: string;
+  /** Null once the customer has deleted their account. */
+  customer_handle: string | null;
+  points: number;
+  /** waiting, given, rejected, expired or cancelled. */
+  status: string;
+  /** stock, person, changed_mind or other; only when rejected. */
+  reject_reason: string | null;
+  /** Null while waiting. */
+  closed_at: string | null;
+};
+
+export type RedemptionTotals = {
+  claimed: number;
+  waiting: number;
+  given: number;
+  rejected: number;
+  /** Only the reasons that occurred. */
+  rejected_by_reason: Record<string, number>;
+  expired: number;
+  cancelled: number;
+  points_given: number;
+  cost_rupees_given: number;
+  /** Rewards given that have no cost entered, so the cost leaves them out. */
+  given_without_cost: number;
+};
+
+/** GET /admin/redemptions. The totals ignore the result filter. */
+export type AdminRedemptions = Paginated<AdminRedemption> & {
+  /** Days in India, both included. */
+  since: string;
+  until: string;
+  totals: RedemptionTotals;
+};
+
+/** GET /admin/venues/{code}/redemptions: always the last 30 days. */
+export type AdminVenueRedemptions = {
+  venue_code: string;
+  since: string;
+  until: string;
+  totals: RedemptionTotals;
+  /** Hints for the team, not proof. The API works them out. */
+  warnings: { kind: string; count: number; message: string }[];
+};
+
 /** What one kind of venue login can do, the same at every venue. */
 export type VenueRole = {
   /** "owner". */
@@ -423,6 +478,13 @@ export const adminApi = {
   /** Never kept by the browser: it shows who was where. */
   venueScans: (code: string, range: ScanRange) =>
     get<AdminVenueScans>(`${venuePath(code)}/scans`, { range }, "no-store"),
+  /** Never kept by the browser, like the scans. */
+  venueRedemptions: (code: string) =>
+    get<AdminVenueRedemptions>(
+      `${venuePath(code)}/redemptions`,
+      undefined,
+      "no-store",
+    ),
   /** Answers with the whole venue. */
   updateVenue: async (code: string, changes: VenueChanges) => {
     const { data } = await change<AdminVenueDetail>(
@@ -496,6 +558,9 @@ export const adminApi = {
     send(`/admin/venues/${encodeURIComponent(code)}/rewards`, "PATCH", {
       rewards_enabled: enabled,
     }),
+  /** Every venue's reward claims, newest first. */
+  redemptions: (query: Query) =>
+    get<AdminRedemptions>("/admin/redemptions", query, "no-store"),
   /** Newest first. */
   auditLogs: (query: Query) =>
     get<Paginated<AuditLogEntry>>("/admin/audit-logs", query),

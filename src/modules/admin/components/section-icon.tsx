@@ -2,6 +2,7 @@ import type { ComponentProps, ComponentType } from "react";
 
 import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import {
+  BadgeIcon,
   DashboardIcon,
   EyeIcon,
   GiftIcon,
@@ -18,6 +19,7 @@ const icons: Record<SidebarSectionKey, ComponentType<ComponentProps<"svg">>> = {
   applications: MailIcon,
   claims: EyeIcon,
   rewards: GiftIcon,
+  redemptions: BadgeIcon,
   venues: VenueIcon,
   customers: UsersIcon,
   notchs: NotchGlyph,

@@ -5,7 +5,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, settled } from "@/test/fake-api";
 
 import { adminContent } from "./content";
-import { adminMe, venueDetail, venueScans } from "./test-data";
+import {
+  adminMe,
+  venueDetail,
+  venueRedemptions,
+  venueScans,
+} from "./test-data";
 import {
   AdminApplications,
   AdminAuditLog,
@@ -16,6 +21,7 @@ import {
   AdminLogin,
   AdminNotchs,
   AdminProfile,
+  AdminRedemptions,
   AdminRewards,
   AdminSetPassword,
   AdminRoles,
@@ -82,7 +88,9 @@ const answers = (role: "admin" | "reviewer" = "admin", applications: unknown[] =
   "/admin/notchs": page(),
   "/admin/venues": page(),
   "/admin/venues/VEN-TEST0001": venueDetail,
+  "/admin/venues/VEN-TEST0001/redemptions": venueRedemptions,
   "/admin/venues/VEN-TEST0001/scans": venueScans,
+  "/admin/redemptions": { ...page(), totals: venueRedemptions.totals },
   "/admin/rewards": page(),
   "/admin/rewards/access-requests": page(),
   "/admin/audit-logs": page(),
@@ -131,6 +139,7 @@ describe("each admin page asks the API only for what it shows", () => {
       () => <AdminVenueDetailPage code="VEN-TEST0001" />,
       [
         "GET /admin/venues/VEN-TEST0001",
+        "GET /admin/venues/VEN-TEST0001/redemptions",
         "GET /admin/venues/VEN-TEST0001/scans",
       ],
     ],
@@ -139,6 +148,7 @@ describe("each admin page asks the API only for what it shows", () => {
       AdminRewards,
       ["GET /admin/rewards", "GET /admin/rewards/access-requests"],
     ],
+    ["redemptions", AdminRedemptions, ["GET /admin/redemptions"]],
     ["team", AdminTeam, ["GET /admin/roles", "GET /admin/users"]],
     ["roles", AdminRoles, ["GET /admin/permissions", "GET /admin/roles", "GET /admin/venue-permissions", "GET /admin/venue-roles"]],
   ])("%s", async (_name, Screen, expected) => {
@@ -147,6 +157,7 @@ describe("each admin page asks the API only for what it shows", () => {
 
   it.each<[string, ComponentType]>([
     ["/admin/audit-log", AdminAuditLog],
+    ["/admin/redemptions", AdminRedemptions],
     ["/admin/users", AdminTeam],
     ["/admin/roles", AdminRoles],
     ["/admin/system", AdminSystem],
