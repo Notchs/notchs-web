@@ -10,6 +10,7 @@ import { adminContent } from "../content";
 import { adminApi, type AdminVenueScans, type ScanRange } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { LoadState, Panel, Pill, Table, Td } from "./admin-ui";
+import { useCan } from "./use-can";
 
 const copy = adminContent.venue.scans;
 
@@ -140,6 +141,7 @@ function Totals({ totals }: { totals: AdminVenueScans["scan_totals"] }) {
 }
 
 function Attempts({ data: { scans, scan_totals } }: { data: AdminVenueScans }) {
+  const canOpenCustomers = useCan()("customers", "view");
   return (
     <>
       {scan_totals.total_scans > scans.length && (
@@ -162,6 +164,8 @@ function Attempts({ data: { scans, scan_totals } }: { data: AdminVenueScans }) {
             <Td>
               {scan.customer_handle === null ? (
                 <span className="text-muted">{copy.deletedCustomer}</span>
+              ) : !canOpenCustomers ? (
+                <span className="font-mono">@{scan.customer_handle}</span>
               ) : (
                 <Link
                   href={adminCustomerSearchRoute(scan.customer_handle)}

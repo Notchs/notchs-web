@@ -7,15 +7,17 @@ import { ApiError } from "@/shared/lib/api-client";
 
 import { adminContent } from "../content";
 import { adminApi, type AuditLogEntry, type Paginated } from "../lib/api";
+import { adminMe } from "../test-data";
 import { AdminAuditLog } from "./admin-audit-log";
 import { AdminNav } from "./admin-nav";
 import { HistoryLink } from "./history-link";
+import { PageAccess } from "./page-access";
 
 const copy = adminContent.auditLog;
 
 let role: "admin" | "reviewer" = "admin";
 vi.mock("./admin-gate", () => ({
-  useAdmin: () => ({ id: "1", name: "Test", email: "t@test", role }),
+  useAdmin: () => adminMe(role),
 }));
 
 let address = "";
@@ -83,14 +85,16 @@ describe("who can see it", () => {
     render(
       <>
         <AdminNav />
-        <AdminAuditLog />
+        <PageAccess>
+          <AdminAuditLog />
+        </PageAccess>
         <HistoryLink about="VEN-TEST0001" />
       </>,
     );
-    expect(screen.getByText(copy.adminsOnly)).toBeTruthy();
+    expect(screen.getByText(adminContent.noAccess)).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Audit log" })).toBeNull();
     expect(screen.queryByText(copy.history)).toBeNull();
-    expect(screen.getByRole("link", { name: "Settings" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Venues" })).toBeTruthy();
     expect(adminApi.auditLogs).not.toHaveBeenCalled();
   });
 
@@ -114,7 +118,7 @@ describe("who can see it", () => {
   it("shows no access on a 403", async () => {
     refuse(403);
     render(<AdminAuditLog />);
-    expect(await screen.findByText(copy.adminsOnly)).toBeTruthy();
+    expect(await screen.findByText(adminContent.noAccess)).toBeTruthy();
     expect(screen.queryByLabelText(copy.actor)).toBeNull();
   });
 

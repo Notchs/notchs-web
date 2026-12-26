@@ -5,7 +5,6 @@ import { useCallback, useState } from "react";
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminReward } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
 import {
   AdminButton,
@@ -17,18 +16,19 @@ import {
   formatDateTime,
 } from "./admin-ui";
 import { useAdminAction } from "./use-admin-action";
+import { useCan } from "./use-can";
 
 const copy = adminContent.rewards;
 /** The API's limit for a turn-down note, which the venue reads. */
 export const MAX_REVIEW_NOTE = 300;
 
 /**
- * Rewards venues suggest, for the team to approve or turn down, and (admins
- * only) venues asking for rewards to be switched on.
+ * Rewards venues suggest, for the team to approve or turn down, and (for people
+ * who can edit venues) venues asking for rewards to be switched on.
  */
 export function AdminRewards() {
   const { label, description } = adminSectionByKey("rewards");
-  const isAdmin = useAdmin().role === "admin";
+  const canEditVenues = useCan()("venues", "edit");
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("pending");
   const fetcher = useCallback(
@@ -40,7 +40,7 @@ export function AdminRewards() {
   return (
     <>
       <AdminPageHeader title={label} description={description} />
-      {isAdmin && <AccessRequests onChanged={refresh} />}
+      {canEditVenues && <AccessRequests onChanged={refresh} />}
       <div className="mb-4">
         <SelectBox
           label={copy.status}
@@ -63,7 +63,7 @@ export function AdminRewards() {
               <li key={reward.reward_code}>
                 <RewardCard
                   reward={reward}
-                  canSwitchVenue={isAdmin}
+                  canSwitchVenue={canEditVenues}
                   onChanged={refresh}
                 />
               </li>
@@ -162,7 +162,8 @@ function RewardCard({
 }) {
   const action = useAdminAction();
   const [problem, setProblem] = useState<string | null>(null);
-  const isPending = reward.status === "pending";
+  const canReview = useCan()("rewards", "edit");
+  const reviewable = canReview && reward.status === "pending";
   const venue = reward.venue_name;
 
   const approve = () => {
@@ -258,9 +259,9 @@ function RewardCard({
           value={reward.venue_rewards_enabled ? copy.venueOn : copy.venueOff}
         />
       </dl>
-      {(isPending || canSwitchVenue) && (
+      {(reviewable || canSwitchVenue) && (
         <div className="flex flex-wrap gap-3">
-          {isPending && (
+          {reviewable && (
             <>
               <AdminButton tone="dark" disabled={action.busy} onClick={approve}>
                 {copy.approve}

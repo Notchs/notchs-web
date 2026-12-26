@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adminRoutes } from "@/config/routes";
 
 import { adminContent } from "../content";
-import { venueDetail, venueScans } from "../test-data";
+import { adminMe, venueDetail, venueScans } from "../test-data";
 import { AdminVenueDetailPage } from "./admin-venue-detail";
 
 const copy = adminContent.venue;
@@ -14,7 +14,7 @@ const CODE = "VEN-TEST0001";
 
 let role: "admin" | "reviewer" = "admin";
 vi.mock("./admin-gate", () => ({
-  useAdmin: () => ({ id: "1", name: "Test", email: "t@test", role }),
+  useAdmin: () => adminMe(role),
 }));
 
 type Answer = { status?: number; code?: string; message?: string; data?: unknown };

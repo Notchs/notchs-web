@@ -1,4 +1,5 @@
 import { apiConfig } from "@/config/api";
+import { ApiError, type ApiRequestOptions } from "@/shared/lib/api-client";
 import { sessionRequest } from "@/shared/lib/session";
 import type { ApiSuccess } from "@/shared/types/api";
 import type { ApiVenueProfile } from "@/shared/types/venue-profile";
@@ -13,11 +14,36 @@ export type Paginated<T> = {
   pages: number;
 };
 
+/** What a role can be allowed to do in a module of the panel. */
+export type PermissionAction = "view" | "create" | "edit" | "delete";
+
 export type AdminMe = {
   id: string;
   name: string;
   email: string;
+  /** "admin" is the Admin role; "reviewer" is any other: see role_name. */
   role: "admin" | "reviewer";
+  role_code: string;
+  role_name: string;
+  /** "module.action" keys, e.g. "venues.edit". Read them with useCan(). */
+  permissions: string[];
+};
+
+/** One row of the Roles editor. Actions not listed don't exist for the module. */
+export type PermissionModule = {
+  module: string;
+  label: string;
+  actions: { action: PermissionAction; description: string }[];
+};
+
+export type AdminRole = {
+  admin_role_code: string;
+  name: string;
+  description: string | null;
+  /** The Admin role: it has everything and can't be changed. */
+  is_locked: boolean;
+  member_count: number;
+  permissions: string[];
 };
 
 export type Overview = {
@@ -253,13 +279,14 @@ export type VenueRewardsState = {
   access_requested_at: string | null;
 };
 
-/** An admin account, in Settings (notchs-api `admin_users`). */
+/** An admin account, in Team (notchs-api `admin_users`). */
 export type AdminAccount = {
   id: string;
   admin_user_code: string;
   name: string;
   email: string;
-  role: "admin" | "reviewer";
+  role_code: string;
+  role_name: string;
   is_active: boolean;
   has_password: boolean;
   last_login_at: string | null;
@@ -307,7 +334,36 @@ export type Option = { value: string; label: string };
 type Query = Record<string, string | number | undefined>;
 
 // Renews the admin's login when a call needs it (src/shared/lib/session.ts).
-const request = sessionRequest("admin");
+const sessionCall = sessionRequest("admin");
+
+const REFUSED_CODES = ["admin.permission_denied", "auth.admin_role_required"];
+
+/** The person's role doesn't allow it (a 403 that says so). */
+export const isRefused = (error: unknown): error is ApiError =>
+  error instanceof ApiError && REFUSED_CODES.includes(error.code);
+
+const refusalListeners = new Set<() => void>();
+
+/**
+ * Calls `listener` when any call is refused because of the person's role: an
+ * Admin can change it while a page is open. Returns how to stop.
+ */
+export function onRefused(listener: () => void) {
+  refusalListeners.add(listener);
+  return () => {
+    refusalListeners.delete(listener);
+  };
+}
+
+async function request<T>(path: string, options?: ApiRequestOptions) {
+  try {
+    return await sessionCall<T>(path, options);
+  } catch (error) {
+    if (isRefused(error))
+      for (const listener of [...refusalListeners]) listener();
+    throw error;
+  }
+}
 
 async function get<T>(path: string, query?: Query, cache?: RequestCache) {
   const response = await request<ApiSuccess<T>>(path, { query, cache });
@@ -358,7 +414,7 @@ export const adminApi = {
   /** Never kept by the browser: it shows who was where. */
   venueScans: (code: string, range: ScanRange) =>
     get<AdminVenueScans>(`${venuePath(code)}/scans`, { range }, "no-store"),
-  /** Admins only, like the owner's login below. Answers with the whole venue. */
+  /** Answers with the whole venue. */
   updateVenue: async (code: string, changes: VenueChanges) => {
     const { data } = await change<AdminVenueDetail>(
       venuePath(code),
@@ -426,12 +482,12 @@ export const adminApi = {
       "/admin/rewards/access-requests",
       query,
     ),
-  /** Admins only: rewards on or off for a whole venue. */
+  /** Rewards on or off for a whole venue. */
   setVenueRewards: (code: string, enabled: boolean) =>
     send(`/admin/venues/${encodeURIComponent(code)}/rewards`, "PATCH", {
       rewards_enabled: enabled,
     }),
-  /** Admins only (403 for reviewers). Newest first. */
+  /** Newest first. */
   auditLogs: (query: Query) =>
     get<Paginated<AuditLogEntry>>("/admin/audit-logs", query),
   system: () => get<SystemStatus>("/admin/system"),
@@ -448,12 +504,28 @@ export const adminApi = {
       new_password: next,
     }),
   admins: () => get<AdminAccount[]>("/admin/users"),
-  addAdmin: (name: string, email: string, role: string) =>
-    send("/admin/users", "POST", { name, email, role }),
-  updateAdmin: (code: string, change: { role?: string; is_active?: boolean }) =>
-    send(`/admin/users/${encodeURIComponent(code)}`, "PATCH", change),
+  addAdmin: (name: string, email: string, roleCode: string) =>
+    send("/admin/users", "POST", { name, email, role_code: roleCode }),
+  updateAdmin: (
+    code: string,
+    change: { role_code?: string; is_active?: boolean },
+  ) => send(`/admin/users/${encodeURIComponent(code)}`, "PATCH", change),
   sendAdminLink: (code: string) =>
     send(`/admin/users/${encodeURIComponent(code)}/link`, "POST"),
+  /** The Roles editor's rows: every module and what can be allowed in it. */
+  permissions: () => get<PermissionModule[]>("/admin/permissions"),
+  /** Every role, Admin first. */
+  roles: () => get<AdminRole[]>("/admin/roles"),
+  /** Takes the role's full list of ticks and answers with the role as saved. */
+  saveRolePermissions: async (code: string, permissions: string[]) => {
+    const { data } = await change<AdminRole>(
+      `/admin/roles/${encodeURIComponent(code)}/permissions`,
+      "PUT",
+      { permissions },
+    );
+    if (data === undefined) throw new Error("No data from a role update");
+    return data;
+  },
   areas: (cityId: string) =>
     get<Option[]>("/dropdowns/areas", { city_id: cityId }),
 };
