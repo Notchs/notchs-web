@@ -233,21 +233,20 @@ function EditProfileForm() {
 }
 
 /**
- * The customer's profile. It loads /me again whenever it opens: the picture
- * link only works for 15 minutes, so it's never kept.
+ * The customer's profile. The passport frame has already loaded /me, so it is
+ * loaded again only when the picture's link (15 minutes) is getting old.
  */
 export function ProfileScreen() {
-  const { setMe } = useMe();
-  const fresh = useLoad(
-    () =>
-      getMe().then((me) => {
-        setMe(me);
-        return me;
-      }),
-    "profile",
-  );
+  const { me: current, setMe, isPhotoFresh } = useMe();
   // A picture that stops loading gets one fresh link per visit.
   const refreshed = useRef(false);
+  const fresh = useLoad(() => {
+    if (!refreshed.current && isPhotoFresh()) return Promise.resolve(current);
+    return getMe().then((me) => {
+      setMe(me);
+      return me;
+    });
+  }, "profile");
   const [leaving, setLeaving] = useState(false);
 
   function photoExpired() {

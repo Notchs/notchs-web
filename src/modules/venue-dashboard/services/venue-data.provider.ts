@@ -53,11 +53,10 @@ export type VenueDataProvider = {
 
   getRewards(): Promise<RewardsResponse>;
   setRewardOn(id: string, on: boolean): Promise<void>;
-  /**
-   * Goes to the Notchs team; live only once they approve it. With `resendId`,
-   * a turned-down reward is edited and sent again.
-   */
-  suggestReward(suggestion: RewardSuggestion, resendId?: string): Promise<void>;
+  /** Goes to the Notchs team; live only once they approve it. */
+  suggestReward(suggestion: RewardSuggestion): Promise<void>;
+  /** A turned-down reward, edited and sent for approval again. */
+  sendRewardAgain(id: string, suggestion: RewardSuggestion): Promise<void>;
   requestRewardsAccess(): Promise<void>;
 
   getRedemptions(): Promise<RedemptionsResponse>;
@@ -69,7 +68,8 @@ export type VenueDataProvider = {
   getComplaints(): Promise<ComplaintsResponse>;
   submitComplaint(input: ComplaintInput): Promise<void>;
 
-  getCounter(): Promise<CounterResponse>;
+  /** `withNumbers`: the login can see insights, where its numbers are. */
+  getCounter(withNumbers: boolean): Promise<CounterResponse>;
   renameCounter(name: string): Promise<void>;
   /** A fresh 10-minute pairing link; opening it on a phone pairs it. */
   pairCounter(): Promise<PairingLink>;

@@ -1,33 +1,43 @@
 import type { Metadata } from "next";
 
+import { adminConfig } from "@/config/admin";
 import { adminRoutes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 
-export type AdminSectionKey = Exclude<
+export type SystemSectionKey = "team" | "roles" | "system";
+export type SidebarSectionKey = Exclude<
   keyof typeof adminRoutes,
-  "login" | "setPassword"
+  SystemSectionKey | "profile" | "login" | "setPassword"
 >;
+export type AdminSectionKey = SidebarSectionKey | SystemSectionKey;
 
-type AdminSection = {
-  key: AdminSectionKey;
+export type AdminSection<Key extends AdminSectionKey = AdminSectionKey> = {
+  key: Key;
   label: string;
   href: string;
   description: string;
+  /**
+   * The API's module: its "view" tick opens the section's pages. Null for
+   * System management, which only the Admin role opens.
+   */
+  module: string | null;
 };
 
 /** Sidebar order. Each section has a page under src/app/admin. */
-export const adminSections: readonly AdminSection[] = [
+export const adminSections: readonly AdminSection<SidebarSectionKey>[] = [
   {
     key: "dashboard",
     label: "Dashboard",
     href: adminRoutes.dashboard,
     description: "Venues, customers and Notchs at a glance.",
+    module: "dashboard",
   },
   {
     key: "applications",
     label: "Applications",
     href: adminRoutes.applications,
     description: "Venues that registered themselves, waiting for review.",
+    module: "venue_applications",
   },
   {
     key: "claims",
@@ -35,19 +45,22 @@ export const adminSections: readonly AdminSection[] = [
     href: adminRoutes.claims,
     description:
       "Bill photos from customers whose counter phone wasn’t working. Check them within 30 days: WhatsApp deletes photos after that.",
+    module: "claims",
   },
   {
     key: "rewards",
     label: "Rewards",
     href: adminRoutes.rewards,
     description:
-      "Free items venues suggest for their customers. Nothing reaches customers until you approve it and the venue switches it on.",
+      "Rewards venues suggest, waiting for approval, and venues asking for rewards. A reward goes live switched off; the venue switches it on.",
+    module: "rewards",
   },
   {
     key: "venues",
     label: "Venues",
     href: adminRoutes.venues,
     description: "The places where customers collect Notchs.",
+    module: "venues",
   },
   {
     key: "customers",
@@ -55,30 +68,108 @@ export const adminSections: readonly AdminSection[] = [
     href: adminRoutes.customers,
     description:
       "People who collect Notchs. Only the last 4 digits of a number show.",
+    module: "customers",
   },
   {
     key: "notchs",
     label: "Notchs",
     href: adminRoutes.notchs,
     description: "Every Notch, newest first. Remove fraudulent ones here.",
+    module: "notchs",
   },
   {
-    key: "settings",
-    label: "Settings",
-    href: adminRoutes.settings,
-    description:
-      "The team’s admin accounts. Admins can do everything; reviewers can view and check bill-photo claims.",
+    key: "auditLog",
+    label: "Audit log",
+    href: adminRoutes.auditLog,
+    description: "Who did what, and when. Newest first.",
+    module: "audit_log",
   },
 ];
 
+/** System management, in the profile menu. */
+export const systemSections: readonly AdminSection<SystemSectionKey>[] = [
+  {
+    key: "team",
+    label: "Team",
+    href: adminRoutes.team,
+    description:
+      "The team’s admin accounts. What each role can do is set in the Roles editor.",
+    module: null,
+  },
+  {
+    key: "roles",
+    label: "Roles editor",
+    href: adminRoutes.roles,
+    description:
+      "What each role can see and do, in this panel and on the venue site. A change works from the next click.",
+    module: null,
+  },
+  {
+    key: "system",
+    label: "System status",
+    href: adminRoutes.system,
+    description: "Whether the API can really send messages.",
+    module: null,
+  },
+];
+
+const allSections: readonly AdminSection[] = [
+  ...adminSections,
+  ...systemSections,
+];
+
 export const adminSectionByKey = (key: AdminSectionKey) =>
-  adminSections.find((section) => section.key === key) ?? adminSections[0];
+  allSections.find((section) => section.key === key) ?? allSections[0];
+
+/** "/admin/venues" -> "/venues"; other paths unchanged. */
+function withoutAppPath(path: string) {
+  const { appPath } = adminConfig;
+  return path === appPath || path.startsWith(`${appPath}/`)
+    ? path.slice(appPath.length) || "/"
+    : path;
+}
+
+/**
+ * The section a page belongs to. Accepts both /venues (admin host) and
+ * /admin/venues (rewritten path, and the links on team builds, where the panel
+ * lives under /admin).
+ */
+export function adminSectionAt(pathname: string) {
+  const path = withoutAppPath(pathname);
+  return allSections.find(({ href }) => {
+    const section = withoutAppPath(href);
+    return section === "/"
+      ? path === "/"
+      : path === section || path.startsWith(`${section}/`);
+  });
+}
 
 export const adminContent = {
   badge: "Admin",
   home: `${siteConfig.name} admin home`,
   nav: "Admin",
   menu: "Menu",
+  profile: {
+    title: "My profile",
+    description: "Your details and how the panel looks to you.",
+    name: "Name",
+    email: "Email",
+    role: "Role",
+    open: (name: string) => `Account: ${name}`,
+    view: "View profile",
+    system: "System management",
+    logOut: "Log out",
+    loggingOut: "Logging out…",
+  },
+  theme: {
+    label: "Theme",
+    help: "Device follows your phone’s or computer’s setting. Your choice is remembered on this browser.",
+    options: [
+      { value: "device", label: "Device" },
+      { value: "light", label: "Light" },
+      { value: "dark", label: "Dark" },
+    ],
+  },
   pendingTitle: "Connects when the API is ready",
   pendingBody:
     "This section is laid out and waiting for its backend endpoints. Data shows up here once they are live.",
@@ -88,6 +179,8 @@ export const adminContent = {
   loadFailed: "Couldn't load this. Check the connection and try again.",
   retry: "Try again",
   actionFailed: "That didn't go through. Please try again.",
+  noAccess: "You don’t have access to this page. Ask an admin.",
+  denied: "Your role doesn’t allow this. Ask an admin.",
   previous: "Previous",
   next: "Next",
   totalLabel: (total: number) => `${total.toLocaleString("en-IN")} in total`,
@@ -134,9 +227,11 @@ export const adminContent = {
       "Status",
       "Counter phone",
       "Notchs 7d / all",
+      "Scans (7 days)",
       "Joined",
       "",
     ],
+    refused: (count: number) => `${count} refused`,
     notPaired: "Not paired",
     online: "Online",
     offline: "Offline",
@@ -145,6 +240,189 @@ export const adminContent = {
     close: "Close",
     confirmClose: (name: string) =>
       `Close ${name}? Scans stop for good and it can't be reopened here.`,
+  },
+  venue: {
+    back: "All venues",
+    notFound: "Venue not found",
+    joined: (day: string) => `Joined ${day}`,
+    signed: (day: string) => `Approved ${day}`,
+    live: (day: string) => `Live since ${day}`,
+    closed: (day: string) => `Closed ${day}`,
+    edit: "Edit details",
+    saved: "Saved.",
+    yes: "Yes",
+    no: "No",
+    details: {
+      title: "Details",
+      name: "Name",
+      category: "Kind of place",
+      scanCode: "Scan code",
+      tagline: "Tagline",
+      description: "Description",
+      address: "Address",
+      landmark: "Landmark",
+      phone: "Contact number",
+      menu: "Menu link",
+      website: "Website",
+      instagram: "Instagram",
+      amenities: "Amenities",
+      discover: "Shown on Discover",
+      hours: "Opening hours (IST)",
+      dayClosed: "Closed",
+    },
+    days: {
+      mon: "Mon",
+      tue: "Tue",
+      wed: "Wed",
+      thu: "Thu",
+      fri: "Fri",
+      sat: "Sat",
+      sun: "Sun",
+    },
+    location: {
+      title: "Location",
+      area: "Area",
+      city: "City",
+      coordinates: "Coordinates",
+      notOnMap: "Not on the map yet",
+    },
+    numbers: {
+      title: "Numbers",
+      total: "Notchs in total",
+      week: "Notchs in the last 7 days",
+      founding: "Founding number",
+      freeUntil: "Free until",
+      rewards: "Rewards",
+      on: "On",
+      off: "Off",
+      offAsked: (day: string) => `Off · asked for on ${day}`,
+    },
+    tags: { title: "Tags & menu", tags: "Tags", menu: "Menu" },
+    counter: {
+      title: "Counter phone",
+      none: "No counter phone yet.",
+      label: "Name",
+      paired: "Paired",
+      notPaired: "Not paired yet",
+      state: "Now",
+      online: "Online",
+      offline: "Offline",
+      lastSeen: "Last seen",
+      model: "Model",
+      version: "App version",
+    },
+    application: {
+      title: "Application",
+      none: "No application: this venue was added by the team.",
+      open: "See approved applications",
+    },
+    history: { title: "History", open: "Open the audit log for this venue" },
+    login: {
+      title: "Owner login",
+      none: "This venue has no login yet.",
+      name: "Name",
+      email: "Email",
+      phone: "Phone",
+      phoneEnding: (last4: string) => `••••••${last4}`,
+      status: "Status",
+      statusLabel: {
+        invited: "Invited",
+        active: "Active",
+        disabled: "Turned off",
+      } as Record<string, string>,
+      passwordSet: "Password set",
+      lastLogin: "Last login",
+      never: "Never",
+      sendLink: "Send new login link",
+      confirmSendLink: (email: string) =>
+        `Email ${email} a new link to set their password? Older links stop working.`,
+      turnedOff: "This login is turned off.",
+      fixEmail: "Fix email",
+      newEmail: "The owner’s right email",
+      fixEmailWarning:
+        "Use this only when the email is wrong. The owner's password will be cleared and they'll be logged out everywhere. Only the new address gets a link to set a password.",
+      saveEmail: "Change email",
+      cancel: "Cancel",
+      emailTaken: "Another venue login already uses this email.",
+      emailUnchanged: "That's already their email.",
+      emailNotAllowed: "Please use a permanent email address.",
+      emailInvalid: "Enter a valid email.",
+      signOut: "Log out everywhere",
+      confirmSignOut: (name: string) =>
+        `Log ${name} out on every phone and computer? They'll need their password to log in again.`,
+      unblock: "Unblock",
+      unblockHelp:
+        "Use when the owner typed a wrong password too many times and is blocked for 15 minutes.",
+      confirmUnblock: (name: string) =>
+        `Unblock ${name}? They can try their password again straight away.`,
+      unblocked: "Unblocked. They can try again now.",
+      wasNotBlocked: "They weren't blocked.",
+    },
+    scans: {
+      title: "Scans",
+      range: "Period",
+      ranges: [
+        { value: "7d", label: "7 days" },
+        { value: "30d", label: "30 days" },
+      ],
+      attempts: "Attempts",
+      verified: "Verified",
+      refused: "Refused",
+      reasons: "Why scans were refused",
+      columns: ["Time", "Result", "Notch #", "Customer", "Code", "Counter"],
+      none: "–",
+      deletedCustomer: "Deleted customer",
+      newest: (shown: number, total: number) =>
+        `Showing the newest ${shown} of ${total.toLocaleString("en-IN")} attempts.`,
+      empty: {
+        "7d": "No scan attempts in the last 7 days",
+        "30d": "No scan attempts in the last 30 days",
+      },
+      /** A new reason shows as the API sends it, with spaces. */
+      resultLabel: {
+        verified: "Verified",
+        unknown_venue: "Unknown venue",
+        venue_unavailable: "Venue paused or closed",
+        wrong_code: "Wrong code",
+        expired_code: "Code expired",
+        code_used: "Code already used",
+        already_today: "Already got a Notch here today",
+        daily_limit: "Daily limit reached",
+        blocked_customer: "Customer blocked",
+        too_many_attempts: "Too many tries",
+      } as Record<string, string>,
+    },
+    form: {
+      title: "Edit details",
+      save: "Save",
+      saving: "Saving…",
+      cancel: "Cancel",
+      categoryLocked:
+        "The kind of place can't be changed: founding numbers and points depend on it.",
+      chooseArea: "Choose an area",
+      instagramHint: "A profile link or a handle.",
+      hours: "Opening hours (IST)",
+      opens: (day: string) => `${day}: opens`,
+      closes: (day: string) => `${day}: closes`,
+      to: "to",
+      also: (times: string) => `and ${times}`,
+      discover: "Show on Discover",
+      locationInvalid: "That area isn't in this venue's city.",
+      fixFirst: "Check the marked fields.",
+      errors: {
+        name: "Enter a name of 2 to 120 characters.",
+        description: "Keep it under 280 characters.",
+        phone: "Add a contact number.",
+        phoneFormat: "Use digits, spaces, + and brackets (10 to 20).",
+        area: "Choose the area.",
+        address: "Add the full address.",
+        url: "Start with https://, like https://example.com",
+        instagram:
+          "Use an Instagram link or handle, like instagram.com/venuename",
+        times: "Enter both times.",
+        sameTimes: "Closing time can't be the same as opening time.",
+      },
+    },
   },
   notchs: {
     venueFilter: "Venue code",
@@ -274,40 +552,186 @@ export const adminContent = {
       rejected: "Turned down",
     } as Record<string, string>,
     empty: "No rewards here.",
+    needs: "Needs",
     points: (points: number, visits: number) =>
       `${points} points · ${visits} visits`,
-    cost: "Cost to the venue",
-    limit: "Daily limit",
+    cost: "Venue’s cost",
+    rupees: (rupees: number) => `₹${rupees.toLocaleString("en-IN")}`,
+    dailyLimit: "Daily limit",
     noLimit: "No limit",
-    venueNote: "Venue’s note",
+    note: "Venue’s note",
     sent: "Sent",
     reviewed: "Reviewed",
-    yourNote: "Note to the venue",
+    reviewNote: "Note to the venue",
+    given: "Given this month",
     onNow: "Switched on by the venue",
-    offNow: "Switched off by the venue",
-    venueRewardsOn: "Rewards are on at this venue",
-    venueRewardsOff:
-      "Rewards are off at this venue: customers see nothing until you switch them on.",
+    yes: "Yes",
+    no: "No",
+    venueRewards: "Rewards at this venue",
+    venueOn: "On",
+    venueOff: "Off: customers don’t see them",
     approve: "Approve",
     turnDown: "Turn down",
-    switchOn: "Switch rewards on for this venue",
-    switchOff: "Switch rewards off for this venue",
     confirmApprove: (reward: string, venue: string) =>
-      `Approve “${reward}” at ${venue}? It goes live switched off; the venue switches it on.`,
-    turnDownPrompt: (reward: string) =>
-      `Turn down “${reward}”? Write what would be approved instead; the venue sees this note.`,
-    confirmSwitch: (venue: string, on: boolean) =>
-      on
-        ? `Switch rewards on for ${venue}? Its approved rewards become visible once the venue switches each one on.`
-        : `Switch rewards off for ${venue}? Customers stop seeing its rewards.`,
+      `Approve ${reward} at ${venue}? It goes live switched off; the venue switches it on.`,
+    turnDownPrompt: (reward: string, venue: string) =>
+      `Turn down ${reward} at ${venue}? Write a note for the venue (up to 300 characters): say what would be approved instead.`,
+    noteNeeded: "Write a note for the venue first.",
     requestsTitle: "Venues asking for rewards",
     requestsEmpty: "No venue is waiting for rewards.",
-    askedOn: (when: string) => `Asked ${when}`,
+    asked: "Asked",
+    switchOn: "Switch rewards on",
+    switchOff: "Switch rewards off",
+    confirmOn: (venue: string) =>
+      `Switch rewards on for ${venue}? It can then suggest rewards, and customers see the approved ones it switches on.`,
+    confirmOff: (venue: string) =>
+      `Switch rewards off for ${venue}? Customers stop seeing its rewards; their points there stay safe.`,
+  },
+  auditLog: {
+    history: "History",
+    historyOf: (ref: string) => `History of ${ref}`,
+    since: "From",
+    until: "To",
+    actorType: "Who",
+    actorOptions: [
+      { value: "", label: "All" },
+      { value: "admin", label: "Admins" },
+      { value: "venue_member", label: "Venues" },
+      { value: "user", label: "Customers" },
+      { value: "device", label: "Counter phones" },
+      { value: "system", label: "System" },
+      { value: "public", label: "Visitors" },
+    ],
+    actor: "Who (code or @handle)",
+    about: "About (code or @handle)",
+    actorInvalid:
+      "In Who, enter a code like VEN-12345678 or a customer’s @handle.",
+    aboutInvalid:
+      "In About, enter a code like VEN-12345678 or a customer’s @handle.",
+    action: "Action",
+    /** A group of actions ends in a dot. */
+    actionOptions: [
+      { value: "", label: "All" },
+      { value: "auth.", label: "Logins and passwords" },
+      { value: "admin.", label: "Admins" },
+      { value: "admin_role.", label: "Team roles" },
+      { value: "application.", label: "Applications" },
+      { value: "venue.", label: "Venues" },
+      { value: "venue_member.", label: "Venue logins" },
+      { value: "venue_role.", label: "Venue roles" },
+      { value: "counter.", label: "Counter phones" },
+      { value: "customer.", label: "Customers" },
+      { value: "claim.", label: "Claims" },
+      { value: "reward.", label: "Rewards" },
+      { value: "redemption.", label: "Rewards claimed" },
+      { value: "visit.", label: "Notchs removed" },
+      { value: "tag.", label: "Tags" },
+      { value: "referral.", label: "Invites" },
+      { value: "whatsapp.", label: "WhatsApp tests" },
+    ],
+    apply: "Apply",
+    rangeInvalid: "Choose a start before the end, at most a year apart.",
+    empty: "Nothing recorded for these filters",
+    columns: ["When", "Who", "Action", "About", ""],
+    actorTag: {
+      admin: "Admin",
+      venue_member: "Venue",
+      user: "Customer",
+      device: "Counter",
+      system: "System",
+      public: "Visitor",
+    } as Record<string, string>,
+    /** Shown when an entry has neither a name nor a code. */
+    unnamed: { system: "System", public: "Visitor" } as Record<string, string>,
+    detailsOf: (action: string) => `Details: ${action}`,
+    before: "Before",
+    after: "After",
+    ip: "IP address",
+    requestId: "Request id",
+    yes: "Yes",
+    no: "No",
+    actionLabel: {
+      "auth.login": "Logged in",
+      "auth.login_failed": "Failed login",
+      "auth.login_link_sent": "Login link sent",
+      "auth.login_link_refused": "Login link refused",
+      "auth.logout": "Logged out",
+      "auth.password_set": "Password set",
+      "auth.password_changed": "Password changed",
+      "auth.password_reset_requested": "Password reset requested",
+      "auth.reauth_failed": "Wrong current password",
+      "auth.session_reuse_detected": "Stolen session blocked",
+      "auth.email_change_requested": "Email change requested",
+      "auth.email_changed": "Email changed",
+      "auth.session_expired": "Logged out automatically",
+      "auth.dev_login": "Logged in as customer (test tool)",
+      "admin.created": "Admin created",
+      "admin.invited": "Admin invited",
+      "admin.updated": "Admin updated",
+      "admin.link_sent": "Set-password link sent",
+      "admin_role.permissions_changed": "Role’s permissions changed",
+      "admin_role.created": "Role created",
+      "admin_role.renamed": "Role renamed",
+      "admin_role.deleted": "Role deleted",
+      "application.email_code_sent": "Application: email code sent",
+      "application.email_verified": "Application: email verified",
+      "application.submitted": "Application submitted",
+      "application.approved": "Application approved",
+      "application.rejected": "Application rejected",
+      "venue.created": "Venue created",
+      "venue.profile_updated": "Venue profile edited",
+      "venue.tags_updated": "Venue tags changed",
+      "venue.items_updated": "Venue menu changed",
+      "venue.location_changed": "Venue location changed",
+      "venue.status_changed": "Venue status changed",
+      "venue.rewards_requested": "Rewards requested",
+      "venue.rewards_switched": "Rewards switched on/off",
+      "venue_role.permissions_changed": "Venue role’s permissions changed",
+      "venue_member.created": "Venue login created",
+      "venue_member.link_sent": "Venue login link sent",
+      "venue_member.email_changed": "Venue login email fixed",
+      "venue_member.signed_out": "Venue logged out everywhere",
+      "venue_member.unblocked": "Venue login unblocked",
+      "counter.pairing_link_created": "Counter pairing link made",
+      "counter.paired": "Counter phone paired",
+      "counter.renamed": "Counter phone renamed",
+      "counter.unpaired": "Counter phone removed",
+      "customer.created": "Customer joined",
+      "customer.consent_given": "Agreed to privacy notice",
+      "customer.profile_updated": "Profile edited",
+      "customer.photo_changed": "Photo changed",
+      "customer.leaderboard_visibility_changed":
+        "Leaderboard visibility changed",
+      "customer.phone_change_started": "Phone change started",
+      "customer.phone_changed": "Phone number changed",
+      "customer.phone_change_refused": "Phone change refused",
+      "customer.status_changed": "Customer blocked/unblocked",
+      "customer.deleted": "Account deleted",
+      "claim.started": "Claim started",
+      "claim.photo_attached": "Bill photo sent",
+      "claim.photo_viewed": "Bill photo viewed",
+      "claim.approved": "Claim approved",
+      "claim.rejected": "Claim rejected",
+      "reward.suggested": "Reward suggested",
+      "reward.approved": "Reward approved",
+      "reward.turned_down": "Reward turned down",
+      "reward.switched": "Reward switched on/off",
+      "reward.sent_again": "Reward sent again",
+      "redemption.claimed": "Reward claimed",
+      "redemption.given": "Reward given",
+      "redemption.rejected": "Reward refused",
+      "visit.revoked": "Notch removed",
+      "tag.created": "Tag created",
+      "tag.updated": "Tag edited",
+      "tag.deleted": "Tag deleted",
+      "referral.inviter_added": "Inviter added",
+      "whatsapp.simulated": "WhatsApp test message",
+    } as Record<string, string>,
   },
   system: {
-    title: "System",
+    title: "Outside services",
     intro:
-      "Whether the API can really send messages. A “dry run” only writes them to the server log, so nobody receives anything.",
+      "A “dry run” only writes them to the server log, so nobody receives anything.",
     email: "Email",
     whatsapp: "WhatsApp",
     botCheck: "Bot check on forms",
@@ -350,21 +774,48 @@ export const adminContent = {
     save: "Change password",
     done: "Password changed. Other devices were logged out.",
   },
-  settings: {
-    adminsOnly:
-      "Only admins can manage the team. Ask an admin to make changes.",
+  roles: {
+    role: "Role",
+    people: (count: number) => `${count} ${count === 1 ? "person" : "people"}`,
+    venues: (count: number) => `${count} ${count === 1 ? "venue" : "venues"}`,
+    /** The dropdown's two groups. */
+    teamGroup: "Notchs team",
+    venueGroup: "Venue",
+    option: (name: string, people: string) => `${name} · ${people}`,
+    needNew: "Need a new role? Ask a developer.",
+    module: "Module",
+    /** The grid's columns. Its rows always come from GET /admin/permissions. */
+    actions: [
+      { action: "view", label: "View" },
+      { action: "create", label: "Create" },
+      { action: "edit", label: "Edit" },
+      { action: "delete", label: "Delete" },
+    ],
+    box: (module: string, action: string) => `${module}: ${action}`,
+    none: "–",
+    notAvailable: "Not available",
+    locked: "Admin always has everything and can’t be changed.",
+    alwaysOn: "Always allowed, so venues can always reach their login.",
+    save: "Save",
+    saving: "Saving…",
+    unsaved: "You have unsaved changes.",
+    saved: "Saved. Works from their next click.",
+    savedVenues: "Saved for every venue.",
+    confirmVenues:
+      "This changes what every venue can do, from their next click. Continue?",
+    leave: "You have unsaved changes. Leave without saving them?",
+    errors: {
+      locked: "Admin can’t be changed.",
+      permissionUnknown: "The permission list changed. Reload the page.",
+      notFound: "That role is gone. These are the roles now.",
+    },
+  },
+  team: {
     addTitle: "Add someone",
     name: "Name",
     email: "Email",
     role: "Role",
-    roles: [
-      { value: "reviewer", label: "Reviewer" },
-      { value: "admin", label: "Admin" },
-    ],
-    roleLabel: { admin: "Admin", reviewer: "Reviewer" } as Record<
-      string,
-      string
-    >,
+    chooseRole: "Choose a role",
     add: "Add and email a link",
     added: (email: string) =>
       `Added. ${email} will get a link to set a password.`,
@@ -433,3 +884,11 @@ export const adminMetadata: Metadata = {
 export const adminSectionMetadata = (key: AdminSectionKey): Metadata => ({
   title: { absolute: `${adminSectionByKey(key).label} · ${adminTitle}` },
 });
+
+export const adminVenueMetadata: Metadata = {
+  title: { absolute: `Venue · ${adminTitle}` },
+};
+
+export const adminProfileMetadata: Metadata = {
+  title: { absolute: `${adminContent.profile.title} · ${adminTitle}` },
+};

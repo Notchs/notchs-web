@@ -15,7 +15,9 @@ import {
   SelectBox,
   formatDateTime,
 } from "./admin-ui";
+import { HistoryLink } from "./history-link";
 import { useAdminAction } from "./use-admin-action";
+import { useCan } from "./use-can";
 
 const copy = adminContent.claims;
 
@@ -78,6 +80,7 @@ function ClaimCard({
 }) {
   const action = useAdminAction();
   const [notice, setNotice] = useState<string | null>(null);
+  const canReview = useCan()("claims", "edit");
   const inReview = claim.status === "in_review";
 
   const approve = () => {
@@ -110,7 +113,8 @@ function ClaimCard({
         <div>
           <b className="font-display text-xl">{claim.venue_name}</b>
           <p className="text-sm text-muted">
-            {claim.category_name} · {claim.venue_code} · {claim.claim_code}
+            {claim.category_name} · {claim.venue_code} · {claim.claim_code}{" "}
+            <HistoryLink about={claim.claim_code} />
           </p>
         </div>
         <Pill
@@ -156,7 +160,7 @@ function ClaimCard({
         ) : (
           <p className="text-sm text-muted">{copy.photoGone}</p>
         ))}
-      {inReview && (
+      {inReview && canReview && (
         <div className="flex flex-wrap gap-3">
           <AdminButton tone="dark" disabled={action.busy} onClick={approve}>
             {copy.approve}

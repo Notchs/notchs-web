@@ -3,6 +3,7 @@
 import { venueRoutes } from "@/config/routes";
 
 import { content } from "../../content";
+import { useCanOpen } from "../../hooks/use-can";
 import { useSession } from "../../hooks/use-session";
 import { venueData } from "../../services/venue-data.service";
 import type { NotificationKind } from "../../types";
@@ -20,7 +21,10 @@ const destination: Record<NotificationKind, { href: string; icon: IconName }> =
 
 export function NotificationsMenu() {
   const { data, refresh } = useSession();
-  const notifications = data?.notifications ?? [];
+  const canOpen = useCanOpen();
+  const notifications = (data?.notifications ?? []).filter(({ kind }) =>
+    canOpen(destination[kind].href),
+  );
   const unread = notifications.filter((item) => !item.read).length;
 
   const markRead = () => {

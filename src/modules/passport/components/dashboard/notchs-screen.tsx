@@ -16,6 +16,7 @@ import {
   getNotchsByLocation,
   getPlaces,
   type CityNotchs,
+  type PlaceKind,
 } from "../../lib/api";
 import { dayMonth, nicheLabel, safeColour } from "../../lib/format";
 import { placeHref, placeLinks } from "../../lib/places";
@@ -46,6 +47,8 @@ const viewOptions = (Object.keys(copy.views) as View[]).map((value) => ({
 export function NotchsScreen() {
   const { me } = useMe();
   const [view, setView] = useState<View>("places");
+  // Shared by two of the views, so switching between them doesn't ask again.
+  const visited = useLoad(getPlaces);
   const { total_notchs: notches, places, points } = me.totals;
 
   return (
@@ -68,8 +71,8 @@ export function NotchsScreen() {
         value={view}
         onChange={setView}
       />
-      {view === "places" && <Places />}
-      {view === "timeline" && <Timeline />}
+      {view === "places" && <Places {...visited} />}
+      {view === "timeline" && <Timeline kinds={visited.data} />}
       {view === "areas" && <Areas />}
     </PassportPage>
   );
@@ -79,8 +82,15 @@ const NoNotchs = () => (
   <EmptyState icon="qr" title={copy.emptyTitle} body={copy.emptyBody} />
 );
 
-function Places() {
-  const { data: kinds, error, reload } = useLoad(getPlaces);
+function Places({
+  data: kinds,
+  error,
+  reload,
+}: {
+  data: PlaceKind[] | undefined;
+  error: unknown;
+  reload: () => void;
+}) {
   const [picked, setPicked] = useState<string | null>(null);
   if (error) return <LoadError onRetry={reload} />;
   if (!kinds) return <Loading />;
@@ -155,7 +165,7 @@ const Dot = ({ colour }: { colour: string }) => (
 );
 
 /** Every Notch, newest first. */
-function Timeline() {
+function Timeline({ kinds }: { kinds: PlaceKind[] | undefined }) {
   const [pageCount, setPageCount] = useState(1);
   const notches = useLoad(
     () =>
@@ -169,7 +179,7 @@ function Timeline() {
       })),
     String(pageCount),
   );
-  const linkOf = placeLinks(useLoad(getPlaces).data);
+  const linkOf = placeLinks(kinds);
   if (notches.error) return <LoadError onRetry={notches.reload} />;
   if (!notches.data) return <Loading />;
   const { items, total } = notches.data;

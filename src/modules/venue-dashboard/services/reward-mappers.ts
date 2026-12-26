@@ -2,17 +2,18 @@ import type {
   CodeCheck,
   Redemption,
   RedemptionsResponse,
+  RedemptionStatus,
   RejectReason,
   Reward,
   RewardsResponse,
+  RewardStatus,
   RewardSuggestion,
 } from "../types";
-import { guestId } from "./api-mappers";
 
 /**
- * Rewards and reward codes from the API (notchs-api `rewards`), in the shapes
- * the Rewards and Verify screens use. Venues see totals and guest numbers
- * only, never who a customer is.
+ * Rewards and claim codes as the API sends them (notchs-api `rewards`, venue
+ * and counter routes), turned into the shapes the screens use. The counter
+ * never learns who a customer is: a guest number, never a name or phone.
  */
 
 export type ApiReward = {
@@ -23,7 +24,7 @@ export type ApiReward = {
   cost_rupees: number | null;
   daily_limit: number | null;
   note: string | null;
-  status: "pending" | "live" | "rejected";
+  status: RewardStatus;
   is_on: boolean;
   given_this_month: number;
   switched_at: string | null;
@@ -49,8 +50,6 @@ export type ApiVenueRewards = {
   rewards: ApiReward[];
 };
 
-type ApiRejectReason = "stock" | "person" | "changed_mind" | "other";
-
 export type ApiRedemption = {
   redemption_code: string;
   code: string;
@@ -58,20 +57,21 @@ export type ApiRedemption = {
   reward_code: string;
   reward_name: string;
   points: number;
-  status: Redemption["status"];
+  status: RedemptionStatus;
   claimed_at: string;
   expires_at: string;
   visit_number_here: number;
+  /** "2026-11-02" */
   customer_since: string;
   balance_before: number;
   balance_after: number;
-  reject_reason: ApiRejectReason | null;
+  reject_reason: RejectReason | null;
   closed_at: string | null;
 };
 
-export type ApiRedemptions = {
-  redemptions: ApiRedemption[];
+export type ApiVenueRedemptions = {
   waiting_count: number;
+  redemptions: ApiRedemption[];
 };
 
 export type ApiCodeCheck = {
@@ -79,49 +79,20 @@ export type ApiCodeCheck = {
   redemption: ApiRedemption | null;
 };
 
-const IST = "Asia/Kolkata";
-
-const istDay = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-CA", { timeZone: IST });
-
-/** "14 Dec, 18:20" */
-const dayAndTime = (iso: string) => {
-  const at = new Date(iso);
-  const day = at.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    timeZone: IST,
-  });
-  const time = at.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: IST,
-  });
-  return `${day}, ${time}`;
-};
-
-/** "11:05 today" or "14 Dec, 18:20" */
-const when = (iso: string, now = new Date()) =>
-  istDay(iso) === istDay(now.toISOString())
-    ? `${dayAndTime(iso).split(", ")[1]} today`
-    : dayAndTime(iso);
-
-function toReward(api: ApiReward): Reward {
-  const switched =
-    api.status === "live" && api.switched_at
-      ? `${api.is_on ? "Switched on" : "Paused"} ${when(api.switched_at)}`
-      : "";
+export function toReward(api: ApiReward): Reward {
   return {
     id: api.reward_code,
     name: api.name,
     points: api.points_needed,
+    visitsNeeded: api.visits_needed,
     cost: api.cost_rupees,
+    dailyLimit: api.daily_limit,
+    note: api.note ?? "",
     status: api.status,
-    on: api.status === "live" && api.is_on,
+    on: api.is_on,
     given: api.given_this_month,
-    note: switched,
-    sentOn: dayAndTime(api.sent_at),
+    switchedAt: api.switched_at,
+    sentAt: api.sent_at,
     reviewNote: api.review_note ?? "",
   };
 }
@@ -129,11 +100,11 @@ function toReward(api: ApiReward): Reward {
 export function toRewards(api: ApiVenueRewards): RewardsResponse {
   return {
     enabled: api.rewards_enabled,
-    accessRequested: api.access_requested_at != null,
+    accessRequestedAt: api.access_requested_at,
     period: api.month_name,
     rules: {
       pointsPerVisit: api.rules.points_per_visit,
-      countedVisitsPerDay: api.rules.counted_visits_per_day,
+      visitsPerDay: api.rules.counted_visits_per_day,
     },
     visits: api.this_month.visits,
     given: api.this_month.rewards_given,
@@ -145,56 +116,63 @@ export function toRewards(api: ApiVenueRewards): RewardsResponse {
   };
 }
 
-/** What the suggestion form sends, as the API names it. */
+/** The POST /venue/rewards and /send-again body. */
 export const toRewardBody = (suggestion: RewardSuggestion) => ({
-  name: suggestion.name,
+  name: suggestion.name.trim(),
   points_needed: suggestion.points,
   cost_rupees: suggestion.cost,
   daily_limit: suggestion.dailyLimit,
-  note: suggestion.note || null,
+  note: suggestion.note.trim() || null,
 });
 
-const REJECT_REASONS: Record<ApiRejectReason, RejectReason> = {
-  stock: "stock",
-  person: "person",
-  changed_mind: "changedMind",
-  other: "other",
-};
+/** "Guest #12": numbered by their first Notch here, as in venue insights. */
+export const guestLabel = (guestNumber: number) => `Guest #${guestNumber}`;
 
-export const toApiRejectReason = (reason: RejectReason): ApiRejectReason =>
-  reason === "changedMind" ? "changed_mind" : reason;
+const IST = "Asia/Kolkata";
+const istYear = (date: Date) =>
+  date.toLocaleDateString("en-GB", { year: "numeric", timeZone: IST });
 
-function toRedemption(api: ApiRedemption): Redemption {
+/** "2 Nov" from "2026-11-02"; with the year when it isn't this year. */
+export function sinceLabel(day: string, now = new Date()) {
+  const date = new Date(`${day}T12:00:00+05:30`);
+  if (Number.isNaN(date.getTime())) return day;
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    ...(istYear(date) === istYear(now) ? {} : { year: "numeric" }),
+    timeZone: IST,
+  });
+}
+
+export function toRedemption(api: ApiRedemption): Redemption {
   return {
     id: api.redemption_code,
     code: api.code,
-    guestId: guestId(api.guest_number),
+    guestId: guestLabel(api.guest_number),
     item: api.reward_name,
     points: api.points,
     status: api.status,
     at: api.claimed_at,
     expiresAt: api.expires_at,
     visitNumber: api.visit_number_here,
-    customerSince: new Date(
-      `${api.customer_since}T00:00:00+05:30`,
-    ).toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "short",
-      timeZone: IST,
-    }),
+    customerSince: sinceLabel(api.customer_since),
     balance: api.balance_before,
-    rejectReason: api.reject_reason ? REJECT_REASONS[api.reject_reason] : null,
+    balanceAfter: api.balance_after,
+    rejectReason: api.reject_reason,
   };
 }
 
-export function toRedemptions(api: ApiRedemptions): RedemptionsResponse {
-  return {
-    redemptions: api.redemptions.map(toRedemption),
-    exampleCodes: [],
-  };
-}
+export const toRedemptions = (
+  api: ApiVenueRedemptions,
+): RedemptionsResponse => ({
+  redemptions: api.redemptions.map(toRedemption),
+  waitingCount: api.waiting_count,
+  exampleCodes: [],
+});
 
 export function toCodeCheck(api: ApiCodeCheck): CodeCheck {
-  if (api.result === "unknown" || !api.redemption) return { result: "unknown" };
-  return { result: api.result, redemption: toRedemption(api.redemption) };
+  if (api.result !== "unknown" && api.redemption) {
+    return { result: api.result, redemption: toRedemption(api.redemption) };
+  }
+  return { result: "unknown" };
 }

@@ -7,12 +7,14 @@ export type CounterDevice = {
   status: CounterStatus;
   lastHeartbeat: IsoDateTime;
   minutesSinceHeartbeat: number;
-  lastVerifiedVisit: IsoDateTime;
+  /** "" when there was none; null when the login can't see insights. */
+  lastVerifiedVisit: IsoDateTime | null;
   batteryPercent: number | null;
   charging: boolean;
   pairedOn: string;
   browser: string;
-  verifiedToday: number;
+  /** Null when the login can't see insights. */
+  verifiedToday: number | null;
 };
 
 export type CounterChecklistKey =

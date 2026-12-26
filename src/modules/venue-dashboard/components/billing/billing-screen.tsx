@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { content, pageTitles } from "../../content";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { useBilling } from "../../hooks/use-venue-data";
 import { formatNumber } from "../../lib/format";
 import type { BillingResponse } from "../../types";

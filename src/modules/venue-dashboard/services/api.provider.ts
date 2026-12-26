@@ -1,6 +1,8 @@
 import { ApiError } from "@/shared/lib/api-client";
+import { watchRefusals } from "@/shared/lib/refusals";
 import { sessionRequest } from "@/shared/lib/session";
 import type { ApiSuccess } from "@/shared/types/api";
+import type { ApiVenueProfile } from "@/shared/types/venue-profile";
 
 import {
   toBilling,
@@ -9,8 +11,6 @@ import {
   toPairingLink,
   toOverview,
   toSession,
-  toSettings,
-  toTeam,
   toVenueProfile,
   toVenueProfileBody,
   toVisits,
@@ -20,17 +20,15 @@ import {
   type ApiScans,
   type ApiVenueBilling,
   type ApiVenueMe,
-  type ApiVenueProfile,
 } from "./api-mappers";
 import { SHOWS_EXAMPLES } from "./config";
 import {
-  toApiRejectReason,
   toCodeCheck,
   toRedemptions,
   toRewardBody,
   toRewards,
   type ApiCodeCheck,
-  type ApiRedemptions,
+  type ApiVenueRedemptions,
   type ApiVenueRewards,
 } from "./reward-mappers";
 import { mockProvider } from "./mock.provider";
@@ -56,8 +54,13 @@ let areaOptions: { id: string; name: string }[] = [];
  * serve yet reject with NotLiveError and show "Opens soon"; none of them
  * falls back to example data.
  */
-// The owner's login lasts 15 minutes and renews quietly for 30 days.
-const request = sessionRequest("venue");
+// Renews the owner's login when a call needs it (src/shared/lib/session.ts).
+const watched = watchRefusals(sessionRequest("venue"), [
+  "venue.permission_denied",
+]);
+const { request } = watched;
+/** The Notchs team can change what a login may do while a page is open. */
+export const { isRefused, onRefused } = watched;
 
 async function get<T>(path: string, query?: Record<string, string>) {
   const response = await request<ApiSuccess<T>>(path, { query });
@@ -65,8 +68,8 @@ async function get<T>(path: string, query?: Record<string, string>) {
   return response.data;
 }
 
-async function post<T>(path: string) {
-  const response = await request<ApiSuccess<T>>(path, { method: "POST" });
+async function post<T>(path: string, body?: unknown) {
+  const response = await request<ApiSuccess<T>>(path, { method: "POST", body });
   if (response.data === undefined) throw new Error(`No data from ${path}`);
   return response.data;
 }
@@ -74,6 +77,11 @@ async function post<T>(path: string) {
 async function send(path: string, method: string, body?: unknown) {
   await request<ApiSuccess<unknown>>(path, { method, body });
 }
+
+const rewardPath = (code: string) =>
+  `/venue/rewards/${encodeURIComponent(code)}`;
+const redemptionPath = (code: string) =>
+  `/venue/redemptions/${encodeURIComponent(code)}`;
 
 export const apiProvider: VenueDataProvider = {
   getSession: async () => toSession(await get<ApiVenueMe>("/venue/me")),
@@ -98,47 +106,38 @@ export const apiProvider: VenueDataProvider = {
 
   getRewards: async () =>
     toRewards(await get<ApiVenueRewards>("/venue/rewards")),
-  setRewardOn: (id, on) =>
-    send(`/venue/rewards/${encodeURIComponent(id)}`, "PATCH", { is_on: on }),
-  suggestReward: (suggestion, resendId) =>
-    resendId
-      ? send(
-          `/venue/rewards/${encodeURIComponent(resendId)}/send-again`,
-          "POST",
-          toRewardBody(suggestion),
-        )
-      : send("/venue/rewards", "POST", toRewardBody(suggestion)),
+  setRewardOn: (id, on) => send(rewardPath(id), "PATCH", { is_on: on }),
+  suggestReward: (suggestion) =>
+    send("/venue/rewards", "POST", toRewardBody(suggestion)),
+  sendRewardAgain: (id, suggestion) =>
+    send(`${rewardPath(id)}/send-again`, "POST", toRewardBody(suggestion)),
   requestRewardsAccess: () => send("/venue/rewards/access-request", "POST"),
 
   getRedemptions: async () =>
-    toRedemptions(await get<ApiRedemptions>("/venue/redemptions")),
-  checkCode: async (code) => {
-    const response = await request<ApiSuccess<ApiCodeCheck>>(
-      "/venue/redemptions/check",
-      { method: "POST", body: { code } },
-    );
-    if (response.data === undefined) throw new Error("No code check");
-    return toCodeCheck(response.data);
-  },
-  confirmRedemption: (id) =>
-    send(`/venue/redemptions/${encodeURIComponent(id)}/give`, "POST"),
+    toRedemptions(await get<ApiVenueRedemptions>("/venue/redemptions")),
+  checkCode: async (code) =>
+    toCodeCheck(await post<ApiCodeCheck>("/venue/redemptions/check", { code })),
+  // Giving twice is safe: the API answers the second time as the first.
+  confirmRedemption: (id) => send(`${redemptionPath(id)}/give`, "POST"),
   rejectRedemption: (id, reason) =>
-    send(`/venue/redemptions/${encodeURIComponent(id)}/reject`, "POST", {
-      reason: toApiRejectReason(reason),
-    }),
+    send(`${redemptionPath(id)}/reject`, "POST", { reason }),
 
   getComplaints: exampleOr("getComplaints", "Complaints"),
   submitComplaint: exampleOr("submitComplaint", "Complaints"),
 
-  getCounter: async () => {
-    const [counter, overview] = await Promise.all([
-      get<ApiCounter>("/venue/counter").catch((error: unknown) => {
+  getCounter: async (withNumbers) => {
+    const counter = await get<ApiCounter>("/venue/counter").catch(
+      (error: unknown) => {
         // No counter until the first pairing link is made.
         if (error instanceof ApiError && error.status === 404) return null;
         throw error;
-      }),
-      get<ApiOverview>("/venue/insights/overview", { range: "7d" }),
-    ]);
+      },
+    );
+    // Without a phone the page shows only how to pair one: no numbers needed.
+    const overview =
+      counter?.paired && withNumbers
+        ? await get<ApiOverview>("/venue/insights/overview", { range: "7d" })
+        : null;
     return toCounter(counter, overview);
   },
   renameCounter: (name) =>
@@ -152,18 +151,15 @@ export const apiProvider: VenueDataProvider = {
   removeCounter: () => send("/venue/counter", "DELETE"),
 
   getVenueProfile: async () => {
-    const [profile, billing] = await Promise.all([
-      get<ApiVenueProfile>("/venue/profile"),
-      get<ApiVenueBilling>("/venue/billing").catch(() => null),
-    ]);
+    const profile = await get<ApiVenueProfile>("/venue/profile");
     areaOptions = profile.area_options;
-    return toVenueProfile(profile, billing);
+    return toVenueProfile(profile);
   },
   saveVenueProfile: (profile) =>
     send("/venue/profile", "PATCH", toVenueProfileBody(profile, areaOptions)),
 
-  // One login per place (team decision): no invites.
-  getTeam: async () => toTeam(await get<ApiVenueMe>("/venue/me")),
+  // One login per place (team decision): no team to ask the API for.
+  getTeam: async () => ({ enabled: false, members: [], permissions: [] }),
   inviteMember: notLive("Team"),
   removeMember: notLive("Team"),
 
@@ -171,7 +167,12 @@ export const apiProvider: VenueDataProvider = {
     toBilling(await get<ApiVenueBilling>("/venue/billing")),
   choosePlan: notLive("Choosing a plan"),
 
-  getSettings: async () => toSettings(await get<ApiVenueMe>("/venue/me")),
+  // Nothing here comes from the API yet; the login's email is in the session.
+  getSettings: async () => ({
+    supportEmail: "",
+    supportHours: "",
+    preferences: null,
+  }),
   saveNotificationPreferences: notLive("Settings"),
   changePassword: (current, next) =>
     send("/venue/auth/change-password", "POST", {

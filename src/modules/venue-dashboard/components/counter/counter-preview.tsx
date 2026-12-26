@@ -88,10 +88,14 @@ export function CounterPreview({
           )}
         </div>
         <div className="px-[18px] pb-5 text-center text-[13px] text-stone-light">
-          <b className="font-display text-[15px] text-paper">
-            {device.verifiedToday}
-          </b>{" "}
-          {copy.today}
+          {device.verifiedToday !== null && (
+            <>
+              <b className="font-display text-[15px] text-paper">
+                {device.verifiedToday}
+              </b>{" "}
+              {copy.today}
+            </>
+          )}
         </div>
       </div>
     </div>

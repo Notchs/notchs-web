@@ -4,54 +4,33 @@ import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { adminConfig } from "@/config/admin";
 import { cn } from "@/shared/lib/cn";
 
-import { adminContent, adminSections, type AdminSectionKey } from "../content";
+import { adminContent, adminSectionAt, adminSections } from "../content";
 import { SectionIcon } from "./section-icon";
+import { useCanOpen } from "./use-can";
 
 const subscribeNever = () => () => {};
 
-/** "/admin/venues" -> "/venues"; other paths unchanged. */
-function withoutAppPath(path: string) {
-  const { appPath } = adminConfig;
-  return path === appPath || path.startsWith(`${appPath}/`)
-    ? path.slice(appPath.length) || "/"
-    : path;
-}
-
 /**
- * Accepts both /venues (admin host) and /admin/venues (rewritten path, and
- * the links on team builds, where the panel lives under /admin).
- */
-function sectionFor(pathname: string): AdminSectionKey | null {
-  const path = withoutAppPath(pathname);
-  const match = adminSections.find(({ href }) => {
-    const section = withoutAppPath(href);
-    return section === "/"
-      ? path === "/"
-      : path === section || path.startsWith(`${section}/`);
-  });
-  return match?.key ?? null;
-}
-
-/**
- * The section links. The active one is marked only after hydration: behind
+ * Links to the sections this person can view. The active one is marked only after hydration: behind
  * the host rewrite, the server and browser see different paths.
  */
 export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const canOpen = useCanOpen();
   const hydrated = useSyncExternalStore(
     subscribeNever,
     () => true,
     () => false,
   );
-  const active = hydrated ? sectionFor(pathname) : null;
+  const active = hydrated ? adminSectionAt(pathname)?.key : null;
+  const sections = adminSections.filter(canOpen);
 
   return (
     <nav aria-label={adminContent.nav}>
       <ul className="grid gap-1">
-        {adminSections.map((section) => {
+        {sections.map((section) => {
           const current = section.key === active;
           return (
             <li key={section.key}>

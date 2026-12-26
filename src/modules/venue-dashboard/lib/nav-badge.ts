@@ -1,15 +1,26 @@
 import { venueRoutes } from "@/config/routes";
 
 import { content } from "../content";
-import type { VenueAccount } from "../types";
+import type { SessionResponse } from "../types";
 
 /** The small label beside a menu item: a code waiting, a new card, trial days. */
 export function navBadge(
   href: string,
-  account: VenueAccount | undefined,
+  session: SessionResponse | undefined,
 ): { text: string; label?: string; loud: boolean } | null {
-  if (!account) return null;
+  if (!session) return null;
   const { badges } = content.shell;
+  const { account, waitingCodes } = session;
+  // Codes come from the API; the rest only once it can send the account.
+  if (href === venueRoutes.verify && waitingCodes > 0) {
+    if (account?.active === false) return null;
+    return {
+      text: badges.waiting(waitingCodes),
+      label: badges.waitingLabel(waitingCodes),
+      loud: true,
+    };
+  }
+  if (!account) return null;
   if (href === venueRoutes.billing) {
     if (!account.active) return { text: badges.off, loud: true };
     return account.trial
@@ -17,13 +28,6 @@ export function navBadge(
       : null;
   }
   if (!account.active) return null;
-  if (href === venueRoutes.verify && account.waitingCodes > 0) {
-    return {
-      text: badges.waiting(account.waitingCodes),
-      label: badges.waitingLabel(account.waitingCodes),
-      loud: true,
-    };
-  }
   if (href === venueRoutes.notchCard && account.hasNewCard) {
     return { text: badges.fresh, loud: false };
   }

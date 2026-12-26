@@ -5,7 +5,6 @@ import { useCallback, useState } from "react";
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminReward } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
 import {
   AdminButton,
@@ -17,17 +16,19 @@ import {
   formatDateTime,
 } from "./admin-ui";
 import { useAdminAction } from "./use-admin-action";
+import { useCan } from "./use-can";
 
 const copy = adminContent.rewards;
+/** The API's limit for a turn-down note, which the venue reads. */
+export const MAX_REVIEW_NOTE = 300;
 
 /**
- * Rewards venues suggest: reviewers approve or turn them down; admins also
- * switch rewards on for a venue. A reward reaches customers only once it is
- * approved, rewards are on at the venue, and the venue switches it on.
+ * Rewards venues suggest, for the team to approve or turn down, and (for people
+ * who can edit venues) venues asking for rewards to be switched on.
  */
 export function AdminRewards() {
   const { label, description } = adminSectionByKey("rewards");
-  const isAdmin = useAdmin().role === "admin";
+  const canEditVenues = useCan()("venues", "edit");
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("pending");
   const fetcher = useCallback(
@@ -39,7 +40,7 @@ export function AdminRewards() {
   return (
     <>
       <AdminPageHeader title={label} description={description} />
-      {isAdmin && <AccessRequests onChanged={refresh} />}
+      {canEditVenues && <AccessRequests onChanged={refresh} />}
       <div className="mb-4">
         <SelectBox
           label={copy.status}
@@ -62,7 +63,7 @@ export function AdminRewards() {
               <li key={reward.reward_code}>
                 <RewardCard
                   reward={reward}
-                  isAdmin={isAdmin}
+                  canSwitchVenue={canEditVenues}
                   onChanged={refresh}
                 />
               </li>
@@ -80,19 +81,20 @@ export function AdminRewards() {
   );
 }
 
-/** Venues that asked for rewards: switch them on here (admins only). */
+/** Venues that asked for rewards, oldest first, to switch them on. */
 function AccessRequests({ onChanged }: { onChanged: () => void }) {
+  const [page, setPage] = useState(1);
   const fetcher = useCallback(
-    () => adminApi.rewardsAccessRequests({ page: 1, size: 50 }),
-    [],
+    () => adminApi.rewardsAccessRequests({ page, size: 10 }),
+    [page],
   );
   const { data, error, refresh } = useAdminQuery(fetcher);
   const action = useAdminAction();
 
-  const switchOn = (venueCode: string, venueName: string) => {
-    if (!window.confirm(copy.confirmSwitch(venueName, true))) return;
+  const switchOn = (code: string, venue: string) => {
+    if (!window.confirm(copy.confirmOn(venue))) return;
     void action.run(
-      () => adminApi.switchVenueRewards(venueCode, true),
+      () => adminApi.setVenueRewards(code, true),
       () => {
         refresh();
         onChanged();
@@ -108,29 +110,37 @@ function AccessRequests({ onChanged }: { onChanged: () => void }) {
       ) : data.items.length === 0 ? (
         <p className="text-sm text-muted">{copy.requestsEmpty}</p>
       ) : (
-        <ul className="grid gap-2">
-          {data.items.map((row) => (
-            <li
-              key={row.venue_code}
-              className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-2"
-            >
-              <span>
-                <b>{row.venue_name}</b>{" "}
-                <span className="text-sm text-muted">
-                  {row.venue_code} ·{" "}
-                  {copy.askedOn(formatDateTime(row.access_requested_at))}
-                </span>
-              </span>
-              <AdminButton
-                tone="dark"
-                disabled={action.busy}
-                onClick={() => switchOn(row.venue_code, row.venue_name)}
+        <>
+          <ul className="grid gap-2">
+            {data.items.map((row) => (
+              <li
+                key={row.venue_code}
+                className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-2 first:border-t-0 first:pt-0"
               >
-                {copy.switchOn}
-              </AdminButton>
-            </li>
-          ))}
-        </ul>
+                <span>
+                  <b>{row.venue_name}</b>
+                  <span className="block text-sm text-muted">
+                    {row.venue_code} · {copy.asked}{" "}
+                    {formatDateTime(row.access_requested_at)}
+                  </span>
+                </span>
+                <AdminButton
+                  tone="dark"
+                  disabled={action.busy}
+                  onClick={() => switchOn(row.venue_code, row.venue_name)}
+                >
+                  {copy.switchOn}
+                </AdminButton>
+              </li>
+            ))}
+          </ul>
+          <Pager
+            page={data.page}
+            pages={data.pages}
+            total={data.total}
+            onPage={setPage}
+          />
+        </>
       )}
       {action.message && (
         <p role="alert" className="text-sm font-semibold">
@@ -143,36 +153,43 @@ function AccessRequests({ onChanged }: { onChanged: () => void }) {
 
 function RewardCard({
   reward,
-  isAdmin,
+  canSwitchVenue,
   onChanged,
 }: {
   reward: AdminReward;
-  isAdmin: boolean;
+  canSwitchVenue: boolean;
   onChanged: () => void;
 }) {
   const action = useAdminAction();
-  const isPending = reward.status === "pending";
+  const [problem, setProblem] = useState<string | null>(null);
+  const canReview = useCan()("rewards", "edit");
+  const reviewable = canReview && reward.status === "pending";
+  const venue = reward.venue_name;
 
   const approve = () => {
-    if (!window.confirm(copy.confirmApprove(reward.name, reward.venue_name)))
-      return;
+    if (!window.confirm(copy.confirmApprove(reward.name, venue))) return;
     void action.run(
       () => adminApi.approveReward(reward.reward_code),
       onChanged,
     );
   };
   const turnDown = () => {
-    const note = window.prompt(copy.turnDownPrompt(reward.name));
-    if (note === null || !note.trim()) return;
+    const note = window.prompt(copy.turnDownPrompt(reward.name, venue));
+    if (note === null) return;
+    const text = note.trim().slice(0, MAX_REVIEW_NOTE);
+    setProblem(text ? null : copy.noteNeeded);
+    if (!text) return;
     void action.run(
-      () => adminApi.turnDownReward(reward.reward_code, note.trim()),
+      () => adminApi.turnDownReward(reward.reward_code, text),
       onChanged,
     );
   };
-  const switchVenue = (on: boolean) => {
-    if (!window.confirm(copy.confirmSwitch(reward.venue_name, on))) return;
+  const switchVenue = () => {
+    const on = !reward.venue_rewards_enabled;
+    if (!window.confirm(on ? copy.confirmOn(venue) : copy.confirmOff(venue)))
+      return;
     void action.run(
-      () => adminApi.switchVenueRewards(reward.venue_code, on),
+      () => adminApi.setVenueRewards(reward.venue_code, on),
       onChanged,
     );
   };
@@ -183,8 +200,7 @@ function RewardCard({
         <div>
           <b className="font-display text-xl">{reward.name}</b>
           <p className="text-sm text-muted">
-            {reward.venue_name} · {reward.venue_code} ·{" "}
-            {copy.points(reward.points_needed, reward.visits_needed)}
+            {venue} · {reward.venue_code} · {reward.reward_code}
           </p>
         </div>
         <Pill
@@ -201,11 +217,17 @@ function RewardCard({
       </div>
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         <Fact
-          label={copy.cost}
-          value={reward.cost_rupees == null ? "" : `₹${reward.cost_rupees}`}
+          label={copy.needs}
+          value={copy.points(reward.points_needed, reward.visits_needed)}
         />
         <Fact
-          label={copy.limit}
+          label={copy.cost}
+          value={
+            reward.cost_rupees == null ? "" : copy.rupees(reward.cost_rupees)
+          }
+        />
+        <Fact
+          label={copy.dailyLimit}
           value={
             reward.daily_limit == null
               ? copy.noLimit
@@ -213,51 +235,60 @@ function RewardCard({
           }
         />
         <Fact label={copy.sent} value={formatDateTime(reward.sent_at)} />
+        {reward.note && <Fact label={copy.note} value={reward.note} />}
         {reward.reviewed_at && (
           <Fact
             label={copy.reviewed}
             value={formatDateTime(reward.reviewed_at)}
           />
         )}
-        {reward.note && <Fact label={copy.venueNote} value={reward.note} />}
         {reward.review_note && (
-          <Fact label={copy.yourNote} value={reward.review_note} />
+          <Fact label={copy.reviewNote} value={reward.review_note} />
         )}
-      </dl>
-      <p className="text-sm text-muted">
-        {reward.venue_rewards_enabled
-          ? copy.venueRewardsOn
-          : copy.venueRewardsOff}
-        {reward.status === "live" &&
-          ` · ${reward.is_on ? copy.onNow : copy.offNow}`}
-      </p>
-      <div className="flex flex-wrap gap-3">
-        {isPending && (
+        {reward.status === "live" && (
           <>
-            <AdminButton tone="dark" disabled={action.busy} onClick={approve}>
-              {copy.approve}
-            </AdminButton>
-            <AdminButton
-              tone="danger"
-              disabled={action.busy}
-              onClick={turnDown}
-            >
-              {copy.turnDown}
-            </AdminButton>
+            <Fact
+              label={copy.onNow}
+              value={reward.is_on ? copy.yes : copy.no}
+            />
+            <Fact label={copy.given} value={String(reward.given_this_month)} />
           </>
         )}
-        {isAdmin && reward.status !== "rejected" && (
-          <AdminButton
-            disabled={action.busy}
-            onClick={() => switchVenue(!reward.venue_rewards_enabled)}
-          >
-            {reward.venue_rewards_enabled ? copy.switchOff : copy.switchOn}
-          </AdminButton>
-        )}
-      </div>
-      {action.message && (
+        <Fact
+          label={copy.venueRewards}
+          value={reward.venue_rewards_enabled ? copy.venueOn : copy.venueOff}
+        />
+      </dl>
+      {(reviewable || canSwitchVenue) && (
+        <div className="flex flex-wrap gap-3">
+          {reviewable && (
+            <>
+              <AdminButton tone="dark" disabled={action.busy} onClick={approve}>
+                {copy.approve}
+              </AdminButton>
+              <AdminButton
+                tone="danger"
+                disabled={action.busy}
+                onClick={turnDown}
+              >
+                {copy.turnDown}
+              </AdminButton>
+            </>
+          )}
+          {canSwitchVenue && (
+            <AdminButton
+              tone="plain"
+              disabled={action.busy}
+              onClick={switchVenue}
+            >
+              {reward.venue_rewards_enabled ? copy.switchOff : copy.switchOn}
+            </AdminButton>
+          )}
+        </div>
+      )}
+      {(action.message ?? problem) && (
         <p role="alert" className="text-sm font-semibold">
-          {action.message}
+          {action.message ?? problem}
         </p>
       )}
     </Panel>
