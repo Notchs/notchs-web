@@ -46,12 +46,16 @@ function siteAccess() {
 const SITE_ACCESS = siteAccess();
 
 /**
- * On every response. No other site may show Notchs inside a frame (stops
- * click-tricking on login and admin pages), other sites never get a full Notchs
- * address (login links carry a token), and the only device feature the site
- * may ask for is location ("Use my location" on the city map).
+ * On every page. Browsers use only https for a year (this address only, not
+ * its subdomains), and never guess a file's type. No other site may show Notchs
+ * inside a frame (stops click-tricking on login and admin pages), other sites
+ * never get a full Notchs address (login links carry a token), and the only
+ * device feature the site may ask for is location ("Use my location" on the
+ * city map). Netlify adds the first two by itself; Cloudflare doesn't.
  */
 const SECURITY = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
