@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { ApiError } from "@/shared/lib/api-client";
+import { Button } from "@/shared/components/ui/button";
 
 import { profileContent as copy } from "../content";
 import { addInviter, getReferral } from "../lib/api";
@@ -65,13 +66,9 @@ export function InviteCard() {
           {copy.invited(referral.friends_invited, referral.friends_notched)}
         </span>
       </p>
-      <button
-        type="button"
-        onClick={copyLink}
-        className="min-h-12 cursor-pointer self-start rounded-full border-[1.5px] border-foreground px-6 font-semibold"
-      >
+      <Button onClick={copyLink} className="self-start">
         {copy.inviteCopy}
-      </button>
+      </Button>
       {referral.invited_by ? (
         <p className="text-sm text-muted">
           {copy.invitedBy(referral.invited_by)}
@@ -95,13 +92,13 @@ export function InviteCard() {
                 maxLength={31}
                 className={`${fieldClass} flex-1`}
               />
-              <button
+              <Button
+                variant="dark"
                 type="submit"
                 disabled={busy || !code.trim()}
-                className="min-h-12 cursor-pointer rounded-full bg-foreground px-5 font-semibold text-background disabled:cursor-default disabled:opacity-60"
               >
                 {copy.inviterSave}
-              </button>
+              </Button>
             </div>
           </form>
         )

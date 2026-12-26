@@ -11,7 +11,7 @@ import { formatNumber, formatRupees } from "../../lib/format";
 import { venueData } from "../../services/venue-data.service";
 import type { PlanChoice, PlanOffer, VenueSoFar } from "../../types";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Card,
   Grid,

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useToast } from "@/shared/components/dashboard/toast";
 import { ApiError } from "@/shared/lib/api-client";
 import type { PermissionAction } from "@/shared/types/permissions";
+import { Button } from "@/shared/components/ui/button";
 
 import { adminContent } from "../content";
 import {
@@ -16,7 +17,7 @@ import {
 import { sameTicks, tickKey, toggleTick } from "../lib/role-ticks";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { useUnsavedWarning } from "../lib/use-unsaved-warning";
-import { AdminButton, LoadState, Panel } from "./admin-ui";
+import { LoadState, Panel } from "./admin-ui";
 import { SystemPage } from "./system-page";
 import { useAdminAction } from "./use-admin-action";
 
@@ -317,13 +318,14 @@ function RoleTicks({
       </Panel>
       {!role.isLocked && (
         <div className="flex flex-wrap items-center gap-3">
-          <AdminButton
-            tone="dark"
+          <Button
+            size="sm"
+            variant="dark"
             disabled={!unsaved || action.busy}
             onClick={() => void save()}
           >
             {action.busy ? copy.saving : copy.save}
-          </AdminButton>
+          </Button>
           {unsaved && !action.busy && (
             <span className="text-sm text-muted">{copy.unsaved}</span>
           )}

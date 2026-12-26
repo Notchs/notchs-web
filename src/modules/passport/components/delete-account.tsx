@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { routes } from "@/config/routes";
 import { BusyLabel } from "@/shared/components/ui/notch-loader";
+import { Button } from "@/shared/components/ui/button";
 
 import { deleteContent as copy } from "../content";
 import { deleteAccount } from "../lib/api";
@@ -70,23 +71,21 @@ export function DeleteAccountCard() {
         className="min-h-12 rounded-xl border border-line bg-background px-3 text-[.9375rem] text-foreground"
       />
       <div className="flex flex-wrap gap-3">
-        <button
+        <Button
+          variant="dangerSolid"
           type="submit"
           disabled={!confirmed || busy}
-          className="min-h-12 cursor-pointer rounded-full bg-[#c2410c] px-6 font-semibold text-white disabled:cursor-default disabled:opacity-50"
         >
           {busy ? <BusyLabel>{copy.deleting}</BusyLabel> : copy.confirm}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           onClick={() => {
             setOpen(false);
             setTyped("");
           }}
-          className="min-h-12 cursor-pointer rounded-full border-[1.5px] border-foreground px-6 font-semibold"
         >
           {copy.cancel}
-        </button>
+        </Button>
       </div>
       {failed && (
         <p role="alert" className="text-sm font-semibold">

@@ -9,7 +9,7 @@ import { visitKind } from "../../lib/visits";
 import { venueData } from "../../services/venue-data.service";
 import type { VisitRecord } from "../../types";
 import { Badge, KeyValues } from "@/shared/components/dashboard/badges";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Drawer } from "@/shared/components/dashboard/drawer";
 
 const copy = content.visits;

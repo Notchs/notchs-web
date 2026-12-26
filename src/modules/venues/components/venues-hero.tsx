@@ -26,7 +26,7 @@ export function VenuesHero() {
           {heroContent.description}
         </p>
         <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
-          <ButtonLink href={applyHref}>
+          <ButtonLink variant="primary" size="lg" href={applyHref}>
             {heroContent.cta}
             <ArrowRightIcon className="size-4.5 transition-transform duration-150 group-hover:translate-x-0.5" />
           </ButtonLink>

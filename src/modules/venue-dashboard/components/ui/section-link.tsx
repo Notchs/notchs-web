@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from "react";
 
-import { ButtonLink } from "@/shared/components/dashboard/button";
+import { ButtonLink } from "@/shared/components/ui/button";
 
 import { useCanOpen } from "../../hooks/use-can";
 

@@ -74,7 +74,12 @@ function StopCard({ stop }: { stop: MapStop }) {
         <p className="mt-1 text-[.9375rem] text-muted">{card.subtitle}</p>
         {card.note && <p className="mt-1 text-sm text-muted">{card.note}</p>}
         {stop.isOpen ? (
-          <Button size="sm" className="mt-3 w-full" onClick={openAccess}>
+          <Button
+            variant="primary"
+            size="sm"
+            className="mt-3 w-full"
+            onClick={openAccess}
+          >
             {mapContent.cta}
             <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
           </Button>

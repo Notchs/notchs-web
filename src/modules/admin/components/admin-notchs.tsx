@@ -2,12 +2,13 @@
 
 import { useCallback, useState } from "react";
 
+import { Button } from "@/shared/components/ui/button";
+
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminNotch } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { AdminPageHeader } from "./admin-page-header";
 import {
-  AdminButton,
   LoadState,
   Pager,
   Pill,
@@ -119,13 +120,14 @@ export function AdminNotchs() {
                 </Td>
                 <Td>
                   {canRemove && notch.status === "valid" && (
-                    <AdminButton
-                      tone="danger"
+                    <Button
+                      size="sm"
+                      variant="danger"
                       disabled={action.busy}
                       onClick={() => remove(notch)}
                     >
                       {copy.remove}
-                    </AdminButton>
+                    </Button>
                   )}
                 </Td>
               </tr>

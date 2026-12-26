@@ -187,7 +187,12 @@ export function VenueAuthFlow({ dashboardHref }: { dashboardHref?: string }) {
               </span>
             )}
             <ApplicationPath current={1} />
-            <ButtonLink href={routes.mainSite} className="w-full">
+            <ButtonLink
+              variant="primary"
+              size="lg"
+              href={routes.mainSite}
+              className="w-full"
+            >
               {flowContent.done.home}
             </ButtonLink>
           </AuthSuccess>

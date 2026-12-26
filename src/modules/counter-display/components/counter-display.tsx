@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { NotchGlyph } from "@/shared/components/brand/notch-glyph";
 import { ApiError } from "@/shared/lib/api-client";
+import { Button } from "@/shared/components/ui/button";
 
 import { displayContent } from "../content";
 import {
@@ -141,13 +142,9 @@ export function CounterDisplay() {
   if (load.state === "error" || !ready) {
     return (
       <DisplayMessage title={copy.errorTitle} body={copy.errorBody}>
-        <button
-          type="button"
-          onClick={() => void start()}
-          className="min-h-11 cursor-pointer rounded-full bg-volt px-6 font-semibold text-ink"
-        >
+        <Button variant="volt" onClick={() => void start()}>
           {copy.retry}
-        </button>
+        </Button>
       </DisplayMessage>
     );
   }

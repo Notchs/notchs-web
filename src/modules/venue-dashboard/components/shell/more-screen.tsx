@@ -12,7 +12,7 @@ import { useLogOut } from "../../hooks/use-log-out";
 import { useSession } from "../../hooks/use-session";
 import { navBadge } from "../../lib/nav-badge";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Overline } from "@/shared/components/dashboard/card";
 import { GuardedLink } from "../ui/guarded-link";
 import { Icon } from "@/shared/components/dashboard/icon";

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { BusyLabel } from "@/shared/components/ui/notch-loader";
 import { ApiError } from "@/shared/lib/api-client";
+import { Button, ButtonLink } from "@/shared/components/ui/button";
 
 import { claimsContent as copy } from "../content";
 import {
@@ -87,14 +88,15 @@ export function ClaimCard() {
         <div className="flex flex-col gap-3" role="status">
           <p className="font-semibold">{copy.step1(started.message)}</p>
           {started.whatsapp_link ? (
-            <a
+            <ButtonLink
+              variant="dark"
               href={started.whatsapp_link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center self-start rounded-full bg-foreground px-6 font-semibold text-background"
+              className="self-start"
             >
               {copy.open}
-            </a>
+            </ButtonLink>
           ) : (
             <p className="text-sm text-muted">{copy.noLink}</p>
           )}
@@ -110,18 +112,18 @@ export function ClaimCard() {
         </div>
       ) : place ? (
         <div className="flex flex-col gap-3">
-          <button
-            type="button"
+          <Button
+            variant="dark"
             onClick={start}
             disabled={busy}
-            className="min-h-12 cursor-pointer self-start rounded-full bg-foreground px-6 font-semibold text-background disabled:cursor-default disabled:opacity-60"
+            className="h-auto min-h-control max-w-full self-start py-2 whitespace-normal"
           >
             {busy ? (
               <BusyLabel>{copy.starting}</BusyLabel>
             ) : (
               copy.start(place.name)
             )}
-          </button>
+          </Button>
           <button
             type="button"
             onClick={reset}

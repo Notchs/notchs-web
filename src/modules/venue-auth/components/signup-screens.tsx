@@ -344,7 +344,9 @@ export function VenueForm({
       {options === "error" ? (
         <div className="flex flex-col gap-4">
           <AuthError message={venueCopy.loadError} />
-          <Button onClick={load}>{venueCopy.retry}</Button>
+          <Button variant="primary" size="lg" onClick={load}>
+            {venueCopy.retry}
+          </Button>
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-5">

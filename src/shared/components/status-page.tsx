@@ -28,7 +28,7 @@ type StatusPageProps = {
 
 function BackHomeLink() {
   return (
-    <ButtonLink href={routes.home}>
+    <ButtonLink variant="primary" size="lg" href={routes.home}>
       <ArrowLeftIcon className="size-4.5 transition-transform duration-250 ease-notch group-hover:-translate-x-[3px]" />
       Back to {siteConfig.name}
     </ButtonLink>

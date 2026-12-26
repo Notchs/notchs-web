@@ -2,12 +2,13 @@
 
 import { useCallback, useState } from "react";
 
+import { Button } from "@/shared/components/ui/button";
+
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminClaim } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { AdminPageHeader } from "./admin-page-header";
 import {
-  AdminButton,
   LoadState,
   Pager,
   Panel,
@@ -162,12 +163,22 @@ function ClaimCard({
         ))}
       {inReview && canReview && (
         <div className="flex flex-wrap gap-3">
-          <AdminButton tone="dark" disabled={action.busy} onClick={approve}>
+          <Button
+            size="sm"
+            variant="dark"
+            disabled={action.busy}
+            onClick={approve}
+          >
             {copy.approve}
-          </AdminButton>
-          <AdminButton tone="danger" disabled={action.busy} onClick={reject}>
+          </Button>
+          <Button
+            size="sm"
+            variant="danger"
+            disabled={action.busy}
+            onClick={reject}
+          >
             {copy.reject}
-          </AdminButton>
+          </Button>
         </div>
       )}
       {(action.message ?? notice) && (
@@ -195,13 +206,13 @@ function BillPhoto({ claim }: { claim: AdminClaim }) {
 
   if (!shown)
     return (
-      <AdminButton
-        tone="plain"
+      <Button
+        size="sm"
         className="justify-self-start"
         onClick={() => setShown(true)}
       >
         {copy.showPhoto}
-      </AdminButton>
+      </Button>
     );
   if (failed) return <p className="text-sm text-muted">{copy.photoFailed}</p>;
   return (

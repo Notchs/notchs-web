@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { routes } from "@/config/routes";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button, ButtonLink } from "@/shared/components/ui/button";
 import {
   Card,
   InkCard,

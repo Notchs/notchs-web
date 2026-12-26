@@ -22,7 +22,7 @@ import { venueData } from "../../services/venue-data.service";
 import type { NotificationPreferences, SettingsResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button, ButtonLink } from "@/shared/components/ui/button";
 import { Card, Grid, Overline } from "@/shared/components/dashboard/card";
 import { Toggle } from "@/shared/components/dashboard/controls";
 import { Banner } from "@/shared/components/dashboard/states";

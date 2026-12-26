@@ -15,6 +15,7 @@ import { NotchLoader } from "@/shared/components/ui/notch-loader";
 import { ApiError } from "@/shared/lib/api-client";
 import { useRoleWatch } from "@/shared/lib/use-role-watch";
 import { useSessionEnd } from "@/shared/lib/use-session-end";
+import { Button } from "@/shared/components/ui/button";
 
 import { adminContent } from "../content";
 import { adminApi, onRefused, type AdminMe } from "../lib/api";
@@ -59,13 +60,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
       <div className="grid min-h-svh place-items-center p-6 text-center">
         <div className="grid gap-3">
           <p className="font-semibold">{adminContent.loadFailed}</p>
-          <button
-            type="button"
-            onClick={refresh}
-            className="min-h-11 cursor-pointer rounded-full border border-line px-5"
-          >
-            {adminContent.retry}
-          </button>
+          <Button onClick={refresh}>{adminContent.retry}</Button>
         </div>
       </div>
     );

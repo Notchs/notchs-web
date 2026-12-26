@@ -3,12 +3,13 @@
 import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
+import { Button } from "@/shared/components/ui/button";
+
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminCustomer } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { AdminPageHeader } from "./admin-page-header";
 import {
-  AdminButton,
   LoadState,
   Pager,
   Pill,
@@ -127,13 +128,16 @@ function CustomerList({ opensOn }: { opensOn: string }) {
                 </Td>
                 <Td>
                   {canChange && (
-                    <AdminButton
-                      tone={customer.status === "active" ? "danger" : "plain"}
+                    <Button
+                      size="sm"
+                      variant={
+                        customer.status === "active" ? "danger" : "ghost"
+                      }
                       disabled={action.busy}
                       onClick={() => toggle(customer)}
                     >
                       {customer.status === "active" ? copy.block : copy.unblock}
-                    </AdminButton>
+                    </Button>
                   )}
                 </Td>
               </tr>

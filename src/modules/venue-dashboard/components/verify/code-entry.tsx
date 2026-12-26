@@ -3,7 +3,7 @@
 import { cn } from "@/shared/lib/cn";
 
 import { content } from "../../content";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/dashboard/card";
 
 const copy = content.verify;

@@ -5,6 +5,7 @@ import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { userMessage, type ApiError } from "@/shared/lib/api-client";
 import { DESCRIPTION_LIMIT, WEEK } from "@/shared/lib/venue-profile";
 import type { ApiVenueProfile } from "@/shared/types/venue-profile";
+import { Button } from "@/shared/components/ui/button";
 
 import { adminContent } from "../content";
 import { adminApi, type AdminVenueDetail } from "../lib/api";
@@ -15,7 +16,7 @@ import {
   type DayDraft,
   type VenueDraft,
 } from "../lib/venue-form";
-import { AdminButton, Panel } from "./admin-ui";
+import { Panel } from "./admin-ui";
 import { useAdminAction } from "./use-admin-action";
 
 const copy = adminContent.venue.form;
@@ -183,12 +184,12 @@ export function AdminVenueForm({
         />
 
         <div className="flex flex-wrap items-center gap-3">
-          <AdminButton type="submit" tone="dark" disabled={action.busy}>
+          <Button size="sm" type="submit" variant="dark" disabled={action.busy}>
             {action.busy ? copy.saving : copy.save}
-          </AdminButton>
-          <AdminButton disabled={action.busy} onClick={onClose}>
+          </Button>
+          <Button size="sm" disabled={action.busy} onClick={onClose}>
             {copy.cancel}
-          </AdminButton>
+          </Button>
           <p role="alert" className="text-sm font-semibold">
             {tried && hasErrors ? copy.fixFirst : action.message}
           </p>

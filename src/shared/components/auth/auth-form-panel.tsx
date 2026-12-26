@@ -133,6 +133,8 @@ export function AuthButton({
   const hydrated = useHydrated();
   return (
     <Button
+      variant="primary"
+      size="lg"
       type="submit"
       disabled={!hydrated || busy || disabled}
       aria-busy={busy || undefined}

@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/shared/lib/cn";
 
 import { dashboardCopy } from "./copy";
-import { Button } from "./button";
+import { Button } from "@/shared/components/ui/button";
 import { Icon } from "./icon";
 
 export function TableWrap({ className, ...props }: ComponentProps<"div">) {

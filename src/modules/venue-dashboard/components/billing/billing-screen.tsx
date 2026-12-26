@@ -8,7 +8,7 @@ import { useBilling } from "../../hooks/use-venue-data";
 import { formatNumber } from "../../lib/format";
 import type { BillingResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Card,
   Grid,

@@ -10,7 +10,7 @@ import { venueData } from "../../services/venue-data.service";
 import type { MemberRole, TeamMember, TeamResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/dashboard/card";
 import { SelectField, TextField } from "@/shared/components/dashboard/controls";
 import { Icon } from "@/shared/components/dashboard/icon";

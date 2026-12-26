@@ -16,6 +16,7 @@ import { adminRoutes } from "@/config/routes";
 import { ChevronDownIcon } from "@/shared/components/icons";
 import { ApiError } from "@/shared/lib/api-client";
 import { cn } from "@/shared/lib/cn";
+import { Button } from "@/shared/components/ui/button";
 
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AuditLogEntry } from "../lib/api";
@@ -35,7 +36,6 @@ import {
 import { useAdminQuery } from "../lib/use-admin-query";
 import { AdminPageHeader } from "./admin-page-header";
 import {
-  AdminButton,
   LoadState,
   Pager,
   Pill,
@@ -215,9 +215,9 @@ function FilterBar({
           options={copy.actionOptions}
           onChange={(action) => apply({ ...draft, action })}
         />
-        <AdminButton type="submit" tone="dark">
+        <Button size="sm" type="submit" variant="dark">
           {copy.apply}
-        </AdminButton>
+        </Button>
       </div>
       {message && (
         <p role="alert" className="text-sm font-semibold">

@@ -2,9 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 
+import { Button } from "@/shared/components/ui/button";
+
 import { adminContent } from "../content";
 import { adminApi } from "../lib/api";
-import { AdminButton, Panel } from "./admin-ui";
+import { Panel } from "./admin-ui";
 import { useAdminAction } from "./use-admin-action";
 
 const copy = adminContent.password;
@@ -62,14 +64,15 @@ export function ChangeMyPassword() {
             />
           </label>
         </div>
-        <AdminButton
+        <Button
+          size="sm"
           type="submit"
-          tone="dark"
+          variant="dark"
           disabled={action.busy}
           className="justify-self-start"
         >
           {copy.save}
-        </AdminButton>
+        </Button>
         {(action.message ?? (done && copy.done)) && (
           <p role="alert" className="text-sm font-semibold">
             {action.message ?? copy.done}

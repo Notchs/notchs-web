@@ -2,12 +2,13 @@
 
 import { useCallback, useState } from "react";
 
+import { Button } from "@/shared/components/ui/button";
+
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminReward } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { AdminPageHeader } from "./admin-page-header";
 import {
-  AdminButton,
   LoadState,
   Pager,
   Panel,
@@ -124,13 +125,14 @@ function AccessRequests({ onChanged }: { onChanged: () => void }) {
                     {formatDateTime(row.access_requested_at)}
                   </span>
                 </span>
-                <AdminButton
-                  tone="dark"
+                <Button
+                  size="sm"
+                  variant="dark"
                   disabled={action.busy}
                   onClick={() => switchOn(row.venue_code, row.venue_name)}
                 >
                   {copy.switchOn}
-                </AdminButton>
+                </Button>
               </li>
             ))}
           </ul>
@@ -263,26 +265,28 @@ function RewardCard({
         <div className="flex flex-wrap gap-3">
           {reviewable && (
             <>
-              <AdminButton tone="dark" disabled={action.busy} onClick={approve}>
+              <Button
+                size="sm"
+                variant="dark"
+                disabled={action.busy}
+                onClick={approve}
+              >
                 {copy.approve}
-              </AdminButton>
-              <AdminButton
-                tone="danger"
+              </Button>
+              <Button
+                size="sm"
+                variant="danger"
                 disabled={action.busy}
                 onClick={turnDown}
               >
                 {copy.turnDown}
-              </AdminButton>
+              </Button>
             </>
           )}
           {canSwitchVenue && (
-            <AdminButton
-              tone="plain"
-              disabled={action.busy}
-              onClick={switchVenue}
-            >
+            <Button size="sm" disabled={action.busy} onClick={switchVenue}>
               {reward.venue_rewards_enabled ? copy.switchOff : copy.switchOn}
-            </AdminButton>
+            </Button>
           )}
         </div>
       )}
