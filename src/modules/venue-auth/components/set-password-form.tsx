@@ -84,6 +84,8 @@ export function SetPasswordForm({ dashboardHref }: { dashboardHref?: string }) {
               description={copy.invalidBody}
             />
             <ButtonLink
+              variant="primary"
+              size="lg"
               href={`${routes.venueLogin}?view=forgot`}
               className="w-full"
             >

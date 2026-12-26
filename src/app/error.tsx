@@ -24,7 +24,11 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
       tone="alert"
       mark={<GhostMark />}
       frame="logo"
-      action={<Button onClick={retry}>Try again</Button>}
+      action={
+        <Button variant="primary" size="lg" onClick={retry}>
+          Try again
+        </Button>
+      }
     />
   );
 }

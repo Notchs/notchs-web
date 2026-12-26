@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
+import { Button } from "@/shared/components/ui/button";
 
 import { adminContent } from "../content";
 import { isRefused } from "../lib/api";
@@ -18,27 +19,6 @@ export function Panel({
     <div className={cn("rounded-2xl border border-line bg-card", className)}>
       {children}
     </div>
-  );
-}
-
-export function AdminButton({
-  tone = "plain",
-  className,
-  ...props
-}: React.ComponentProps<"button"> & { tone?: "plain" | "dark" | "danger" }) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50",
-        tone === "plain" && "border border-line hover:bg-block",
-        tone === "dark" && "bg-foreground text-background hover:opacity-90",
-        tone === "danger" &&
-          "border border-[#ff5b35] text-unnotched hover:bg-[#ff5b35]/10",
-        className,
-      )}
-      {...props}
-    />
   );
 }
 
@@ -115,15 +95,19 @@ export function Pager({
     <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted">
       <span>{adminContent.totalLabel(total)}</span>
       <span className="flex items-center gap-2">
-        <AdminButton disabled={page <= 1} onClick={() => onPage(page - 1)}>
+        <Button size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
           {adminContent.previous}
-        </AdminButton>
+        </Button>
         <span className="tabular-nums">
           {page} / {Math.max(pages, 1)}
         </span>
-        <AdminButton disabled={page >= pages} onClick={() => onPage(page + 1)}>
+        <Button
+          size="sm"
+          disabled={page >= pages}
+          onClick={() => onPage(page + 1)}
+        >
           {adminContent.next}
-        </AdminButton>
+        </Button>
       </span>
     </div>
   );
@@ -146,7 +130,9 @@ export function LoadState({
       <p className="font-semibold">
         {isRefused(error) ? adminContent.denied : adminContent.loadFailed}
       </p>
-      <AdminButton onClick={onRetry}>{adminContent.retry}</AdminButton>
+      <Button size="sm" onClick={onRetry}>
+        {adminContent.retry}
+      </Button>
     </div>
   );
 }

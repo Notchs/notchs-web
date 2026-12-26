@@ -11,7 +11,7 @@ import { useToast } from "@/shared/components/dashboard/toast";
 import { downloadElementPng } from "../../lib/browser-actions";
 import { VENUE_DATA_MODE } from "../../services/config";
 import { VenuePage } from "../shell/venue-page";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Card, Grid } from "@/shared/components/dashboard/card";
 import { Icon } from "@/shared/components/dashboard/icon";
 import { Banner } from "@/shared/components/dashboard/states";

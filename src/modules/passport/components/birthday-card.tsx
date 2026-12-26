@@ -3,12 +3,13 @@
 import { useId, useState, type FormEvent } from "react";
 
 import { BusyLabel } from "@/shared/components/ui/notch-loader";
+import { Button } from "@/shared/components/ui/button";
 
 import { profileContent } from "../content";
 import { errorMessage, updateMe, type Age } from "../lib/api";
 import { fullDate, todayInIndia } from "../lib/format";
 import { useMe } from "./me-context";
-import { ConfirmRow, fieldClass, PillButton, Section } from "./ui";
+import { ConfirmRow, fieldClass, Section } from "./ui";
 
 const copy = profileContent.birthday;
 
@@ -91,12 +92,12 @@ function Birthday({ age }: { age: Age }) {
             {age.consent_text}
           </p>
           <div className="flex flex-wrap gap-2">
-            <PillButton type="submit" variant="solid" disabled={busy || !value}>
+            <Button type="submit" variant="dark" disabled={busy || !value}>
               {busy ? <BusyLabel>{copy.saving}</BusyLabel> : copy.save}
-            </PillButton>
-            <PillButton onClick={() => setEditing(false)} disabled={busy}>
+            </Button>
+            <Button onClick={() => setEditing(false)} disabled={busy}>
               {copy.cancel}
-            </PillButton>
+            </Button>
           </div>
         </form>
       ) : age.birth_date ? (
@@ -122,19 +123,19 @@ function Birthday({ age }: { age: Age }) {
             />
           ) : (
             <div className="flex flex-wrap gap-2">
-              <PillButton onClick={open}>{copy.edit}</PillButton>
-              <PillButton variant="quiet" onClick={() => setAsking(true)}>
+              <Button onClick={open}>{copy.edit}</Button>
+              <Button variant="text" onClick={() => setAsking(true)}>
                 {copy.remove}
-              </PillButton>
+              </Button>
             </div>
           )}
         </>
       ) : (
         <>
           <p className="text-[.9375rem] text-muted">{copy.none}</p>
-          <PillButton onClick={open} className="self-start">
+          <Button onClick={open} className="self-start">
             {copy.add}
-          </PillButton>
+          </Button>
         </>
       )}
 

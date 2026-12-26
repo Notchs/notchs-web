@@ -7,13 +7,14 @@ import { adminRoutes } from "@/config/routes";
 import { ToastProvider, useToast } from "@/shared/components/dashboard/toast";
 import { ApiError } from "@/shared/lib/api-client";
 import { isHttpUrl, WEEK } from "@/shared/lib/venue-profile";
+import { Button } from "@/shared/components/ui/button";
 
 import { adminContent } from "../content";
 import { adminApi, type AdminVenueDetail } from "../lib/api";
 import { auditLogHref } from "../lib/audit-log";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { AdminPageHeader } from "./admin-page-header";
-import { AdminButton, LoadState, formatDate, formatDateTime } from "./admin-ui";
+import { LoadState, formatDate, formatDateTime } from "./admin-ui";
 import { AdminVenueForm } from "./admin-venue-form";
 import { OwnerLoginCard } from "./admin-venue-login";
 import { VenueScans } from "./admin-venue-scans";
@@ -75,9 +76,9 @@ function VenueDetail({ code }: { code: string }) {
         actions={
           can("venues", "edit") &&
           !editing && (
-            <AdminButton tone="dark" onClick={() => setEditing(true)}>
+            <Button size="sm" variant="dark" onClick={() => setEditing(true)}>
               {copy.edit}
-            </AdminButton>
+            </Button>
           )
         }
       />

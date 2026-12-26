@@ -90,7 +90,9 @@ export function VerifyLogin() {
           description="Taking you to your passport…"
           mark={<NotchedMark />}
           action={
-            <ButtonLink href={routes.passport}>Go to my passport</ButtonLink>
+            <ButtonLink variant="primary" size="lg" href={routes.passport}>
+              Go to my passport
+            </ButtonLink>
           }
         />
       );
@@ -111,7 +113,11 @@ export function VerifyLogin() {
           title="Something went wrong."
           description="We couldn’t log you in. Please try again."
           mark={<GhostMark />}
-          action={<Button onClick={retry}>Retry</Button>}
+          action={
+            <Button variant="primary" size="lg" onClick={retry}>
+              Retry
+            </Button>
+          }
         />
       );
   }

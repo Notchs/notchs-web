@@ -4,10 +4,11 @@ import { useState, type FormEvent } from "react";
 
 import { useToast } from "@/shared/components/dashboard/toast";
 import type { ApiError } from "@/shared/lib/api-client";
+import { Button } from "@/shared/components/ui/button";
 
 import { adminContent } from "../content";
 import { adminApi, type AdminVenueLogin } from "../lib/api";
-import { AdminButton, formatDateTime } from "./admin-ui";
+import { formatDateTime } from "./admin-ui";
 import { useAdminAction } from "./use-admin-action";
 import { useCan } from "./use-can";
 import { Fact, Facts, VenueCard } from "./venue-card";
@@ -81,7 +82,8 @@ function OwnerHelp({
   return (
     <div className="grid gap-3 border-t border-line pt-4">
       <div className="flex flex-wrap gap-2">
-        <AdminButton
+        <Button
+          size="sm"
           disabled={action.busy}
           onClick={() =>
             help(
@@ -91,15 +93,17 @@ function OwnerHelp({
           }
         >
           {copy.sendLink}
-        </AdminButton>
-        <AdminButton
+        </Button>
+        <Button
+          size="sm"
           aria-expanded={fixingEmail}
           disabled={action.busy}
           onClick={() => setFixingEmail(!fixingEmail)}
         >
           {copy.fixEmail}
-        </AdminButton>
-        <AdminButton
+        </Button>
+        <Button
+          size="sm"
           disabled={action.busy}
           onClick={() =>
             help(
@@ -109,7 +113,7 @@ function OwnerHelp({
           }
         >
           {copy.signOut}
-        </AdminButton>
+        </Button>
       </div>
       {fixingEmail && (
         <FixEmailForm
@@ -123,7 +127,8 @@ function OwnerHelp({
         />
       )}
       <div className="grid justify-items-start gap-1">
-        <AdminButton
+        <Button
+          size="sm"
           aria-describedby="unblock-help"
           disabled={action.busy}
           onClick={() =>
@@ -134,7 +139,7 @@ function OwnerHelp({
           }
         >
           {copy.unblock}
-        </AdminButton>
+        </Button>
         <p id="unblock-help" className="text-xs text-muted">
           {copy.unblockHelp}
         </p>
@@ -218,12 +223,12 @@ function FixEmailForm({
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <AdminButton type="submit" tone="danger" disabled={action.busy}>
+        <Button size="sm" type="submit" variant="danger" disabled={action.busy}>
           {copy.saveEmail}
-        </AdminButton>
-        <AdminButton disabled={action.busy} onClick={onCancel}>
+        </Button>
+        <Button size="sm" disabled={action.busy} onClick={onCancel}>
           {copy.cancel}
-        </AdminButton>
+        </Button>
       </div>
     </form>
   );

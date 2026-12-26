@@ -4,11 +4,12 @@ import { useState } from "react";
 
 import { BusyLabel } from "@/shared/components/ui/notch-loader";
 import { ApiError } from "@/shared/lib/api-client";
+import { Button } from "@/shared/components/ui/button";
 
 import { adminContent } from "../content";
 import { adminApi, type SystemStatus } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { AdminButton, LoadState, Panel, Pill } from "./admin-ui";
+import { LoadState, Panel, Pill } from "./admin-ui";
 import { SystemPage } from "./system-page";
 
 const copy = adminContent.system;
@@ -119,9 +120,9 @@ function Services({ data }: { data: SystemStatus }) {
         />
       </dl>
       <div className="flex flex-wrap items-center gap-3">
-        <AdminButton tone="dark" disabled={busy} onClick={testEmail}>
+        <Button size="sm" variant="dark" disabled={busy} onClick={testEmail}>
           {busy ? <BusyLabel>{copy.testing}</BusyLabel> : copy.testEmail}
-        </AdminButton>
+        </Button>
         <span className="text-xs text-muted">
           {copy.environment(data.environment, data.version)}
         </span>

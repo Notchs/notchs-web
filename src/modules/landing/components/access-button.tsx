@@ -5,16 +5,21 @@ import { ButtonLink } from "@/shared/components/ui/button";
 import { accessLabel, accessLabelShort } from "../content";
 
 type AccessButtonProps = {
-  /** "sm" and "md" use the short label on phones. */
-  size?: "default" | "sm" | "md";
+  /** "md" uses the short label on phones. */
+  size?: "md" | "lg";
   className?: string;
 };
 
 /** Opens the WhatsApp login: a newcomer's first message makes their passport. */
-export function AccessButton({ size, className }: AccessButtonProps) {
+export function AccessButton({ size = "lg", className }: AccessButtonProps) {
   return (
-    <ButtonLink href={routes.login} size={size} className={className}>
-      {size === "sm" || size === "md" ? (
+    <ButtonLink
+      variant="primary"
+      href={routes.login}
+      size={size}
+      className={className}
+    >
+      {size === "md" ? (
         <>
           <span className="sm:hidden">{accessLabelShort}</span>
           <span className="max-sm:hidden">{accessLabel}</span>

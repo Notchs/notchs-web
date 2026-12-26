@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { routes } from "@/config/routes";
-import { ButtonLink } from "@/shared/components/dashboard/button";
+import { ButtonLink } from "@/shared/components/ui/button";
 import { Card, InkCard, PanelTitle } from "@/shared/components/dashboard/card";
 import { SegmentedTabs } from "@/shared/components/dashboard/controls";
 import { EmptyState } from "@/shared/components/dashboard/states";

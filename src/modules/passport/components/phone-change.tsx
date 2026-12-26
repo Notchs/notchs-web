@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 
+import { Button, ButtonLink } from "@/shared/components/ui/button";
+
 import { profileContent as copy } from "../content";
 import { errorMessage, startPhoneChange, type PhoneChange } from "../lib/api";
 import { minutesSeconds, phoneNumber } from "../lib/format";
 import { useMe } from "./me-context";
-import { PillButton, Section } from "./ui";
+import { Section } from "./ui";
 
 /** Ticks once a second until `until`, for the countdown. */
 function useTimeLeft(until: string | null) {
@@ -72,13 +74,13 @@ export function PhoneCard() {
               {copy.phoneExpired}
             </p>
           )}
-          <PillButton onClick={start} disabled={busy} className="self-start">
+          <Button onClick={start} disabled={busy} className="self-start">
             {busy
               ? copy.phoneStarting
               : expired
                 ? copy.phoneAgain
                 : copy.phoneStart}
-          </PillButton>
+          </Button>
         </>
       ) : (
         <div className="flex flex-col gap-3 rounded-2xl bg-block p-4">
@@ -88,17 +90,18 @@ export function PhoneCard() {
             <code className="rounded-xl bg-card px-3 py-2 font-mono text-lg font-semibold">
               {change.message}
             </code>
-            <PillButton onClick={copyMessage}>{copy.phoneCopy}</PillButton>
+            <Button onClick={copyMessage}>{copy.phoneCopy}</Button>
           </div>
           {change.whatsapp_link ? (
-            <a
+            <ButtonLink
+              variant="dark"
               href={change.whatsapp_link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center self-start rounded-full bg-foreground px-6 font-semibold text-background"
+              className="self-start"
             >
               {copy.phoneOpen}
-            </a>
+            </ButtonLink>
           ) : (
             <p className="text-sm text-muted">{copy.phoneNoLink}</p>
           )}
@@ -106,12 +109,12 @@ export function PhoneCard() {
             {copy.phoneTimeLeft(minutesSeconds(left))}
           </p>
           <p className="text-sm text-muted">{copy.phoneAfter}</p>
-          <PillButton
+          <Button
             onClick={() => window.location.reload()}
             className="self-start"
           >
             {copy.phoneRefresh}
-          </PillButton>
+          </Button>
         </div>
       )}
 

@@ -18,7 +18,7 @@ import { ChartLegend, chartColors } from "../charts/chart-frame";
 import { Columns } from "../charts/columns";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Card,
   Grid,

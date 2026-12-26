@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Modal } from "@/shared/components/dashboard/modal";
 
 import { dashboardContent } from "../../content";

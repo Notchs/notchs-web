@@ -3,12 +3,13 @@
 import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
+import { Button } from "@/shared/components/ui/button";
+
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type Application, type Option } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { AdminPageHeader } from "./admin-page-header";
 import {
-  AdminButton,
   LoadState,
   Pager,
   Panel,
@@ -219,12 +220,22 @@ function ApplicationCard({
             options={[{ value: "", label: copy.noArea }, ...areas]}
             onChange={setArea}
           />
-          <AdminButton tone="dark" disabled={action.busy} onClick={approve}>
+          <Button
+            size="sm"
+            variant="dark"
+            disabled={action.busy}
+            onClick={approve}
+          >
             {copy.approve}
-          </AdminButton>
-          <AdminButton tone="danger" disabled={action.busy} onClick={reject}>
+          </Button>
+          <Button
+            size="sm"
+            variant="danger"
+            disabled={action.busy}
+            onClick={reject}
+          >
             {copy.reject}
-          </AdminButton>
+          </Button>
         </div>
       )}
       {action.message && (

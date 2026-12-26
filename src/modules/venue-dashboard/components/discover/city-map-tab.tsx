@@ -7,7 +7,7 @@ import { cn } from "@/shared/lib/cn";
 
 import { content } from "../../content";
 import type { CityVenue, DiscoverResponse, VenueCategory } from "../../types";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/dashboard/card";
 import {
   Chip,

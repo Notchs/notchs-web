@@ -33,7 +33,7 @@ import { PhoneCard } from "./phone-change";
 import { PhotoEditor } from "./photo-editor";
 import { LoadError, Loading } from "./states";
 import { TotalsGrid } from "./totals-grid";
-import { fieldClass, PillButton, Section, Switch } from "./ui";
+import { fieldClass, Section, Switch } from "./ui";
 import { VisibilitySwitch } from "./visibility-switch";
 
 /** Mock mode only: example badges, until the API has them. */
@@ -220,7 +220,7 @@ function EditProfileForm() {
           />
         </label>
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" disabled={saving} className="w-auto" size="sm">
+          <Button type="submit" variant="primary" disabled={saving}>
             {saving ? <BusyLabel>{copy.saving}</BusyLabel> : copy.save}
           </Button>
           <p role="status" className="text-sm text-muted">
@@ -311,13 +311,13 @@ function ProfileBody({
         <EditProfileForm />
         <InviteCard />
         <VisibilitySwitch />
-        <PillButton onClick={onLeave} disabled={leaving}>
+        <Button onClick={onLeave} disabled={leaving}>
           {leaving ? (
             <BusyLabel>{shellContent.loggingOut}</BusyLabel>
           ) : (
             shellContent.logOut
           )}
-        </PillButton>
+        </Button>
         <DeleteAccountCard />
       </div>
     </div>

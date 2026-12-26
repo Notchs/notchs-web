@@ -20,7 +20,7 @@ import type {
 } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Card,
   InkCard,

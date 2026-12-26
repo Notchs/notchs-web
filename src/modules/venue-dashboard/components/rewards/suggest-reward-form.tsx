@@ -7,7 +7,7 @@ import { useAction } from "../../hooks/use-action";
 import { digitsToNumber } from "../../lib/format";
 import { venueData } from "../../services/venue-data.service";
 import type { Reward } from "../../types";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/dashboard/card";
 import {
   SelectField,

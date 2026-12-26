@@ -179,7 +179,12 @@ export function AboutPage() {
               title={venuesContent.title}
               description={venuesContent.body}
             />
-            <ButtonLink href={routes.venues} className="w-full sm:w-auto">
+            <ButtonLink
+              variant="primary"
+              size="lg"
+              href={routes.venues}
+              className="w-full sm:w-auto"
+            >
               {venuesContent.cta}
               <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
             </ButtonLink>

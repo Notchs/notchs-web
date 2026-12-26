@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { routes } from "@/config/routes";
 import { Badge, Meter } from "@/shared/components/dashboard/badges";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button, ButtonLink } from "@/shared/components/ui/button";
 import { Card, SectionHead } from "@/shared/components/dashboard/card";
 import { Chip, SegmentedTabs } from "@/shared/components/dashboard/controls";
 import { DashLink } from "@/shared/components/dashboard/link";

@@ -15,7 +15,13 @@ export function WhatsAppLoginButton() {
   }
 
   return (
-    <ButtonLink href={whatsappLoginUrl} target="_blank" rel="noopener">
+    <ButtonLink
+      variant="primary"
+      size="lg"
+      href={whatsappLoginUrl}
+      target="_blank"
+      rel="noopener"
+    >
       {loginLabel}
       <ArrowRightIcon className="size-4.5 transition-transform duration-150 group-hover:translate-x-0.5" />
     </ButtonLink>

@@ -11,7 +11,7 @@ import { useNotchCard } from "../../hooks/use-venue-data";
 import { formatNumber } from "../../lib/format";
 import type { NotchCard, NotchCardResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button, ButtonLink } from "@/shared/components/ui/button";
 import { Card, Overline, PanelTitle } from "@/shared/components/dashboard/card";
 import {
   CheckboxField,

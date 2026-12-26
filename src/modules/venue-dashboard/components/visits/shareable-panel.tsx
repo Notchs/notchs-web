@@ -11,7 +11,7 @@ import {
   openWhatsApp,
   shareElementPng,
 } from "../../lib/browser-actions";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 
 const copy = content.visits.card;
 /** Instagram's width for posts and stories; the height follows the card. */

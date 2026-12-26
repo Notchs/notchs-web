@@ -5,13 +5,13 @@ import Link from "next/link";
 
 import { adminVenueRoute } from "@/config/routes";
 import { cn } from "@/shared/lib/cn";
+import { Button } from "@/shared/components/ui/button";
 
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminVenue, type VenueLocation } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { AdminPageHeader } from "./admin-page-header";
 import {
-  AdminButton,
   LoadState,
   Pager,
   Pill,
@@ -164,7 +164,8 @@ export function AdminVenues() {
                 <Td>
                   {canChange && (
                     <span className="flex flex-wrap gap-2">
-                      <AdminButton
+                      <Button
+                        size="sm"
                         onClick={() => {
                           setSaved(null);
                           setLocating(venue);
@@ -173,32 +174,35 @@ export function AdminVenues() {
                         {venue.latitude === null
                           ? copy.setLocation
                           : copy.changeLocation}
-                      </AdminButton>
+                      </Button>
                       {(venue.status === "counter_live" ||
                         venue.status === "signed") && (
-                        <AdminButton
+                        <Button
+                          size="sm"
                           disabled={action.busy}
                           onClick={() => change(venue, "paused")}
                         >
                           {copy.pause}
-                        </AdminButton>
+                        </Button>
                       )}
                       {venue.status === "paused" && (
-                        <AdminButton
+                        <Button
+                          size="sm"
                           disabled={action.busy}
                           onClick={() => change(venue, "counter_live")}
                         >
                           {copy.resume}
-                        </AdminButton>
+                        </Button>
                       )}
                       {venue.status !== "closed" && (
-                        <AdminButton
-                          tone="danger"
+                        <Button
+                          size="sm"
+                          variant="danger"
                           disabled={action.busy}
                           onClick={() => change(venue, "closed")}
                         >
                           {copy.close}
-                        </AdminButton>
+                        </Button>
                       )}
                     </span>
                   )}

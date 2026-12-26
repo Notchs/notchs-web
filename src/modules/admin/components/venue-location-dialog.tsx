@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { Modal } from "@/shared/components/dashboard/modal";
+import { Button } from "@/shared/components/ui/button";
 
 import { adminContent } from "../content";
 import { adminApi, type AdminVenue, type VenueLocation } from "../lib/api";
@@ -25,7 +26,6 @@ import {
   type LocationErrors,
   type LocationField,
 } from "../lib/venue-location";
-import { AdminButton } from "./admin-ui";
 
 const copy = adminContent.venues.location;
 const FORM_ID = "venue-location-form";
@@ -137,18 +137,19 @@ export function VenueLocationDialog({
       onClose={onClose}
       actions={
         <>
-          <AdminButton disabled={sending} onClick={onClose}>
+          <Button size="sm" disabled={sending} onClick={onClose}>
             {copy.cancel}
-          </AdminButton>
-          <AdminButton
+          </Button>
+          <Button
+            size="sm"
             type="submit"
             form={FORM_ID}
-            tone="dark"
+            variant="dark"
             disabled={sending}
             aria-disabled={sending}
           >
             {sending ? copy.saving : copy.save}
-          </AdminButton>
+          </Button>
         </>
       }
     >

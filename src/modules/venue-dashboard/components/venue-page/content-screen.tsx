@@ -20,7 +20,7 @@ import {
 } from "../../lib/venue-profile";
 import type { VenueProfile, VenueProfileResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Card, Grid, SectionHead } from "@/shared/components/dashboard/card";
 import {
   Chip,

@@ -48,7 +48,12 @@ export function LoggedInPanel({
       title={venueName ? `${copy.loginTitle}, ${venueName}` : copy.loginTitle}
       body={who ? copy.loginBody(who) : undefined}
     >
-      <ButtonLink href={routes.mainSite} className="w-full">
+      <ButtonLink
+        variant="primary"
+        size="lg"
+        href={routes.mainSite}
+        className="w-full"
+      >
         {copy.home}
       </ButtonLink>
       <button

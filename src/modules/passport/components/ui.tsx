@@ -3,6 +3,7 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
+import { Button } from "@/shared/components/ui/button";
 
 /** Text inputs, selects and date fields in the passport. */
 export const fieldClass =
@@ -37,32 +38,6 @@ export function Section({
       )}
       {children}
     </section>
-  );
-}
-
-const pillVariants = {
-  outline: "border-[1.5px] border-foreground",
-  solid: "bg-foreground text-background",
-  quiet: "px-3 text-muted underline underline-offset-[3px]",
-} as const;
-
-/** The passport's round button: outlined, solid or a quiet text button. */
-export function PillButton({
-  variant = "outline",
-  className,
-  type = "button",
-  ...props
-}: ComponentProps<"button"> & { variant?: keyof typeof pillVariants }) {
-  return (
-    <button
-      type={type}
-      className={cn(
-        "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 font-semibold disabled:cursor-default disabled:opacity-60",
-        pillVariants[variant],
-        className,
-      )}
-      {...props}
-    />
   );
 }
 
@@ -117,12 +92,12 @@ export function ConfirmRow({
       className="flex flex-wrap items-center gap-3"
     >
       <p className="font-semibold">{question}</p>
-      <PillButton variant="solid" onClick={onConfirm} disabled={busy}>
+      <Button variant="dark" onClick={onConfirm} disabled={busy}>
         {confirm}
-      </PillButton>
-      <PillButton onClick={onCancel} disabled={busy}>
+      </Button>
+      <Button onClick={onCancel} disabled={busy}>
         {cancel}
-      </PillButton>
+      </Button>
     </div>
   );
 }

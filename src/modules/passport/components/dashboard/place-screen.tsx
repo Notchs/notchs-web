@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 
 import { routes } from "@/config/routes";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { ButtonLink } from "@/shared/components/dashboard/button";
+import { ButtonLink } from "@/shared/components/ui/button";
 import {
   Card,
   InkCard,

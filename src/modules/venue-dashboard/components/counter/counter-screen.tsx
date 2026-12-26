@@ -19,7 +19,7 @@ import { venueData } from "../../services/venue-data.service";
 import type { CounterResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge, KeyValues } from "@/shared/components/dashboard/badges";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Card,
   Overline,

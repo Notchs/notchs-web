@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { Badge, Meter } from "@/shared/components/dashboard/badges";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Card, Overline } from "@/shared/components/dashboard/card";
 import { SegmentedTabs } from "@/shared/components/dashboard/controls";
 import { DashLink } from "@/shared/components/dashboard/link";

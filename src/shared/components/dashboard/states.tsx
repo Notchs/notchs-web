@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 
 import { dashboardCopy } from "./copy";
-import { Button } from "./button";
+import { Button } from "@/shared/components/ui/button";
 import { PanelTitle } from "./card";
 import { Icon, type IconName } from "./icon";
 

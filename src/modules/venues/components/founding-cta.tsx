@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { ArrowRightIcon } from "@/shared/components/icons";
+import { ButtonLink } from "@/shared/components/ui/button";
 
 import { applyHref, closingContent } from "../content";
 
@@ -19,13 +18,10 @@ export function FoundingCta() {
           {closingContent.body}
         </p>
       </div>
-      <Link
-        href={applyHref}
-        className="group inline-flex min-h-12 flex-none items-center justify-center gap-2 rounded-full bg-volt px-6 font-semibold text-ink transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none"
-      >
+      <ButtonLink variant="volt" size="lg" href={applyHref}>
         {closingContent.cta}
         <ArrowRightIcon className="size-4.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-      </Link>
+      </ButtonLink>
     </div>
   );
 }

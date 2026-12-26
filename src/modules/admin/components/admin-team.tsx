@@ -2,19 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 
+import { Button } from "@/shared/components/ui/button";
+
 import { adminContent } from "../content";
 import { adminApi, type AdminAccount, type AdminRole } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { useAdmin } from "./admin-gate";
-import {
-  AdminButton,
-  LoadState,
-  Panel,
-  Pill,
-  Table,
-  Td,
-  formatDateTime,
-} from "./admin-ui";
+import { LoadState, Panel, Pill, Table, Td, formatDateTime } from "./admin-ui";
 import { SystemPage } from "./system-page";
 import { useAdminAction } from "./use-admin-action";
 
@@ -124,14 +118,15 @@ function AddAdmin({
             </select>
           </label>
         </div>
-        <AdminButton
+        <Button
+          size="sm"
           type="submit"
-          tone="dark"
+          variant="dark"
           disabled={action.busy}
           className="justify-self-start"
         >
           {copy.add}
-        </AdminButton>
+        </Button>
         {(action.message ?? notice) && (
           <p role="alert" className="text-sm font-semibold">
             {action.message ?? notice}
@@ -219,17 +214,18 @@ function AccountRow({
       <Td>
         {!isMe && (
           <div className="flex flex-wrap gap-2">
-            <AdminButton
-              tone={account.is_active ? "danger" : "plain"}
+            <Button
+              size="sm"
+              variant={account.is_active ? "danger" : "ghost"}
               disabled={action.busy}
               onClick={toggle}
             >
               {account.is_active ? copy.turnOff : copy.turnOn}
-            </AdminButton>
+            </Button>
             {account.is_active && (
-              <AdminButton disabled={action.busy} onClick={sendLink}>
+              <Button size="sm" disabled={action.busy} onClick={sendLink}>
                 {copy.sendLink}
-              </AdminButton>
+              </Button>
             )}
           </div>
         )}

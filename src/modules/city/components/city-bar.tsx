@@ -108,22 +108,21 @@ export function CityBar({
       <div className="flex gap-2 max-sm:w-full">
         {canLocate && (
           <Button
-            size="md"
-            className="max-sm:flex-1 [&_button]:max-sm:px-2"
+            variant="primary"
+            className="max-sm:flex-1 max-sm:px-2"
             disabled={locating}
             onClick={findMyCity}
           >
             {locating ? <BusyLabel>{copy.locating}</BusyLabel> : copy.locate}
           </Button>
         )}
-        <button
+        <Button
           ref={chooseRef}
-          type="button"
           aria-haspopup="dialog"
           aria-expanded={list !== null}
           aria-label={chosen ? copy.change(city.name) : undefined}
           onClick={() => setList(list ? null : "choose")}
-          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-foreground/25 px-4 text-[.9375rem] font-semibold transition-colors duration-150 hover:border-foreground max-sm:flex-1 max-sm:px-2"
+          className="gap-1.5 max-sm:flex-1 max-sm:px-2"
         >
           {chosen ? city.name : copy.choose}
           <ChevronDownIcon
@@ -132,7 +131,7 @@ export function CityBar({
               list && "rotate-180",
             )}
           />
-        </button>
+        </Button>
       </div>
 
       {list && (
@@ -151,7 +150,7 @@ export function CityBar({
               <p className="font-semibold">{note.title}</p>
               <p className="text-sm text-muted">{note.body}</p>
               {list === "failed" && (
-                <Button size="md" className="mt-2" onClick={findMyCity}>
+                <Button variant="primary" className="mt-2" onClick={findMyCity}>
                   {copy.retry}
                 </Button>
               )}

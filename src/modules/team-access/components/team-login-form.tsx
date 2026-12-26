@@ -80,7 +80,12 @@ export function TeamLoginForm() {
       <p role="alert" className="min-h-5 text-sm text-unnotched">
         {error}
       </p>
-      <Button type="submit" disabled={!hydrated || sending}>
+      <Button
+        variant="primary"
+        size="lg"
+        type="submit"
+        disabled={!hydrated || sending}
+      >
         {sending ? <BusyLabel>{content.submitting}</BusyLabel> : content.submit}
       </Button>
     </form>

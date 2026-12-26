@@ -3,12 +3,13 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 
 import { ApiError, userMessage } from "@/shared/lib/api-client";
+import { Button } from "@/shared/components/ui/button";
 
 import { profileContent } from "../content";
 import { errorCode, isLoggedOut, removePhoto, uploadPhoto } from "../lib/api";
 import { Avatar } from "./avatar";
 import { useMe } from "./me-context";
-import { ConfirmRow, PillButton } from "./ui";
+import { ConfirmRow } from "./ui";
 
 const copy = profileContent.photo;
 
@@ -150,34 +151,30 @@ export function PhotoEditor({ onExpired }: { onExpired: () => void }) {
         <div className="flex flex-col gap-2">
           {preview ? (
             <div className="flex flex-wrap gap-2">
-              <PillButton
-                variant="solid"
-                onClick={upload}
-                disabled={busy !== null}
-              >
+              <Button variant="dark" onClick={upload} disabled={busy !== null}>
                 {busy === "upload"
                   ? copy.uploading
                   : problem?.retry
                     ? copy.retry
                     : copy.use}
-              </PillButton>
-              <PillButton onClick={cancel} disabled={busy !== null}>
+              </Button>
+              <Button onClick={cancel} disabled={busy !== null}>
                 {copy.cancel}
-              </PillButton>
+              </Button>
             </div>
           ) : (
             !asking && (
               <div className="flex flex-wrap gap-2">
-                <PillButton
+                <Button
                   onClick={() => inputRef.current?.click()}
                   aria-describedby={hintId}
                   disabled={busy !== null}
                 >
                   {me.photo_url ? copy.change : copy.add}
-                </PillButton>
+                </Button>
                 {me.photo_url && (
-                  <PillButton
-                    variant="quiet"
+                  <Button
+                    variant="text"
                     onClick={() => {
                       setProblem(null);
                       setAsking(true);
@@ -185,7 +182,7 @@ export function PhotoEditor({ onExpired }: { onExpired: () => void }) {
                     disabled={busy !== null}
                   >
                     {copy.remove}
-                  </PillButton>
+                  </Button>
                 )}
               </div>
             )

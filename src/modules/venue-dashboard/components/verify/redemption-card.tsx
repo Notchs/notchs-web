@@ -6,7 +6,7 @@ import { content } from "../../content";
 import { useCountdown } from "../../hooks/use-countdown";
 import type { Redemption, RejectReason } from "../../types";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import { Card, Overline } from "@/shared/components/dashboard/card";
 import { Chip } from "@/shared/components/dashboard/controls";
 import { Icon } from "@/shared/components/dashboard/icon";

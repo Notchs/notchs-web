@@ -15,7 +15,7 @@ import { openDays, openingTimes } from "../../lib/venue-profile";
 import type { PublicStats, VenueProfile } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Card,
   SectionHead,
