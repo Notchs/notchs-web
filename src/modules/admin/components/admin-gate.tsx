@@ -1,19 +1,19 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   createContext,
   useContext,
   useEffect,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
 
 import { adminRoutes } from "@/config/routes";
-import { ToastProvider, useToast } from "@/shared/components/dashboard/toast";
+import { ToastProvider } from "@/shared/components/dashboard/toast";
 import { NotchLoader } from "@/shared/components/ui/notch-loader";
 import { ApiError } from "@/shared/lib/api-client";
+import { useRoleWatch } from "@/shared/lib/use-role-watch";
 import { useSessionEnd } from "@/shared/lib/use-session-end";
 
 import { adminContent } from "../content";
@@ -87,29 +87,8 @@ export function AdminGate({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * Asks who the person is again on each new page, and when their role doesn't
- * allow a call. It says that last one too: the button may be gone by then.
- *
- * Its own component, drawn only once someone is logged in: the address isn't
- * known while Next.js prepares the pages (usePathname would stop the build).
- */
+/** Its own component, drawn only once someone is logged in: see useRoleWatch. */
 function RoleWatch({ askAgain }: { askAgain: () => void }) {
-  const toast = useToast();
-  const pathname = usePathname();
-  const askedOn = useRef(pathname);
-  useEffect(() => {
-    if (askedOn.current === pathname) return;
-    askedOn.current = pathname;
-    askAgain();
-  }, [pathname, askAgain]);
-  useEffect(
-    () =>
-      onRefused(() => {
-        toast(adminContent.denied, "alert");
-        askAgain();
-      }),
-    [toast, askAgain],
-  );
+  useRoleWatch({ onRefused, askAgain, refusedWords: adminContent.denied });
   return null;
 }

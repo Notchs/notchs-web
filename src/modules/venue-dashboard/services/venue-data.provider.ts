@@ -68,7 +68,8 @@ export type VenueDataProvider = {
   getComplaints(): Promise<ComplaintsResponse>;
   submitComplaint(input: ComplaintInput): Promise<void>;
 
-  getCounter(): Promise<CounterResponse>;
+  /** `withNumbers`: the login can see insights, where its numbers are. */
+  getCounter(withNumbers: boolean): Promise<CounterResponse>;
   renameCounter(name: string): Promise<void>;
   /** A fresh 10-minute pairing link; opening it on a phone pairs it. */
   pairCounter(): Promise<PairingLink>;

@@ -9,6 +9,7 @@ import { SessionProvider } from "../../hooks/use-session";
 import { ToastProvider } from "@/shared/components/dashboard/toast";
 import { VenueDraftProvider } from "../../hooks/use-venue-draft";
 import { VenueLinkGuard } from "../ui/guarded-link";
+import { PageAccess } from "./page-access";
 import { VenueSidebar } from "./venue-sidebar";
 import { VenueTabBar } from "./venue-tab-bar";
 
@@ -22,7 +23,7 @@ export function VenueShell({ children }: { children: ReactNode }) {
             <VenueDraftProvider>
               <VenueLinkGuard>
                 <VenueSidebar />
-                {children}
+                <PageAccess>{children}</PageAccess>
                 <VenueTabBar />
               </VenueLinkGuard>
             </VenueDraftProvider>

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { routes } from "@/config/routes";
 import { Button } from "@/shared/components/ui/button";
@@ -238,10 +238,8 @@ function EditProfileForm() {
  */
 export function ProfileScreen() {
   const { me: current, setMe, isPhotoFresh } = useMe();
-  // A picture that stops loading gets one fresh link per visit.
-  const refreshed = useRef(false);
   const fresh = useLoad(() => {
-    if (!refreshed.current && isPhotoFresh()) return Promise.resolve(current);
+    if (isPhotoFresh()) return Promise.resolve(current);
     return getMe().then((me) => {
       setMe(me);
       return me;
@@ -249,10 +247,22 @@ export function ProfileScreen() {
   }, "profile");
   const [leaving, setLeaving] = useState(false);
 
-  function photoExpired() {
+  const latest = useRef(current);
+  useEffect(() => {
+    latest.current = current;
+  }, [current]);
+
+  // A picture that stops loading gets one fresh link per visit. If that fails
+  // too, the initials stay and the rest of the page is left alone.
+  const refreshed = useRef(false);
+  async function photoExpired() {
     if (refreshed.current) return;
     refreshed.current = true;
-    fresh.reload();
+    const broken = latest.current.photo_url;
+    const me = await getMe().catch(() => null);
+    // Changed or removed meanwhile: that answer is newer than this one.
+    if (!me || latest.current.photo_url !== broken) return;
+    setMe({ ...latest.current, photo_url: me.photo_url });
   }
 
   async function leave() {

@@ -17,9 +17,11 @@ import { Button } from "@/shared/components/dashboard/button";
 import { Modal } from "@/shared/components/dashboard/modal";
 import { content } from "../content";
 import { profileErrors, type ProfileField } from "../lib/venue-profile";
+import { isRefused } from "../services/api.provider";
 import { venueData } from "../services/venue-data.service";
 import type { PublicStats, VenueProfile, VenueProfileResponse } from "../types";
 import { useToast } from "@/shared/components/dashboard/toast";
+import { useCan } from "./use-can";
 import { useVenueQuery } from "./use-venue-query";
 
 const EDITOR_PATHS: readonly string[] = [
@@ -61,7 +63,10 @@ export function VenueDraftProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [isOpened, setIsOpened] = useState(false);
   const open = useCallback(() => setIsOpened(true), []);
-  const query = useVenueQuery(isOpened ? venueData.getVenueProfile : null);
+  const canView = useCan()("profile", "view");
+  const query = useVenueQuery(
+    isOpened && canView ? venueData.getVenueProfile : null,
+  );
   const [savedOverride, setSavedOverride] = useState<VenueProfile | null>(null);
   const [draft, setDraft] = useState<VenueProfile | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -98,8 +103,8 @@ export function VenueDraftProvider({ children }: { children: ReactNode }) {
           : content.venuePage.toastPublished,
       );
       return true;
-    } catch {
-      toast(content.common.actionFailed);
+    } catch (error) {
+      if (!isRefused(error)) toast(content.common.actionFailed);
       return false;
     } finally {
       setIsPublishing(false);

@@ -44,6 +44,7 @@ export type ApiVenueMe = {
   venue: { name: string; venue_code: string; status: string };
   /** Reward codes waiting at the counter right now. */
   waiting_codes?: number | null;
+  permissions?: string[] | null;
 };
 
 type ApiDay = { day: string; visits: number; new_guests: number };
@@ -142,6 +143,7 @@ export function toSession(me: ApiVenueMe): SessionResponse {
       firstName,
     },
     waitingCodes: me.waiting_codes ?? 0,
+    permissions: me.permissions ?? undefined,
     notifications: [],
     ranges: dateRanges,
   };
@@ -383,29 +385,25 @@ export const toPairingLink = (api: {
 /** The counter page: the phone (none until one pairs) and what Notchs can
  * see of the setup. `overview` gives the latest visit and today's count; null
  * without a paired phone, when the page shows only how to pair one. */
+/** `overview` is null without a phone, or when the login can't see insights. */
 export function toCounter(
   counter: ApiCounter | null,
   overview: ApiOverview | null,
 ): CounterResponse {
   const paired = counter?.paired ?? false;
   const lastSeen = counter?.last_seen_at ?? "";
-  const today = overview?.activity.daily_visits.at(-1)?.visits ?? 0;
+  const now = overview ? Date.parse(overview.calculated_at) : Date.now();
   return {
     device: {
       name: counter?.counter_name ?? "Counter 1",
       status: !paired ? "none" : counter?.online ? "online" : "offline",
       lastHeartbeat: lastSeen,
-      minutesSinceHeartbeat:
-        lastSeen && overview
-          ? Math.max(
-              0,
-              Math.round(
-                (Date.parse(overview.calculated_at) - Date.parse(lastSeen)) /
-                  60_000,
-              ),
-            )
-          : 0,
-      lastVerifiedVisit: overview?.counter.last_verified_visit_at ?? "",
+      minutesSinceHeartbeat: lastSeen
+        ? Math.max(0, Math.round((now - Date.parse(lastSeen)) / 60_000))
+        : 0,
+      lastVerifiedVisit: overview
+        ? (overview.counter.last_verified_visit_at ?? "")
+        : null,
       batteryPercent: null,
       charging: false,
       pairedOn: counter?.paired_at
@@ -417,15 +415,21 @@ export function toCounter(
           })
         : "—",
       browser: "—",
-      verifiedToday: today,
+      verifiedToday: overview
+        ? (overview.activity.daily_visits.at(-1)?.visits ?? 0)
+        : null,
     },
     // Only the steps Notchs can see; signs and tents aren't tracked yet.
     checklist: [
       { key: "paired", done: paired },
-      {
-        key: "liveTest",
-        done: (overview?.first_days.verified_visits ?? 0) > 0,
-      },
+      ...(overview
+        ? [
+            {
+              key: "liveTest" as const,
+              done: overview.first_days.verified_visits > 0,
+            },
+          ]
+        : []),
     ],
     exampleCodes: ["000000"],
     rotationSeconds: counter?.code_changes_every_seconds ?? 30,

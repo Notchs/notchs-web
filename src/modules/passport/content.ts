@@ -501,8 +501,10 @@ export const profileContent = {
     removing: "Removing…",
     hint: "JPG, PNG or WebP, up to 5 MB. It shows as a circle.",
     wrongType: "Choose a JPG, PNG or WebP picture.",
-    tooBig: "That picture is over 5 MB. Choose a smaller one.",
+    tooBig: "Upload a picture of up to 5 MB.",
     failed: "Couldn’t save your photo. Try again.",
+    removeFailed: "Couldn’t remove your photo. Try again.",
+    retry: "Try again",
   },
   phoneLabel: "WhatsApp number",
   phoneNote:

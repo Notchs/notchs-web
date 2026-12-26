@@ -20,7 +20,7 @@ import {
 } from "../../lib/venue-profile";
 import type { VenueProfile, VenueProfileResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/dashboard/button";
 import { Card, Grid, SectionHead } from "@/shared/components/dashboard/card";
 import {
   Chip,
@@ -35,6 +35,7 @@ import {
   ErrorState,
   PageSkeleton,
 } from "@/shared/components/dashboard/states";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.venuePage.form;
 type Errors = Partial<Record<ProfileField, string>>;
@@ -48,9 +49,9 @@ export function ContentScreen() {
       scenarioPage="venue-page"
       actions={
         <span className="max-sm:hidden">
-          <ButtonLink size="sm" icon="eye" href={venueRoutes.profile}>
+          <SectionLink size="sm" icon="eye" href={venueRoutes.profile}>
             {copy.viewPublic}
-          </ButtonLink>
+          </SectionLink>
         </span>
       }
     >

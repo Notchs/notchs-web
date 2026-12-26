@@ -1,4 +1,5 @@
 import { ApiError } from "@/shared/lib/api-client";
+import { watchRefusals } from "@/shared/lib/refusals";
 import { sessionRequest } from "@/shared/lib/session";
 import type { ApiSuccess } from "@/shared/types/api";
 import type { ApiVenueProfile } from "@/shared/types/venue-profile";
@@ -54,7 +55,12 @@ let areaOptions: { id: string; name: string }[] = [];
  * falls back to example data.
  */
 // Renews the owner's login when a call needs it (src/shared/lib/session.ts).
-const request = sessionRequest("venue");
+const watched = watchRefusals(sessionRequest("venue"), [
+  "venue.permission_denied",
+]);
+const { request } = watched;
+/** The Notchs team can change what a login may do while a page is open. */
+export const { isRefused, onRefused } = watched;
 
 async function get<T>(path: string, query?: Record<string, string>) {
   const response = await request<ApiSuccess<T>>(path, { query });
@@ -119,7 +125,7 @@ export const apiProvider: VenueDataProvider = {
   getComplaints: exampleOr("getComplaints", "Complaints"),
   submitComplaint: exampleOr("submitComplaint", "Complaints"),
 
-  getCounter: async () => {
+  getCounter: async (withNumbers) => {
     const counter = await get<ApiCounter>("/venue/counter").catch(
       (error: unknown) => {
         // No counter until the first pairing link is made.
@@ -128,9 +134,10 @@ export const apiProvider: VenueDataProvider = {
       },
     );
     // Without a phone the page shows only how to pair one: no numbers needed.
-    const overview = counter?.paired
-      ? await get<ApiOverview>("/venue/insights/overview", { range: "7d" })
-      : null;
+    const overview =
+      counter?.paired && withNumbers
+        ? await get<ApiOverview>("/venue/insights/overview", { range: "7d" })
+        : null;
     return toCounter(counter, overview);
   },
   renameCounter: (name) =>
