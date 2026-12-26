@@ -47,7 +47,10 @@ function savesData() {
   return connection?.saveData === true;
 }
 
-/** A stop's card: its rank pill (cafés), name and area, then the CTA. */
+/**
+ * A stop's card: its rank pill (cafés), name and area, then the CTA. A
+ * temporarily closed place says so instead of the pill and the CTA.
+ */
 function StopCard({ stop }: { stop: MapStop }) {
   const { openAccess } = useLanding();
   const { card } = stop;
@@ -55,6 +58,11 @@ function StopCard({ stop }: { stop: MapStop }) {
     // Solid: it is content, and the map must not show through its text.
     <div className="rounded-2xl border border-line bg-background p-1.5 text-foreground shadow-xl">
       <div className="p-2.5 pt-3">
+        {!stop.isOpen && (
+          <span className="mb-2 inline-block rounded-full border border-line px-2.5 py-1 text-xs font-semibold">
+            {mapContent.closed}
+          </span>
+        )}
         {card.badge && (
           <span className="mb-2 inline-block rounded-full bg-volt px-2.5 py-1 font-mono text-xs font-semibold text-ink">
             {card.badge}
@@ -65,10 +73,16 @@ function StopCard({ stop }: { stop: MapStop }) {
         </p>
         <p className="mt-1 text-[.9375rem] text-muted">{card.subtitle}</p>
         {card.note && <p className="mt-1 text-sm text-muted">{card.note}</p>}
-        <Button size="sm" className="mt-3 w-full" onClick={openAccess}>
-          {mapContent.cta}
-          <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-        </Button>
+        {stop.isOpen ? (
+          <Button size="sm" className="mt-3 w-full" onClick={openAccess}>
+            {mapContent.cta}
+            <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+          </Button>
+        ) : (
+          <p className="mt-3 border-t border-line pt-3 text-sm text-muted">
+            {mapContent.closedNote}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -179,7 +193,8 @@ export function PulseMap({
       )}
     >
       {stops.length > 0 && (
-        /* The stops, in the map's order (cafés by rank); a soft highlight sits
+        /* The stops, in the map's order (cafés by rank,
+          temporarily closed places last and greyed out); a soft highlight sits
           on the one shown on the map and slides to the next. On wide screens
           a long list scrolls inside the map's height. */
         <GlassGroup self={false} className="min-w-0">
@@ -211,12 +226,22 @@ export function PulseMap({
                       <PinFace stop={item} />
                     </span>
                     <span className="leading-tight">
-                      <span className="block font-semibold whitespace-nowrap">
+                      <span
+                        className={cn(
+                          "block font-semibold whitespace-nowrap",
+                          !item.isOpen && "text-muted",
+                        )}
+                      >
                         {item.title}
                       </span>
                       <span className="block text-sm whitespace-nowrap text-muted">
                         {item.area}
                       </span>
+                      {!item.isOpen && (
+                        <span className="mt-0.5 block text-sm font-semibold whitespace-nowrap text-muted">
+                          {mapContent.closed}
+                        </span>
+                      )}
                     </span>
                   </button>
                 </GlassShape>
@@ -262,7 +287,7 @@ export function PulseMap({
                   className={cn(
                     "pointer-events-none absolute -translate-1/2",
                     current && "z-10",
-                    stopPinClass(item.isCafe, current),
+                    stopPinClass(item, current),
                   )}
                   style={{ left: `${item.x}%`, top: `${item.y}%` }}
                 >

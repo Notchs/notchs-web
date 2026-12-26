@@ -253,7 +253,10 @@ export function PulseLiveMap({
       {map &&
         groups.map((group) => {
           if (group.members.length > 1) {
-            const hasCafe = group.members.some((m) => m.stop.isCafe);
+            const hasCafe = group.members.some(
+              (m) => m.stop.isCafe && m.stop.isOpen,
+            );
+            const allClosed = group.members.every((m) => !m.stop.isOpen);
             return (
               <MapMarker
                 key={group.key}
@@ -263,7 +266,9 @@ export function PulseLiveMap({
               >
                 <button
                   type="button"
-                  aria-label={mapContent.cluster(group.members.length)}
+                  aria-label={(allClosed
+                    ? mapContent.clusterClosed
+                    : mapContent.cluster)(group.members.length)}
                   onClick={() => {
                     onExplore();
                     map.fitBounds(boundsOf(group.members), {
@@ -272,12 +277,18 @@ export function PulseLiveMap({
                     });
                   }}
                   className={cn(
-                    "grid size-11 cursor-pointer place-items-center rounded-full border-2 border-paper bg-graphite font-mono text-xs font-semibold text-paper hover:bg-ink",
+                    "grid size-11 cursor-pointer place-items-center rounded-full border-2 border-paper font-mono text-xs font-semibold",
+                    allClosed
+                      ? "bg-stone text-ink hover:bg-paper"
+                      : "bg-graphite text-paper hover:bg-ink",
                     // Drawn as a little stack of pins, so a count never
-                    // reads as a rank; Volt behind when a café is inside.
+                    // reads as a rank; Volt behind when an open café is inside,
+                    // grey when every place in it is temporarily closed.
                     hasCafe
                       ? "shadow-[5px_-5px_0_-2px_var(--volt),5px_-5px_0_0_var(--ink)]"
-                      : "shadow-[5px_-5px_0_-2px_var(--graphite),5px_-5px_0_0_var(--paper)]",
+                      : allClosed
+                        ? "shadow-[5px_-5px_0_-2px_var(--stone),5px_-5px_0_0_var(--paper)]"
+                        : "shadow-[5px_-5px_0_-2px_var(--graphite),5px_-5px_0_0_var(--paper)]",
                   )}
                 >
                   {group.members.length}
@@ -301,7 +312,7 @@ export function PulseLiveMap({
                 aria-expanded={current}
                 // Tapping the open stop's pin again closes its card.
                 onClick={() => (current ? onClose() : onChoose(index))}
-                className={stopPinClass(item.isCafe, current)}
+                className={stopPinClass(item, current)}
               >
                 {pinFace(item)}
               </button>
