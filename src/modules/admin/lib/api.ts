@@ -5,6 +5,8 @@ import type { ApiSuccess } from "@/shared/types/api";
 import type { PermissionAction } from "@/shared/types/permissions";
 import type { ApiVenueProfile } from "@/shared/types/venue-profile";
 
+import type { LocationRequest } from "./venue-location";
+
 /** The admin panel's calls (notchs-api `admin_panel`, `venue_applications`, `claims`, admin auth). */
 
 export type Paginated<T> = {
@@ -71,9 +73,20 @@ export type AdminVenue = {
   counter_last_seen_at: string | null;
   total_notchs: number;
   notchs_last_7_days: number;
+  /** Both null until the venue is located; it can't show on the public map then. */
+  latitude: string | null;
+  longitude: string | null;
   /** Scan attempts since midnight 6 days ago, India time. */
   scans_last_7_days: number;
   refused_scans_last_7_days: number;
+};
+
+/** PATCH /admin/venues/{code}/location: where the venue is now. */
+export type VenueLocation = {
+  venue_code: string;
+  latitude: string | null;
+  longitude: string | null;
+  area: string | null;
 };
 
 export type ScanRange = "7d" | "30d";
@@ -397,6 +410,15 @@ export const adminApi = {
   venues: (query: Query) => get<Paginated<AdminVenue>>("/admin/venues", query),
   setVenueStatus: (code: string, status: string) =>
     send(`${venuePath(code)}/status`, "PATCH", { status }),
+  /** The API reads the pin from a Google Maps link itself. */
+  setVenueLocation: async (code: string, location: LocationRequest) => {
+    const response = await request<ApiSuccess<VenueLocation>>(
+      `${venuePath(code)}/location`,
+      { method: "PATCH", body: location },
+    );
+    if (response.data === undefined) throw new Error("No location in reply");
+    return response.data;
+  },
   venue: (code: string) => get<AdminVenueDetail>(venuePath(code)),
   /** Never kept by the browser: it shows who was where. */
   venueScans: (code: string, range: ScanRange) =>
@@ -499,6 +521,8 @@ export const adminApi = {
   ) => send(`/admin/users/${encodeURIComponent(code)}`, "PATCH", change),
   sendAdminLink: (code: string) =>
     send(`/admin/users/${encodeURIComponent(code)}/link`, "POST"),
+  cities: async () =>
+    (await get<{ cities: Option[] }>("/dropdowns", { names: "cities" })).cities,
   /** The Roles editor's rows: every module and what can be allowed in it. */
   permissions: () => get<PermissionModule[]>("/admin/permissions"),
   /** Every role, Admin first. */

@@ -7,13 +7,14 @@ import { adminVenueRoute } from "@/config/routes";
 import { cn } from "@/shared/lib/cn";
 
 import { adminContent, adminSectionByKey } from "../content";
-import { adminApi, type AdminVenue } from "../lib/api";
+import { adminApi, type AdminVenue, type VenueLocation } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
 import { AdminPageHeader } from "./admin-page-header";
 import {
   AdminButton,
   LoadState,
   Pager,
+  Pill,
   SearchBox,
   SelectBox,
   Table,
@@ -23,6 +24,7 @@ import {
 import { HistoryLink } from "./history-link";
 import { useAdminAction } from "./use-admin-action";
 import { useCan } from "./use-can";
+import { MapsLink, VenueLocationDialog } from "./venue-location-dialog";
 import { VenueStatusPill } from "./venue-status-pill";
 
 const copy = adminContent.venues;
@@ -50,6 +52,8 @@ export function AdminVenues() {
   const { data, error, refresh } = useAdminQuery(fetcher);
   const action = useAdminAction();
   const canChange = useCan()("venues", "edit");
+  const [locating, setLocating] = useState<AdminVenue | null>(null);
+  const [saved, setSaved] = useState<VenueLocation | null>(null);
 
   const change = (venue: AdminVenue, next: string) => {
     if (next === "closed" && !window.confirm(copy.confirmClose(venue.name)))
@@ -82,6 +86,17 @@ export function AdminVenues() {
           }}
         />
       </div>
+      {/* Announced when a location is saved. */}
+      <p role="status" className="mb-3 text-sm font-semibold empty:hidden">
+        {saved && (
+          <>
+            {copy.location.saved}{" "}
+            {saved.latitude && saved.longitude && (
+              <MapsLink latitude={saved.latitude} longitude={saved.longitude} />
+            )}
+          </>
+        )}
+      </p>
       {action.message && (
         <p role="alert" className="mb-3 text-sm font-semibold">
           {action.message}
@@ -112,6 +127,11 @@ export function AdminVenues() {
                   <span className="block text-xs text-muted">
                     {venue.area ?? adminContent.emptyValue}
                   </span>
+                  {venue.latitude === null && (
+                    <span className="mt-1 block">
+                      <Pill tone="warn">{copy.noLocation}</Pill>
+                    </span>
+                  )}
                 </Td>
                 <Td>
                   <VenueStatusPill status={venue.status} />
@@ -144,6 +164,16 @@ export function AdminVenues() {
                 <Td>
                   {canChange && (
                     <span className="flex flex-wrap gap-2">
+                      <AdminButton
+                        onClick={() => {
+                          setSaved(null);
+                          setLocating(venue);
+                        }}
+                      >
+                        {venue.latitude === null
+                          ? copy.setLocation
+                          : copy.changeLocation}
+                      </AdminButton>
                       {(venue.status === "counter_live" ||
                         venue.status === "signed") && (
                         <AdminButton
@@ -183,6 +213,18 @@ export function AdminVenues() {
             onPage={setPage}
           />
         </>
+      )}
+      {locating && (
+        <VenueLocationDialog
+          venue={locating}
+          onClose={() => setLocating(null)}
+          onVenueGone={refresh}
+          onSaved={(location) => {
+            setLocating(null);
+            setSaved(location);
+            refresh();
+          }}
+        />
       )}
     </>
   );
