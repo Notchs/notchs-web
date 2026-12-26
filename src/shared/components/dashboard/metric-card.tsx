@@ -14,7 +14,7 @@ const tones = {
   },
   soft: { frame: "bg-block", label: "text-muted", value: "" },
   ink: {
-    frame: "bg-ink text-paper",
+    frame: "bg-panel text-paper",
     label: "text-stone-light",
     value: "text-volt",
   },
@@ -54,7 +54,7 @@ export function MetricCard({
     <>
       <span
         className={cn(
-          "flex items-center gap-1.5 text-[13px] font-semibold",
+          "flex items-center gap-1.5 text-caption font-semibold",
           colors.label,
         )}
       >
@@ -87,7 +87,7 @@ export function MetricCard({
     </>
   );
   const frame = cn(
-    "flex min-w-0 flex-col gap-2 rounded-[10px] px-4 py-3.5 sm:px-[18px] sm:py-4",
+    "flex min-w-0 flex-col gap-2 rounded-card px-4 py-3.5 sm:px-[18px] sm:py-4",
     colors.frame,
   );
   return (
@@ -97,7 +97,7 @@ export function MetricCard({
           href={href}
           className={cn(
             frame,
-            "h-full transition-shadow duration-150 hover:shadow-[inset_0_0_0_1.5px_var(--ink)]",
+            "h-full transition-shadow duration-150 hover:shadow-[inset_0_0_0_1.5px_var(--foreground)]",
           )}
         >
           {body}

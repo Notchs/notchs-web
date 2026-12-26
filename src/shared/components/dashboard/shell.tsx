@@ -116,14 +116,15 @@ export function DashboardSidebar({
               title={item.label}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-11 items-center justify-center gap-3 rounded-[10px] text-sm whitespace-nowrap transition-colors duration-150 hover:bg-ink/5 wide:justify-start wide:px-3",
-                active && "bg-ink font-semibold text-paper hover:bg-ink",
+                "flex min-h-11 items-center justify-center gap-3 rounded-control text-sm whitespace-nowrap transition-colors duration-150 hover:bg-foreground/5 wide:justify-start wide:px-3",
+                active &&
+                  "bg-foreground font-semibold text-background hover:bg-foreground",
               )}
             >
               <Icon
                 name={item.icon}
                 size={18}
-                className={active ? "text-volt" : undefined}
+                className={active ? "text-btn-fg" : undefined}
               />
               <span className={cn("min-w-0 flex-1 truncate", railHidden)}>
                 {item.label}
@@ -133,11 +134,11 @@ export function DashboardSidebar({
                   aria-label={badge.label}
                   title={badge.label}
                   className={cn(
-                    "rounded-md px-[7px] py-[3px] text-[11px] leading-none font-semibold",
+                    "rounded-md px-[7px] py-[3px] text-micro leading-none font-semibold",
                     railHidden,
                     badge.loud || active
                       ? "bg-volt text-ink"
-                      : "bg-block text-ink",
+                      : "bg-block text-foreground",
                   )}
                 >
                   {badge.text}
@@ -188,14 +189,14 @@ export function SidebarAccount({
         title={title}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex min-w-0 flex-1 items-center justify-center gap-2.5 rounded-xl py-2 hover:bg-ink/5 wide:justify-start wide:px-2",
-          active && "shadow-[inset_0_0_0_1.5px_var(--ink)]",
+          "flex min-w-0 flex-1 items-center justify-center gap-2.5 rounded-xl py-2 hover:bg-foreground/5 wide:justify-start wide:px-2",
+          active && "shadow-[inset_0_0_0_1.5px_var(--foreground)]",
         )}
       >
         <span
           className={cn(
-            "grid size-9 flex-none place-items-center bg-ink font-display text-sm text-paper",
-            round ? "rounded-full" : "rounded-[10px]",
+            "grid size-9 flex-none place-items-center bg-foreground font-display text-sm text-background",
+            round ? "rounded-full" : "rounded-control",
           )}
         >
           {initials}
@@ -212,8 +213,9 @@ export function SidebarAccount({
           aria-label={settings.label}
           aria-current={settings.active ? "page" : undefined}
           className={cn(
-            "grid size-11 flex-none place-items-center self-center rounded-[10px] text-muted transition-colors duration-150 hover:bg-ink/5 hover:text-ink",
-            settings.active && "bg-ink text-volt hover:bg-ink hover:text-volt",
+            "grid size-11 flex-none place-items-center self-center rounded-control text-muted transition-colors duration-150 hover:bg-foreground/5 hover:text-foreground",
+            settings.active &&
+              "bg-btn text-btn-fg hover:bg-btn hover:text-btn-fg",
           )}
         >
           <Icon name="settings" size={18} />
@@ -253,8 +255,8 @@ export function DashboardTabBar({
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-18 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-muted focus-visible:outline-2 focus-visible:-outline-offset-4",
-              active && "text-ink",
+              "flex h-18 flex-1 flex-col items-center justify-center gap-1 text-micro font-semibold text-muted focus-visible:outline-2 focus-visible:-outline-offset-4",
+              active && "text-foreground",
             )}
           >
             <span
@@ -263,7 +265,7 @@ export function DashboardTabBar({
                 active &&
                   (tab.href === voltHref
                     ? "bg-volt text-ink"
-                    : "bg-ink text-volt"),
+                    : "bg-btn text-btn-fg"),
               )}
             >
               <Icon name={tab.icon} />
@@ -302,7 +304,7 @@ export function DashboardPage({
           <DashLink
             href={back.href}
             aria-label={back.label}
-            className="-ml-2.5 grid size-11 flex-none place-items-center rounded-[10px] hover:bg-ink/5 sm:hidden"
+            className="-ml-2.5 grid size-11 flex-none place-items-center rounded-control hover:bg-foreground/5 sm:hidden"
           >
             <Icon name="chevL" size={22} />
           </DashLink>

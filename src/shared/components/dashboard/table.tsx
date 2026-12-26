@@ -16,7 +16,7 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
     <table
       className={cn(
-        "w-full min-w-140 border-collapse text-[15px] [&_tbody_tr:last-child_td]:border-b-0",
+        "w-full min-w-140 border-collapse text-ui [&_tbody_tr:last-child_td]:border-b-0",
         className,
       )}
       {...props}
@@ -55,7 +55,7 @@ export function SortableTh({
         onClick={onSort}
         className={cn(
           "inline-flex cursor-pointer items-center gap-1 tracking-[inherit] uppercase",
-          active && "text-ink",
+          active && "text-foreground",
         )}
       >
         {label}
@@ -97,7 +97,7 @@ export function ClickableRow({
         }
       }}
       className={cn(
-        "cursor-pointer hover:[&>td]:bg-ink/5",
+        "cursor-pointer hover:[&>td]:bg-foreground/5",
         selected && "[&>td]:bg-block",
         className,
       )}
@@ -121,7 +121,7 @@ export function Pager({
 }) {
   const { pager } = dashboardCopy;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[13px] text-muted">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-caption text-muted">
       <span>
         {total
           ? pager.range(
