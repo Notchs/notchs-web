@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 
@@ -6,6 +8,7 @@ import { siteConfig } from "@/config/site";
 import { BrandLockup } from "@/shared/components/brand/brand-lockup";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/button";
+import { useHydrated } from "@/shared/lib/use-hydrated";
 
 /** Centres one screen of a flow and replays the rise-in when `screenKey` changes. */
 export function AuthFormPanel({
@@ -115,7 +118,10 @@ type AuthButtonProps = {
 
 /**
  * The form's submit button: Ink with Volt text on the Paper form panel.
- * Disabled while busy, so a second click can't send the form twice.
+ * Disabled while busy, so a second click can't send the form twice, and until
+ * the page's code runs: before that the browser would send the form itself, to
+ * this page's own address with the password in it, and log nobody in. (Enter
+ * does nothing either while a form's submit button is disabled.)
  */
 export function AuthButton({
   busy = false,
@@ -124,10 +130,11 @@ export function AuthButton({
   arrow = false,
   children,
 }: AuthButtonProps) {
+  const hydrated = useHydrated();
   return (
     <Button
       type="submit"
-      disabled={busy || disabled}
+      disabled={!hydrated || busy || disabled}
       aria-busy={busy || undefined}
     >
       {busy && busyLabel ? busyLabel : children}

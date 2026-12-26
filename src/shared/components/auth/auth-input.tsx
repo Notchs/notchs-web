@@ -1,6 +1,15 @@
 "use client";
 
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 
 import { EyeIcon, EyeOffIcon } from "@/shared/components/icons";
 import { cn } from "@/shared/lib/cn";
@@ -34,6 +43,20 @@ export function AuthInput({
   const messageId = `${id}-message`;
   const message = error ?? hint;
 
+  // Text typed or filled in before the page's code ran is on screen, but the
+  // form never heard about it: tell it, or it would send an empty field.
+  const input = useRef<HTMLInputElement>(null);
+  const catchUp = useEffectEvent(() => {
+    const target = input.current;
+    if (!target || props.value === undefined) return;
+    if (target.value === String(props.value)) return;
+    props.onChange?.({
+      target,
+      currentTarget: target,
+    } as ChangeEvent<HTMLInputElement>);
+  });
+  useEffect(() => catchUp(), []);
+
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-center justify-between gap-4">
@@ -61,6 +84,7 @@ export function AuthInput({
           </span>
         )}
         <input
+          ref={input}
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}

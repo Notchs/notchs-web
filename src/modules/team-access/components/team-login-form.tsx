@@ -6,6 +6,7 @@ import { routes } from "@/config/routes";
 import { Button } from "@/shared/components/ui/button";
 import { BusyLabel } from "@/shared/components/ui/notch-loader";
 import type { TeamLoginResult } from "@/shared/lib/team-access";
+import { useHydrated } from "@/shared/lib/use-hydrated";
 
 import { teamLoginContent as content } from "../content";
 
@@ -29,6 +30,8 @@ function nextPath(): string {
 
 export function TeamLoginForm() {
   const [status, setStatus] = useState<Status>("idle");
+  // Before this the browser would send the form itself, password in the address.
+  const hydrated = useHydrated();
   const sending = status === "sending";
   const error = status === "idle" || sending ? null : content.errors[status];
 
@@ -77,7 +80,7 @@ export function TeamLoginForm() {
       <p role="alert" className="min-h-5 text-sm text-unnotched">
         {error}
       </p>
-      <Button type="submit" disabled={sending}>
+      <Button type="submit" disabled={!hydrated || sending}>
         {sending ? <BusyLabel>{content.submitting}</BusyLabel> : content.submit}
       </Button>
     </form>
