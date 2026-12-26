@@ -6,9 +6,9 @@ import { dashboardCopy } from "./copy";
 import { Icon } from "./icon";
 
 const badgeTones = {
-  soft: "bg-block text-ink",
-  ink: "bg-ink text-paper",
-  line: "bg-transparent shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)]",
+  soft: "bg-block text-foreground",
+  ink: "bg-foreground text-background",
+  line: "bg-transparent shadow-[inset_0_0_0_1px_var(--line-strong)]",
   warn: "bg-unnotched/8 text-unnotched",
   volt: "bg-volt text-ink",
 } as const;
@@ -34,7 +34,7 @@ export function Badge({
 
 export function ExampleTag({ children }: { children?: string }) {
   return (
-    <span className="rounded px-1.5 py-0.5 font-mono text-[10px] tracking-[.08em] text-muted uppercase shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)]">
+    <span className="rounded px-1.5 py-0.5 font-mono text-[10px] tracking-[.08em] text-muted uppercase shadow-[inset_0_0_0_1px_var(--line-strong)]">
       {children ?? dashboardCopy.example}
     </span>
   );
@@ -44,7 +44,7 @@ export function Delta({ value, unit = "%" }: { value: number; unit?: string }) {
   return (
     <span
       className={cn(
-        "rounded-md bg-block px-1.5 py-0.5 font-mono text-xs whitespace-nowrap text-ink",
+        "rounded-md bg-block px-1.5 py-0.5 font-mono text-xs whitespace-nowrap text-foreground",
         value < 0 && "bg-unnotched/8 text-unnotched",
       )}
     >
@@ -68,7 +68,9 @@ export function Stars({ value, size = 14 }: { value: number; size?: number }) {
           name="star"
           size={size}
           filled
-          className={star <= Math.round(value) ? "text-ink" : "text-ink/16"}
+          className={
+            star <= Math.round(value) ? "text-foreground" : "text-foreground/16"
+          }
         />
       ))}
     </span>
@@ -79,7 +81,7 @@ export function Meter({ percent }: { percent: number }) {
   return (
     <div className="h-2 overflow-hidden rounded bg-block">
       <i
-        className="block h-full rounded bg-ink transition-[width] duration-300 ease-notch"
+        className="block h-full rounded bg-foreground transition-[width] duration-300 ease-notch"
         style={{ width: `${percent}%` }}
       />
     </div>
@@ -117,7 +119,7 @@ export function InfoTip({ text }: { text: string }) {
       <Icon name="info" size={14} />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 bottom-[calc(100%+8px)] z-20 hidden w-max max-w-60 rounded-lg bg-ink px-2.5 py-2 text-left text-xs leading-[1.45] font-normal tracking-normal text-paper normal-case group-hover/tip:block group-focus-visible/tip:block"
+        className="pointer-events-none absolute right-0 bottom-[calc(100%+8px)] z-tooltip hidden w-max max-w-60 rounded-lg bg-foreground px-2.5 py-2 text-left text-xs leading-[1.45] font-normal tracking-normal text-background normal-case group-hover/tip:block group-focus-visible/tip:block"
       >
         {text}
       </span>

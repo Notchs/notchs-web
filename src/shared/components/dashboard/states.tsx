@@ -11,7 +11,7 @@ export function Skeleton({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "block animate-skeleton rounded-[10px] bg-block",
+        "block animate-skeleton rounded-control bg-block",
         className,
       )}
       {...props}
@@ -55,7 +55,7 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="m-auto flex w-full max-w-140 flex-col gap-4 rounded-[10px] border border-line bg-card p-8"
+      className="m-auto flex w-full max-w-140 flex-col gap-4 rounded-card border border-line bg-card p-8"
     >
       <span className="text-unnotched">
         <Icon name="alert" size={32} />
@@ -83,7 +83,7 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex max-w-155 flex-col items-start gap-4 rounded-[10px] border border-line bg-card p-10">
+    <div className="flex max-w-155 flex-col items-start gap-4 rounded-card border border-line bg-card p-10">
       <Icon name={icon} size={36} />
       <PanelTitle>{title}</PanelTitle>
       <p className="m-0 text-muted">{body}</p>
@@ -105,12 +105,12 @@ export function UnavailableBox({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-[10px] border-[1.5px] border-dashed border-ink/16 p-7">
+    <div className="flex flex-col items-start gap-3 rounded-card border-[1.5px] border-dashed border-line-strong p-7">
       {badge}
       <h2 className="m-0 font-display text-xl leading-[1.2] tracking-[-.02em]">
         {title}
       </h2>
-      <p className="m-0 max-w-[52ch] text-[15px] text-muted">{body}</p>
+      <p className="m-0 max-w-[52ch] text-ui text-muted">{body}</p>
       {children}
     </div>
   );
@@ -133,10 +133,10 @@ export function Banner({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-start gap-4 rounded-[10px] bg-card px-5 py-[18px]",
+        "flex flex-wrap items-start gap-4 rounded-card bg-card px-5 py-[18px]",
         isAlert
           ? "shadow-[inset_0_0_0_1.5px_var(--unnotched)]"
-          : "shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)]",
+          : "shadow-[inset_0_0_0_1px_var(--line-strong)]",
       )}
     >
       <span className={isAlert ? "text-unnotched" : ""}>

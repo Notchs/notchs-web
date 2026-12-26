@@ -44,10 +44,10 @@ export function Modal({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-[min(460px,calc(100%-32px))] animate-pop flex-col gap-4 overflow-y-auto rounded-2xl border-0 bg-card p-6 text-foreground shadow-[0_30px_80px_-20px_rgb(0_0_0/0.5)] backdrop:bg-ink/60 open:flex"
+      className="m-auto w-[min(460px,calc(100%-32px))] animate-pop flex-col gap-4 overflow-y-auto rounded-2xl border-0 bg-card p-6 text-foreground shadow-dialog backdrop:bg-ink/60 open:flex"
     >
       {icon && (
-        <span className={danger ? "text-unnotched" : "text-ink"}>
+        <span className={danger ? "text-unnotched" : "text-foreground"}>
           <Icon name={icon} size={28} />
         </span>
       )}
@@ -61,7 +61,7 @@ export function Modal({
             type="button"
             aria-label={dashboardCopy.close}
             onClick={onClose}
-            className="grid size-10 flex-none cursor-pointer place-items-center rounded-[10px] hover:bg-ink/5"
+            className="grid size-10 flex-none cursor-pointer place-items-center rounded-control hover:bg-foreground/5"
           >
             <Icon name="x" />
           </button>

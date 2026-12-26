@@ -6,7 +6,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-[10px] border border-line bg-card p-6",
+        "flex min-w-0 flex-col gap-3 rounded-card border border-line bg-card p-6",
         className,
       )}
       {...props}
@@ -19,7 +19,7 @@ export function InkCard({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-[10px] bg-ink p-6 text-paper",
+        "flex min-w-0 flex-col gap-3 rounded-card bg-panel p-6 text-paper",
         className,
       )}
       {...props}
@@ -46,7 +46,7 @@ export function Overline({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "text-[13px] leading-none font-semibold tracking-[.08em] text-muted uppercase",
+        "text-caption leading-none font-semibold tracking-[.08em] text-muted uppercase",
         className,
       )}
       {...props}

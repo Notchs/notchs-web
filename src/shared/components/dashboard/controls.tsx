@@ -22,15 +22,16 @@ export function Chip({
       type="button"
       aria-pressed={selected}
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg bg-card px-2.5 text-[13px] font-normal shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)] transition-colors duration-150 hover:bg-block",
-        selected && "bg-ink font-semibold text-paper shadow-none hover:bg-ink",
+        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg bg-card px-2.5 text-caption font-normal shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors duration-150 hover:bg-block",
+        selected &&
+          "bg-foreground font-semibold text-background shadow-none hover:bg-foreground",
         className,
       )}
       {...props}
     >
       {children}
       {count != null && (
-        <span className="font-mono text-[11px] opacity-60">{count}</span>
+        <span className="font-mono text-micro opacity-60">{count}</span>
       )}
     </button>
   );
@@ -63,7 +64,7 @@ export function SegmentedTabs<T extends string>({
           className={cn(
             "h-9 cursor-pointer rounded-[9px] px-3.5 text-sm font-semibold whitespace-nowrap text-muted transition-colors duration-150",
             option.value === value &&
-              "bg-card text-ink shadow-[0_1px_0_rgb(15_15_20/0.16)]",
+              "bg-card text-foreground shadow-[0_1px_0_var(--line-strong)]",
           )}
         >
           {option.label}
@@ -81,7 +82,7 @@ export function SearchField({
   return (
     <label
       className={cn(
-        "flex h-10 min-w-0 items-center gap-2 rounded-[10px] bg-card px-3 shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)] focus-within:shadow-[inset_0_0_0_2px_var(--ink)]",
+        "flex h-control-sm min-w-0 items-center gap-2 rounded-control bg-card px-3 shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_2px_var(--foreground)]",
         className,
       )}
     >
@@ -114,15 +115,15 @@ export function Toggle({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative h-6 w-10 flex-none cursor-pointer rounded-xl bg-ink/30 transition-colors duration-150 after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-white after:transition-transform after:duration-150 after:ease-notch",
-        checked && "bg-ink after:translate-x-4",
+        "relative h-6 w-10 flex-none cursor-pointer rounded-xl bg-foreground/30 transition-colors duration-150 after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-card after:transition-transform after:duration-150 after:ease-notch",
+        checked && "bg-foreground after:translate-x-4",
       )}
     />
   );
 }
 
 const inputStyles =
-  "h-[46px] w-full rounded-[10px] bg-card px-3.5 text-[15px] shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)] disabled:opacity-60 aria-invalid:shadow-[inset_0_0_0_2px_var(--unnotched)]";
+  "h-field w-full rounded-control bg-card px-3.5 text-ui shadow-[inset_0_0_0_1px_var(--line-strong)] outline-none focus:shadow-[inset_0_0_0_2px_var(--foreground)] disabled:opacity-60 aria-invalid:shadow-[inset_0_0_0_2px_var(--unnotched)]";
 
 type FieldShell = {
   label: string;
@@ -151,7 +152,7 @@ function Field({
           {error}
         </span>
       ) : (
-        hint && <span className="text-[13px] text-muted">{hint}</span>
+        hint && <span className="text-caption text-muted">{hint}</span>
       )}
     </label>
   );
@@ -248,12 +249,12 @@ export function CheckboxField({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px]">
+    <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-ui">
       <input
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="m-0 size-5 flex-none cursor-pointer accent-ink"
+        className="m-0 size-5 flex-none cursor-pointer accent-foreground"
       />
       {label}
     </label>
@@ -274,7 +275,7 @@ export function FilterSelect({
     <select
       aria-label={label}
       className={cn(
-        "h-9 cursor-pointer rounded-[10px] bg-card px-2.5 text-[13px] shadow-[inset_0_0_0_1px_rgb(15_15_20/0.16)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)]",
+        "h-9 cursor-pointer rounded-control bg-card px-2.5 text-caption shadow-[inset_0_0_0_1px_var(--line-strong)] outline-none focus:shadow-[inset_0_0_0_2px_var(--foreground)]",
         className,
       )}
       {...props}
