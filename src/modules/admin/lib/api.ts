@@ -1,7 +1,8 @@
 import { apiConfig } from "@/config/api";
-import { ApiError, type ApiRequestOptions } from "@/shared/lib/api-client";
+import { watchRefusals } from "@/shared/lib/refusals";
 import { sessionRequest } from "@/shared/lib/session";
 import type { ApiSuccess } from "@/shared/types/api";
+import type { PermissionAction } from "@/shared/types/permissions";
 import type { ApiVenueProfile } from "@/shared/types/venue-profile";
 
 /** The admin panel's calls (notchs-api `admin_panel`, `venue_applications`, `claims`, admin auth). */
@@ -13,9 +14,6 @@ export type Paginated<T> = {
   size: number;
   pages: number;
 };
-
-/** What a role can be allowed to do in a module of the panel. */
-export type PermissionAction = "view" | "create" | "edit" | "delete";
 
 export type AdminMe = {
   id: string;
@@ -34,6 +32,8 @@ export type PermissionModule = {
   module: string;
   label: string;
   actions: { action: PermissionAction; description: string }[];
+  /** Every login has it, whatever its role: shown ticked, never sent. */
+  always_on: boolean;
 };
 
 export type AdminRole = {
@@ -279,6 +279,15 @@ export type VenueRewardsState = {
   access_requested_at: string | null;
 };
 
+/** What one kind of venue login can do, the same at every venue. */
+export type VenueRole = {
+  /** "owner". */
+  role: string;
+  name: string;
+  member_count: number;
+  permissions: string[];
+};
+
 /** An admin account, in Team (notchs-api `admin_users`). */
 export type AdminAccount = {
   id: string;
@@ -336,34 +345,12 @@ type Query = Record<string, string | number | undefined>;
 // Renews the admin's login when a call needs it (src/shared/lib/session.ts).
 const sessionCall = sessionRequest("admin");
 
-const REFUSED_CODES = ["admin.permission_denied", "auth.admin_role_required"];
-
-/** The person's role doesn't allow it (a 403 that says so). */
-export const isRefused = (error: unknown): error is ApiError =>
-  error instanceof ApiError && REFUSED_CODES.includes(error.code);
-
-const refusalListeners = new Set<() => void>();
-
-/**
- * Calls `listener` when any call is refused because of the person's role: an
- * Admin can change it while a page is open. Returns how to stop.
- */
-export function onRefused(listener: () => void) {
-  refusalListeners.add(listener);
-  return () => {
-    refusalListeners.delete(listener);
-  };
-}
-
-async function request<T>(path: string, options?: ApiRequestOptions) {
-  try {
-    return await sessionCall<T>(path, options);
-  } catch (error) {
-    if (isRefused(error))
-      for (const listener of [...refusalListeners]) listener();
-    throw error;
-  }
-}
+const watched = watchRefusals(sessionCall, [
+  "admin.permission_denied",
+  "auth.admin_role_required",
+]);
+const { request } = watched;
+export const { isRefused, onRefused } = watched;
 
 async function get<T>(path: string, query?: Query, cache?: RequestCache) {
   const response = await request<ApiSuccess<T>>(path, { query, cache });
@@ -524,6 +511,19 @@ export const adminApi = {
       { permissions },
     );
     if (data === undefined) throw new Error("No data from a role update");
+    return data;
+  },
+  /** The same for venue logins: the venue site's modules, and their roles. */
+  venuePermissions: () => get<PermissionModule[]>("/admin/venue-permissions"),
+  venueRoles: () => get<VenueRole[]>("/admin/venue-roles"),
+  /** Changes every venue at once. */
+  saveVenueRolePermissions: async (role: string, permissions: string[]) => {
+    const { data } = await change<VenueRole>(
+      `/admin/venue-roles/${encodeURIComponent(role)}/permissions`,
+      "PUT",
+      { permissions },
+    );
+    if (data === undefined) throw new Error("No data from a venue role update");
     return data;
   },
   areas: (cityId: string) =>

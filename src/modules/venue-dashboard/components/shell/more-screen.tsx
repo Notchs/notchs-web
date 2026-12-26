@@ -7,6 +7,7 @@ import {
   venueNavItems,
   venueTabs,
 } from "../../content";
+import { useCanOpen } from "../../hooks/use-can";
 import { useLogOut } from "../../hooks/use-log-out";
 import { useSession } from "../../hooks/use-session";
 import { navBadge } from "../../lib/nav-badge";
@@ -60,12 +61,15 @@ function PageList({
   items: typeof venueNavItems;
 }) {
   const session = useSession().data;
+  const canOpen = useCanOpen();
+  const shown = items.filter(({ href }) => canOpen(href));
+  if (shown.length === 0) return null;
   return (
     <nav
       aria-label={label}
       className="flex flex-col divide-y divide-line overflow-hidden rounded-[10px] border border-line bg-card"
     >
-      {items.map((item) => {
+      {shown.map((item) => {
         const badge = navBadge(item.href, session);
         return (
           <GuardedLink

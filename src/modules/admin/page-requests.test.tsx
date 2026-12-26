@@ -89,6 +89,8 @@ const answers = (role: "admin" | "reviewer" = "admin", applications: unknown[] =
   "/admin/users": [],
   "/admin/roles": [],
   "/admin/permissions": [],
+  "/admin/venue-permissions": [],
+  "/admin/venue-roles": [],
   "/dropdowns/areas": [],
 });
 
@@ -138,7 +140,7 @@ describe("each admin page asks the API only for what it shows", () => {
       ["GET /admin/rewards", "GET /admin/rewards/access-requests"],
     ],
     ["team", AdminTeam, ["GET /admin/roles", "GET /admin/users"]],
-    ["roles", AdminRoles, ["GET /admin/permissions", "GET /admin/roles"]],
+    ["roles", AdminRoles, ["GET /admin/permissions", "GET /admin/roles", "GET /admin/venue-permissions", "GET /admin/venue-roles"]],
   ])("%s", async (_name, Screen, expected) => {
     expect(await open(Screen, answers())).toEqual([...expected, ME].sort());
   });

@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 
 import { venueData } from "../services/venue-data.service";
+import { useCan } from "./use-can";
 import { useDateRange } from "./use-date-range";
 import { useVenueQuery } from "./use-venue-query";
 
@@ -41,7 +42,19 @@ export function useDiscover() {
 export const useRewards = () => useVenueQuery(venueData.getRewards);
 export const useRedemptions = () => useVenueQuery(venueData.getRedemptions);
 export const useComplaints = () => useVenueQuery(venueData.getComplaints);
-export const useCounter = () => useVenueQuery(venueData.getCounter);
+
+export function useCounter() {
+  const withNumbers = useCan()("insights", "view");
+  return useVenueQuery(
+    useCallback(() => venueData.getCounter(withNumbers), [withNumbers]),
+  );
+}
+
 export const useTeam = () => useVenueQuery(venueData.getTeam);
-export const useBilling = () => useVenueQuery(venueData.getBilling);
+/** Asks for nothing when the login can't see billing. */
+export function useBilling() {
+  const canView = useCan()("billing", "view");
+  return useVenueQuery(canView ? venueData.getBilling : null);
+}
+
 export const useSettings = () => useVenueQuery(venueData.getSettings);

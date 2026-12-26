@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { cn } from "@/shared/lib/cn";
 
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
+import { useCan } from "../../hooks/use-can";
 import { useSession } from "../../hooks/use-session";
 import { useRewards } from "../../hooks/use-venue-data";
 import { formatNumber, formatRupees, formatWhen } from "../../lib/format";
@@ -31,12 +33,15 @@ const copy = content.rewards;
 
 export function RewardsScreen() {
   const query = useRewards();
+  const can = useCan();
+  const canSuggest = can("rewards", "create");
   const form = useRef<HTMLDivElement>(null);
   // A turned-down reward reopens in the form; the key starts it afresh.
   const [editing, setEditing] = useState<Reward | null>(null);
 
   const openForm = (reward: Reward | null) => {
-    setEditing(reward);
+    // Drawn first: without "create" the form is only there while editing.
+    flushSync(() => setEditing(reward));
     form.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     form.current?.querySelector("input")?.focus({ preventScroll: true });
   };
@@ -47,7 +52,8 @@ export function RewardsScreen() {
       title={pageTitles.rewards}
       scenarioPage="rewards"
       primary={
-        query.data?.enabled && (
+        query.data?.enabled &&
+        canSuggest && (
           <Button variant="primary" size="sm" onClick={() => openForm(null)}>
             {copy.suggest}
           </Button>
@@ -77,15 +83,17 @@ export function RewardsScreen() {
                 </section>
                 <div className="flex min-w-0 flex-col gap-4">
                   <div ref={form}>
-                    <SuggestRewardForm
-                      key={editing?.id ?? "new"}
-                      from={editing}
-                      pointsPerVisit={data.rules.pointsPerVisit}
-                      onSent={() => {
-                        setEditing(null);
-                        query.refresh();
-                      }}
-                    />
+                    {(editing ? can("rewards", "edit") : canSuggest) && (
+                      <SuggestRewardForm
+                        key={editing?.id ?? "new"}
+                        from={editing}
+                        pointsPerVisit={data.rules.pointsPerVisit}
+                        onSent={() => {
+                          setEditing(null);
+                          query.refresh();
+                        }}
+                      />
+                    )}
                   </div>
                   <Card className="gap-2.5 border-0 bg-block p-5">
                     <h2 className="m-0 text-[15px] font-semibold">
@@ -120,6 +128,7 @@ function NotAvailable({
   onAsked: () => void;
 }) {
   const { run, isBusy } = useAction();
+  const canAsk = useCan()("rewards", "create");
   return (
     <UnavailableBox
       badge={<Badge tone="line">{copy.unavailableBadge}</Badge>}
@@ -130,7 +139,7 @@ function NotAvailable({
         <p role="status" className="m-0 text-sm font-semibold">
           {copy.accessRequested(formatWhen(requestedAt))}
         </p>
-      ) : (
+      ) : canAsk ? (
         <Button
           variant="dark"
           disabled={isBusy}
@@ -144,7 +153,7 @@ function NotAvailable({
         >
           {copy.earlyAccess}
         </Button>
-      )}
+      ) : null}
     </UnavailableBox>
   );
 }
@@ -241,6 +250,7 @@ function RewardCard({
   onEdit: () => void;
 }) {
   const { run } = useAction();
+  const canEdit = useCan()("rewards", "edit");
   const { label, tone } = statusOf(reward);
   const isLive = reward.status === "live";
   const line = [
@@ -272,7 +282,7 @@ function RewardCard({
           <span className="text-[13px] text-muted">{line}</span>
         </span>
         <Badge tone={tone}>{label}</Badge>
-        {isLive && (
+        {isLive && canEdit && (
           <Toggle
             checked={reward.on}
             label={copy.switchLabel(reward.name)}
@@ -339,9 +349,11 @@ function RewardCard({
           <span className="text-sm">
             <b className="text-unnotched">{copy.team}</b> “{reward.reviewNote}”
           </span>
-          <Button size="sm" className="text-sm" onClick={onEdit}>
-            {copy.editAgain}
-          </Button>
+          {canEdit && (
+            <Button size="sm" className="text-sm" onClick={onEdit}>
+              {copy.editAgain}
+            </Button>
+          )}
         </div>
       )}
     </Card>

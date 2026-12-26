@@ -7,6 +7,7 @@ import { cn } from "@/shared/lib/cn";
 import { instagramHandle } from "@/shared/lib/venue-profile";
 
 import { content, pageTitles } from "../../content";
+import { useCanOpen } from "../../hooks/use-can";
 import { useLogOut } from "../../hooks/use-log-out";
 import { useBilling } from "../../hooks/use-venue-data";
 import { useVenueDraft } from "../../hooks/use-venue-draft";
@@ -14,7 +15,7 @@ import { openDays, openingTimes } from "../../lib/venue-profile";
 import type { PublicStats, VenueProfile } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/dashboard/button";
 import {
   Card,
   SectionHead,
@@ -22,6 +23,7 @@ import {
 } from "@/shared/components/dashboard/card";
 import { Icon, type IconName } from "@/shared/components/dashboard/icon";
 import { ErrorState, PageSkeleton } from "@/shared/components/dashboard/states";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.venuePage.profilePage;
 const labels = content.venuePage.form;
@@ -38,9 +40,9 @@ export function ProfileScreen() {
       scenarioPage="venue-page"
       actions={
         <>
-          <ButtonLink size="sm" icon="edit" href={venueRoutes.content}>
+          <SectionLink size="sm" icon="edit" href={venueRoutes.content}>
             {copy.edit}
-          </ButtonLink>
+          </SectionLink>
           <Button
             size="sm"
             icon="logout"
@@ -267,19 +269,21 @@ function Row({
   value: string;
   href?: string;
 }) {
+  const canEdit = useCanOpen()(venueRoutes.content);
   let shown: ReactNode = value;
   if (!value) {
     shown = (
       <span className="text-muted">
-        {copy.notAdded} ·{" "}
-        <ButtonLink
+        {copy.notAdded}
+        {canEdit && " · "}
+        <SectionLink
           variant="text"
           size="sm"
           className="h-auto p-0 text-sm"
           href={venueRoutes.content}
         >
           {copy.addIt}
-        </ButtonLink>
+        </SectionLink>
       </span>
     );
   } else if (href) {
