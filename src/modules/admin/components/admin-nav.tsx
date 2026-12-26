@@ -1,16 +1,14 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/shared/lib/cn";
+import { useHydrated } from "@/shared/lib/use-hydrated";
 
 import { adminContent, adminSectionAt, adminSections } from "../content";
 import { SectionIcon } from "./section-icon";
 import { useCanOpen } from "./use-can";
-
-const subscribeNever = () => () => {};
 
 /**
  * Links to the sections this person can view. The active one is marked only after hydration: behind
@@ -19,11 +17,7 @@ const subscribeNever = () => () => {};
 export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const canOpen = useCanOpen();
-  const hydrated = useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   const active = hydrated ? adminSectionAt(pathname)?.key : null;
   const sections = adminSections.filter(canOpen);
 
