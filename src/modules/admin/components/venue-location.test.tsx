@@ -6,6 +6,7 @@ import { ApiError } from "@/shared/lib/api-client";
 
 import { adminContent } from "../content";
 import { adminApi, type AdminVenue, type Paginated } from "../lib/api";
+import { adminMe } from "../test-data";
 import { AdminVenues } from "./admin-venues";
 
 const copy = adminContent.venues;
@@ -13,7 +14,7 @@ const words = copy.location;
 
 let role: "admin" | "reviewer" = "admin";
 vi.mock("./admin-gate", () => ({
-  useAdmin: () => ({ id: "1", name: "Test", email: "t@test", role }),
+  useAdmin: () => adminMe(role),
 }));
 
 /** Test venues only: never real ones. */
@@ -29,6 +30,8 @@ const venue = (change: Partial<AdminVenue>): AdminVenue => ({
   counter_last_seen_at: null,
   total_notchs: 3,
   notchs_last_7_days: 1,
+  scans_last_7_days: 0,
+  refused_scans_last_7_days: 0,
   latitude: null,
   longitude: null,
   ...change,

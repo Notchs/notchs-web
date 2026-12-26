@@ -7,7 +7,6 @@ export type NotificationPreferences = {
 };
 
 export type SettingsResponse = {
-  email: string;
   /** Empty hides the row. */
   supportEmail: string;
   supportHours: string;

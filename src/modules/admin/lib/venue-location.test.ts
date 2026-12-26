@@ -165,9 +165,11 @@ describe("explainLocationError", () => {
     expect(
       explainLocationError(api(404, "admin.venue_not_found"), messages),
     ).toEqual({ errors: { form: messages.venueNotFound }, venueGone: true });
-    expect(
-      explainLocationError(api(403, "auth.admin_role_required"), messages),
-    ).toEqual({ errors: { form: messages.adminOnly } });
+    for (const code of ["admin.permission_denied", "auth.admin_role_required"]) {
+      expect(explainLocationError(api(403, code), messages)).toEqual({
+        errors: { form: messages.denied },
+      });
+    }
   });
 
   it("shows other 422s on the matching field", () => {

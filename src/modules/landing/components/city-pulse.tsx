@@ -1,11 +1,18 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { getPlaceMap } from "../lib/place-map";
 import { CityPulseBoundary } from "./city-pulse-fallback";
 import { CityPulseView } from "./city-pulse-view";
 
-/** The places the server last fetched, for the page's HTML. */
+/**
+ * The places the server last fetched, for the page's HTML. Filled in for each
+ * visit (connection()), so the rest of the homepage is built once and never
+ * rebuilt. A timed rebuild of the whole page hangs on Cloudflare Workers:
+ * Next.js needs Node's setTimeout() there and the Workers runtime differs.
+ */
 async function CityPulseWithPlaces() {
+  await connection();
   return <CityPulseView initial={await getPlaceMap()} />;
 }
 

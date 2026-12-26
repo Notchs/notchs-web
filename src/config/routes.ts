@@ -108,10 +108,25 @@ export const adminRoutes = {
   dashboard: adminBase || "/",
   applications: `${adminBase}/applications`,
   claims: `${adminBase}/claims`,
+  rewards: `${adminBase}/rewards`,
   venues: `${adminBase}/venues`,
   customers: `${adminBase}/customers`,
   notchs: `${adminBase}/notchs`,
-  settings: `${adminBase}/settings`,
+  auditLog: `${adminBase}/audit-log`,
+  /** System management, for the Admin role only: opened from the top right menu. */
+  team: `${adminBase}/users`,
+  roles: `${adminBase}/roles`,
+  system: `${adminBase}/system`,
+  /** The logged-in admin's own details; opened from the top right menu. */
+  profile: `${adminBase}/profile`,
   login: `${adminBase}/login`,
   setPassword: `${adminBase}/set-password`,
 } as const;
+
+/** One venue's admin page, by its VEN-... code. */
+export const adminVenueRoute = (code: string) =>
+  `${adminRoutes.venues}/${encodeURIComponent(code)}`;
+
+/** The admin Customers list, searched by handle. */
+export const adminCustomerSearchRoute = (handle: string) =>
+  `${adminRoutes.customers}?q=${encodeURIComponent(handle)}`;

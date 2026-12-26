@@ -16,10 +16,12 @@ import {
   AuthPasswordInput,
   AuthSuccess,
   AuthTextButton,
+  SessionEndedNotice,
 } from "@/shared/components/auth";
 import { MailIcon } from "@/shared/components/icons";
 import { useTurnstile } from "@/shared/components/turnstile";
 import { ApiError } from "@/shared/lib/api-client";
+import { nextAfterLogin } from "@/shared/lib/login-return";
 
 import { adminContent } from "../content";
 import { adminApi } from "../lib/api";
@@ -76,7 +78,7 @@ function AdminLoginForm({ onForgot }: { onForgot: () => void }) {
         String(form.get("email")),
         String(form.get("password")),
       );
-      router.replace(adminRoutes.dashboard);
+      router.replace(nextAfterLogin(adminRoutes.dashboard));
     } catch (caught) {
       setError(messageOf(caught));
       setBusy(false);
@@ -86,6 +88,7 @@ function AdminLoginForm({ onForgot }: { onForgot: () => void }) {
   return (
     <AuthFormPanel screenKey="login">
       <AuthHeader title={copy.loginTitle} compact />
+      <SessionEndedNotice />
       <form onSubmit={submit} className="flex flex-col gap-5">
         <AuthInput
           label={copy.email}

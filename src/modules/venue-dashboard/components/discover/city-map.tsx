@@ -15,9 +15,9 @@ import {
 
 import { content } from "../../content";
 import type { CityVenue } from "../../types";
-import { ButtonLink } from "@/shared/components/dashboard/button";
 import { Icon } from "@/shared/components/dashboard/icon";
 import { venueShade } from "./venue-thumb";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.discover;
 
@@ -335,14 +335,14 @@ export function CityMap({
                   : copy.fromYou(selected.distanceKm)}
               </span>
               {selected.isMine ? (
-                <ButtonLink
+                <SectionLink
                   variant="dark"
                   full
                   iconRight="arrowR"
                   href={venueRoutes.content}
                 >
                   {copy.editPage}
-                </ButtonLink>
+                </SectionLink>
               ) : (
                 <span className="text-xs text-muted">{copy.pinNoteOther}</span>
               )}

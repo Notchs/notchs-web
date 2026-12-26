@@ -8,13 +8,15 @@ import { siteConfig } from "@/config/site";
 
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
+import { useCan, useCanOpen } from "../../hooks/use-can";
 import { useDateRange } from "../../hooks/use-date-range";
 import { useLogOut } from "../../hooks/use-log-out";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { useSettings } from "../../hooks/use-venue-data";
 import { useSession } from "../../hooks/use-session";
 import { copyText } from "../../lib/browser-actions";
 import { exportCustomersCsv, exportVisitsCsv } from "../../lib/exports";
+import { firstPage } from "../../lib/access";
 import { VENUE_DATA_MODE } from "../../services/config";
 import { venueData } from "../../services/venue-data.service";
 import type { NotificationPreferences, SettingsResponse } from "../../types";
@@ -23,12 +25,14 @@ import { Badge } from "@/shared/components/dashboard/badges";
 import { Button, ButtonLink } from "@/shared/components/dashboard/button";
 import { Card, Grid, Overline } from "@/shared/components/dashboard/card";
 import { Toggle } from "@/shared/components/dashboard/controls";
+import { Banner } from "@/shared/components/dashboard/states";
 import { QueryBoundary } from "../ui/query-boundary";
 import {
   ChangeEmailModal,
   ChangePasswordModal,
   DeleteVenueModal,
 } from "./settings-modals";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.settings;
 const TOGGLE_KEYS = Object.keys(
@@ -88,11 +92,16 @@ function Row({
 
 function SettingsBody({ data }: { data: SettingsResponse }) {
   const toast = useToast();
+  const can = useCan();
+  const canOpen = useCanOpen();
   const logOut = useLogOut();
   const { range } = useDateRange();
-  const venueName = useSession().data?.session.venueName ?? "";
+  const { data: sessionData, refresh: refreshSession } = useSession();
+  const venueName = sessionData?.session.venueName ?? "";
   const { run } = useAction();
-  const [email, setEmail] = useState(data.email);
+  /** Set once they change it here, until the session has it too. */
+  const [newEmail, setNewEmail] = useState<string | null>(null);
+  const email = newEmail ?? sessionData?.session.memberEmail ?? "";
   const [preferences, setPreferences] = useState(data.preferences);
   const [dialog, setDialog] = useState<"password" | "email" | "delete" | null>(
     null,
@@ -114,6 +123,14 @@ function SettingsBody({ data }: { data: SettingsResponse }) {
 
   return (
     <>
+      {!firstPage(canOpen) && (
+        <Banner
+          tone="info"
+          icon="info"
+          title={copy.limited}
+          body={copy.limitedBody}
+        />
+      )}
       <Grid columns={2} className="items-start">
         <SectionCard title={copy.account}>
           <Row label={copy.email} note={email}>
@@ -130,21 +147,25 @@ function SettingsBody({ data }: { data: SettingsResponse }) {
               {copy.change}
             </Button>
           </Row>
-          <Row label={copy.venueProfile}>
-            <ButtonLink variant="text" href={venueRoutes.profile}>
-              {content.common.open}
-            </ButtonLink>
-          </Row>
+          {canOpen(venueRoutes.profile) && (
+            <Row label={copy.venueProfile}>
+              <SectionLink variant="text" href={venueRoutes.profile}>
+                {content.common.open}
+              </SectionLink>
+            </Row>
+          )}
           <Row label={copy.teamAccess}>
-            <ButtonLink variant="text" href={venueRoutes.team}>
+            <SectionLink variant="text" href={venueRoutes.team}>
               {content.common.open}
-            </ButtonLink>
+            </SectionLink>
           </Row>
-          <Row label={copy.billingPlan}>
-            <ButtonLink variant="text" href={venueRoutes.billing}>
-              {content.common.open}
-            </ButtonLink>
-          </Row>
+          {canOpen(venueRoutes.billing) && (
+            <Row label={copy.billingPlan}>
+              <SectionLink variant="text" href={venueRoutes.billing}>
+                {content.common.open}
+              </SectionLink>
+            </Row>
+          )}
         </SectionCard>
 
         {preferences && (
@@ -165,50 +186,54 @@ function SettingsBody({ data }: { data: SettingsResponse }) {
           </SectionCard>
         )}
 
-        <SectionCard title={copy.data}>
-          <Row label={copy.exportVisits}>
-            <Button
-              variant="text"
-              size="sm"
-              icon="download"
-              onClick={() =>
-                run(async () => {
-                  const { visits } = await venueData.getVisits(range);
-                  exportVisitsCsv(
-                    visits.filter((visit) => visit.status === "Verified"),
-                  );
-                }, content.common.exportDone)
-              }
-            >
-              {copy.exportAction}
-            </Button>
-          </Row>
-          <Row label={copy.exportSegments}>
-            <Button
-              variant="text"
-              size="sm"
-              icon="download"
-              onClick={() =>
-                run(async () => {
-                  const { customers } = await venueData.getCustomers(range);
-                  exportCustomersCsv(customers);
-                }, content.common.exportDone)
-              }
-            >
-              {copy.exportAction}
-            </Button>
-          </Row>
-          <span className="block py-2.5 text-[13px] text-muted">
-            {copy.exportNote}
-          </span>
-        </SectionCard>
+        {can("insights", "view") && (
+          <SectionCard title={copy.data}>
+            <Row label={copy.exportVisits}>
+              <Button
+                variant="text"
+                size="sm"
+                icon="download"
+                onClick={() =>
+                  run(async () => {
+                    const { visits } = await venueData.getVisits(range);
+                    exportVisitsCsv(
+                      visits.filter((visit) => visit.status === "Verified"),
+                    );
+                  }, content.common.exportDone)
+                }
+              >
+                {copy.exportAction}
+              </Button>
+            </Row>
+            <Row label={copy.exportSegments}>
+              <Button
+                variant="text"
+                size="sm"
+                icon="download"
+                onClick={() =>
+                  run(async () => {
+                    const { customers } = await venueData.getCustomers(range);
+                    exportCustomersCsv(customers);
+                  }, content.common.exportDone)
+                }
+              >
+                {copy.exportAction}
+              </Button>
+            </Row>
+            <span className="block py-2.5 text-[13px] text-muted">
+              {copy.exportNote}
+            </span>
+          </SectionCard>
+        )}
 
         <SectionCard title={copy.help}>
-          <Row label={copy.setupGuide}>
-            <ButtonLink variant="text" href={venueRoutes.counter}>
-              {content.common.open}
-            </ButtonLink>
-          </Row>
+          {canOpen(venueRoutes.counter) && (
+            <Row label={copy.setupGuide}>
+              <SectionLink variant="text" href={venueRoutes.counter}>
+                {content.common.open}
+              </SectionLink>
+            </Row>
+          )}
           {data.supportHours && (
             <Row label={copy.whatsapp} note={data.supportHours}>
               <Button
@@ -299,7 +324,8 @@ function SettingsBody({ data }: { data: SettingsResponse }) {
         <ChangeEmailModal
           onClose={close}
           onChanged={(next) => {
-            setEmail(next);
+            setNewEmail(next);
+            refreshSession();
             close();
           }}
         />

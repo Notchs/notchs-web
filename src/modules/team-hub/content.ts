@@ -161,9 +161,19 @@ export const hubSections: readonly HubSection[] = [
         note: "Remove fraudulent Notchs",
       },
       {
-        name: "Admin: Settings",
-        href: "/admin/settings",
-        note: "Add admins and reviewers, change roles, turn them off",
+        name: "Admin: Team",
+        href: "/admin/users",
+        note: "Admin role only: add people, change roles, turn them off",
+      },
+      {
+        name: "Admin: Roles editor",
+        href: "/admin/roles",
+        note: "Admin role only: what each role can see and do",
+      },
+      {
+        name: "Admin: System status",
+        href: "/admin/system",
+        note: "Admin role only: email, WhatsApp and the bot check",
       },
     ],
   },

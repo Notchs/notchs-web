@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { venueRoutes } from "@/config/routes";
+import { ApiError } from "@/shared/lib/api-client";
 
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
+import { useCan } from "../../hooks/use-can";
 import { useSession } from "../../hooks/use-session";
 import { useRedemptions } from "../../hooks/use-venue-data";
 import { formatTime } from "../../lib/format";
@@ -18,7 +20,7 @@ import type {
 } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/dashboard/button";
 import {
   Card,
   InkCard,
@@ -29,6 +31,7 @@ import { Icon } from "@/shared/components/dashboard/icon";
 import { QueryBoundary } from "../ui/query-boundary";
 import { CODE_LENGTH, CodeEntry } from "./code-entry";
 import { RedemptionCard } from "./redemption-card";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.verify;
 
@@ -40,9 +43,9 @@ type Stage =
 
 export function VerifyScreen() {
   const query = useRedemptions();
+  const canCheck = useCan()("redemptions", "edit");
   return (
     <VenuePage
-      example
       title={pageTitles.verify}
       scenarioPage="verify"
       actions={
@@ -52,7 +55,13 @@ export function VerifyScreen() {
       }
     >
       <QueryBoundary query={query}>
-        {(data) => <VerifyBody data={data} onChanged={query.refresh} />}
+        {(data) =>
+          canCheck ? (
+            <VerifyBody data={data} onChanged={query.refresh} />
+          ) : (
+            <TodayList redemptions={data.redemptions} />
+          )
+        }
       </QueryBoundary>
     </VenuePage>
   );
@@ -70,6 +79,15 @@ function VerifyBody({
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<Stage>({ name: "entry" });
 
+  // The menu badge comes from the login; this list is newer, so it catches up
+  // (also after a code is given or rejected, which loads the list again).
+  const badgeCount = sessionData?.waitingCodes;
+  useEffect(() => {
+    if (badgeCount !== undefined && badgeCount !== data.waitingCount) {
+      refreshSession();
+    }
+  }, [badgeCount, data.waitingCount, refreshSession]);
+
   const check = () =>
     run(async () => {
       if (code.length < CODE_LENGTH) {
@@ -84,12 +102,26 @@ function VerifyBody({
       );
     });
 
-  /** Saves the decision, then updates the list and the "1 waiting" badge. */
+  /**
+   * Saves the decision, then updates the list (and with it the badge). A
+   * code that ran out or was settled elsewhere (another phone, another tab)
+   * goes back to the entry; the toast says why.
+   */
   const settle = async (save: () => Promise<void>, next: Stage) => {
-    if (!(await run(save))) return;
-    setStage(next);
+    let isClosed = false;
+    const saved = await run(async () => {
+      try {
+        await save();
+      } catch (error) {
+        isClosed =
+          error instanceof ApiError &&
+          (error.status === 409 || error.status === 404);
+        throw error;
+      }
+    });
     onChanged();
-    refreshSession();
+    if (saved) setStage(next);
+    else if (isClosed) reset();
   };
 
   const reset = () => {
@@ -178,7 +210,7 @@ function VerifyBody({
               {copy.rejectedBody(stage.redemption.points)}
             </span>
             <span className="flex flex-wrap gap-2.5">
-              <ButtonLink href={venueRoutes.rewards}>{copy.pause}</ButtonLink>
+              <SectionLink href={venueRoutes.rewards}>{copy.pause}</SectionLink>
               <Button onClick={reset}>{copy.next}</Button>
             </span>
           </Card>
@@ -264,14 +296,14 @@ function TodayList({ redemptions }: { redemptions: Redemption[] }) {
           );
         })}
       </div>
-      <ButtonLink
+      <SectionLink
         variant="text"
         size="sm"
         className="self-start text-sm"
         href={venueRoutes.visits}
       >
         {copy.all}
-      </ButtonLink>
+      </SectionLink>
     </Card>
   );
 }

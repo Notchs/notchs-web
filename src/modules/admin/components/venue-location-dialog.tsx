@@ -35,7 +35,7 @@ const inputStyles =
 
 /**
  * Sets where a venue is, from its Google Maps link (the API reads the pin)
- * or from coordinates, and optionally its area. Full admins only.
+ * or from coordinates, and optionally its area.
  */
 export function VenueLocationDialog({
   venue,

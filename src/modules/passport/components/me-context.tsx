@@ -8,6 +8,8 @@ type MeContextValue = {
   me: Me;
   /** Replaces the profile, e.g. with a PATCH response. */
   setMe: (me: Me) => void;
+  /** True while the picture's link in `me` still has time left. */
+  isPhotoFresh: () => boolean;
 };
 
 export const MeContext = createContext<MeContextValue | null>(null);

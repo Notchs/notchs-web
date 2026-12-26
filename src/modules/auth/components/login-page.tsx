@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { routes } from "@/config/routes";
+import { SessionEndedNotice } from "@/shared/components/auth/session-ended-notice";
 import { StatusPage } from "@/shared/components/status-page";
 
 import { loginConsent } from "../content";
@@ -18,6 +19,7 @@ export function LoginPage() {
       title="Your Notchs, one message away."
       action={
         <div className="flex flex-col gap-4">
+          <SessionEndedNotice />
           <WhatsAppLoginButton />
           <p className="max-w-sm text-sm text-muted">
             {loginConsent.before}{" "}

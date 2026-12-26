@@ -11,8 +11,8 @@ import { useVenuePath } from "../../hooks/use-venue-path";
 import type { ScenarioPage } from "../../mock/scenario";
 import { SHOWS_EXAMPLES, VENUE_DATA_MODE } from "../../services/config";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { ButtonLink } from "@/shared/components/dashboard/button";
 import { Banner, UnavailableBox } from "@/shared/components/dashboard/states";
+import { SectionLink } from "../ui/section-link";
 import { NotificationsMenu } from "./notifications-menu";
 import { PreviewStateMenu } from "./preview-state-menu";
 
@@ -89,9 +89,9 @@ function HiddenWhileOff() {
       title={copy.title}
       body={copy.body}
     >
-      <ButtonLink variant="primary" href={venueRoutes.billing}>
+      <SectionLink variant="primary" href={venueRoutes.billing}>
         {copy.restart}
-      </ButtonLink>
+      </SectionLink>
     </UnavailableBox>
   );
 }

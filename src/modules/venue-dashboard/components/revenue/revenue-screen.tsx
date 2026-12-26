@@ -7,7 +7,7 @@ import { venueRoutes } from "@/config/routes";
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
 import { useSession } from "../../hooks/use-session";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/shared/components/dashboard/toast";
 import { useRevenue } from "../../hooks/use-venue-data";
 import { exportRevenueCsv } from "../../lib/exports";
 import { digitsToNumber, formatNumber, formatRupees } from "../../lib/format";
@@ -18,7 +18,7 @@ import { ChartLegend, chartColors } from "../charts/chart-frame";
 import { Columns } from "../charts/columns";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/dashboard/button";
 import {
   Card,
   Grid,
@@ -31,6 +31,7 @@ import { MetricCard } from "@/shared/components/dashboard/metric-card";
 import { QueryBoundary } from "../ui/query-boundary";
 import { Banner } from "@/shared/components/dashboard/states";
 import { Table, TableWrap, Td, Th } from "@/shared/components/dashboard/table";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.revenue;
 const BILL_DIGITS = 5;
@@ -232,14 +233,14 @@ function RevenueBody({ data }: { data: RevenueResponse }) {
                   <span className="text-[13px] text-muted">
                     {copy.trialBody}
                   </span>
-                  <ButtonLink
+                  <SectionLink
                     variant="text"
                     size="sm"
                     className="h-8 px-0 text-[13px]"
                     href={venueRoutes.billing}
                   >
                     {copy.choose}
-                  </ButtonLink>
+                  </SectionLink>
                 </div>
               )}
             </Card>

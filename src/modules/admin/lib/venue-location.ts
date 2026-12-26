@@ -43,7 +43,7 @@ export type LocationMessages = {
   unreadableLink: string;
   areaInvalid: string;
   venueNotFound: string;
-  adminOnly: string;
+  denied: string;
   failed: string;
 };
 
@@ -188,8 +188,9 @@ export function explainLocationError(
       return { errors: { area: messages.areaInvalid } };
     case "admin.venue_not_found":
       return { errors: { form: messages.venueNotFound }, venueGone: true };
+    case "admin.permission_denied":
     case "auth.admin_role_required":
-      return { errors: { form: messages.adminOnly } };
+      return { errors: { form: messages.denied } };
   }
   if (error.status === 422 && Array.isArray(error.details)) {
     const errors: LocationErrors = {};

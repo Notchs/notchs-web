@@ -33,6 +33,14 @@
   }
 }
 
+/* The admin panel's own theme choice (AdminThemeMarker) beats the device's. */
+:root:has([data-admin-theme="light"]) {
+  @apply tone-paper;
+}
+:root:has([data-admin-theme="dark"]) {
+  @apply tone-ink;
+}
+
 @theme inline {
   --color-ink: var(--ink);
   --color-paper: var(--paper);
