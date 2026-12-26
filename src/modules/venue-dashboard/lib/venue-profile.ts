@@ -1,3 +1,10 @@
+import {
+  DESCRIPTION_LIMIT,
+  instagramHandle,
+  isContactNumber,
+  isHttpUrl,
+} from "@/shared/lib/venue-profile";
+
 import { content } from "../content";
 import { VENUE_DATA_MODE } from "../services/config";
 import type { VenueProfile } from "../types";
@@ -5,7 +12,7 @@ import type { VenueProfile } from "../types";
 const { errors } = content.venuePage;
 
 export const VENUE_PAGE_LIMITS = {
-  description: 280,
+  description: DESCRIPTION_LIMIT,
 } as const;
 
 export type ProfileField =
@@ -55,19 +62,6 @@ export const PENDING_FIELDS: ReadonlySet<ProfileField> = new Set(
     : [],
 );
 
-const isHttpUrl = (value: string) => /^https?:\/\/\S+\.\S+/.test(value);
-const INSTAGRAM_URL =
-  /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([a-z0-9._]{1,30})\/?(?:\?.*)?$/i;
-const INSTAGRAM_HANDLE = /^@?([a-z0-9._]{1,30})$/i;
-
-/** "kahwahouse" from a profile link or a handle; null when it's neither. */
-export function instagramHandle(value: string) {
-  const text = value.trim();
-  return (
-    text.match(INSTAGRAM_URL)?.[1] ?? text.match(INSTAGRAM_HANDLE)?.[1] ?? null
-  );
-}
-
 /** The days the venue is open, Monday first. */
 export const openDays = (profile: VenueProfile) =>
   profile.hours.map((day) => !day.closed);
@@ -98,7 +92,7 @@ export function profileErrors(profile: VenueProfile) {
   check("logo", !profile.hasLogo, errors.logo);
   check("cover", !profile.hasCover, errors.cover);
   if (!phone) check("phone", true, errors.phone);
-  else check("phone", !/^[0-9+() -]{10,20}$/.test(phone), errors.phoneFormat);
+  else check("phone", !isContactNumber(phone), errors.phoneFormat);
 
   // Step 2: location.
   check("country", !profile.country, errors.country);

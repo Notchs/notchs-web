@@ -6,12 +6,12 @@ import { routes } from "@/config/routes";
 
 import { apiProvider } from "../services/api.provider";
 import { useSession } from "./use-session";
-import { useVenueDraft } from "./use-venue-draft";
+import { useDraftGuard } from "./use-venue-draft";
 
 /** Ends the session and goes to the login page, unless edits hold it back. */
 export function useLogOut() {
   const { close } = useSession();
-  const { holdNavigation } = useVenueDraft();
+  const holdNavigation = useDraftGuard();
   return useCallback(() => {
     if (holdNavigation(routes.venueLogin)) return;
     close();

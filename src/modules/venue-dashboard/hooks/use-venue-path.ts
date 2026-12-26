@@ -2,15 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
-import { venueConfig } from "@/config/venue";
-
-/** "/venue/visits" -> "/visits"; other paths unchanged. */
-function withoutAppPath(path: string) {
-  const { appPath } = venueConfig;
-  return path === appPath || path.startsWith(`${appPath}/`)
-    ? path.slice(appPath.length) || "/"
-    : path;
-}
+import { withoutAppPath } from "../lib/access";
 
 /**
  * Says whether a dashboard link is the page being shown. Behind the venue

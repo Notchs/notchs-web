@@ -17,6 +17,7 @@ import {
   formatDateTime,
 } from "./admin-ui";
 import { useAdminAction } from "./use-admin-action";
+import { useCan } from "./use-can";
 
 const copy = adminContent.notchs;
 const VENUE_CODE = /^VEN-[0-9A-Z]{8}$/;
@@ -39,6 +40,7 @@ export function AdminNotchs() {
   );
   const { data, error, refresh } = useAdminQuery(fetcher);
   const action = useAdminAction();
+  const canRemove = useCan()("notchs", "delete");
 
   const remove = (notch: AdminNotch) => {
     const reason = window.prompt(
@@ -116,7 +118,7 @@ export function AdminNotchs() {
                   </Pill>
                 </Td>
                 <Td>
-                  {notch.status === "valid" && (
+                  {canRemove && notch.status === "valid" && (
                     <AdminButton
                       tone="danger"
                       disabled={action.busy}

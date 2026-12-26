@@ -1,5 +1,15 @@
+import {
+  DEFAULT_CLOSES,
+  DEFAULT_OPENS,
+  instagramHandle,
+  WEEK,
+} from "@/shared/lib/venue-profile";
+import type {
+  ApiVenueProfile,
+  OpeningHours,
+} from "@/shared/types/venue-profile";
+
 import { stateOfCity } from "../lib/locations";
-import { instagramHandle } from "../lib/venue-profile";
 import type {
   BillingResponse,
   CohortRow,
@@ -12,9 +22,7 @@ import type {
   OverviewResponse,
   PairingLink,
   SessionResponse,
-  SettingsResponse,
   ShareStat,
-  TeamResponse,
   VenueProfile,
   VenueProfileResponse,
   VisitRecord,
@@ -34,6 +42,9 @@ export type ApiVenueMe = {
   email: string;
   role: string;
   venue: { name: string; venue_code: string; status: string };
+  /** Reward codes waiting at the counter right now. */
+  waiting_codes?: number | null;
+  permissions?: string[] | null;
 };
 
 type ApiDay = { day: string; visits: number; new_guests: number };
@@ -131,6 +142,8 @@ export function toSession(me: ApiVenueMe): SessionResponse {
       memberEmail: me.email,
       firstName,
     },
+    waitingCodes: me.waiting_codes ?? 0,
+    permissions: me.permissions ?? undefined,
     notifications: [],
     ranges: dateRanges,
   };
@@ -370,29 +383,27 @@ export const toPairingLink = (api: {
 }): PairingLink => ({ url: api.url, expiresAt: api.expires_at });
 
 /** The counter page: the phone (none until one pairs) and what Notchs can
- * see of the setup. `overview` gives the latest visit and today's count. */
+ * see of the setup. `overview` gives the latest visit and today's count; null
+ * without a paired phone, when the page shows only how to pair one. */
+/** `overview` is null without a phone, or when the login can't see insights. */
 export function toCounter(
   counter: ApiCounter | null,
-  overview: ApiOverview,
+  overview: ApiOverview | null,
 ): CounterResponse {
   const paired = counter?.paired ?? false;
   const lastSeen = counter?.last_seen_at ?? "";
-  const today = overview.activity.daily_visits.at(-1)?.visits ?? 0;
+  const now = overview ? Date.parse(overview.calculated_at) : Date.now();
   return {
     device: {
       name: counter?.counter_name ?? "Counter 1",
       status: !paired ? "none" : counter?.online ? "online" : "offline",
       lastHeartbeat: lastSeen,
       minutesSinceHeartbeat: lastSeen
-        ? Math.max(
-            0,
-            Math.round(
-              (Date.parse(overview.calculated_at) - Date.parse(lastSeen)) /
-                60_000,
-            ),
-          )
+        ? Math.max(0, Math.round((now - Date.parse(lastSeen)) / 60_000))
         : 0,
-      lastVerifiedVisit: overview.counter.last_verified_visit_at ?? "",
+      lastVerifiedVisit: overview
+        ? (overview.counter.last_verified_visit_at ?? "")
+        : null,
       batteryPercent: null,
       charging: false,
       pairedOn: counter?.paired_at
@@ -404,12 +415,21 @@ export function toCounter(
           })
         : "—",
       browser: "—",
-      verifiedToday: today,
+      verifiedToday: overview
+        ? (overview.activity.daily_visits.at(-1)?.visits ?? 0)
+        : null,
     },
     // Only the steps Notchs can see; signs and tents aren't tracked yet.
     checklist: [
       { key: "paired", done: paired },
-      { key: "liveTest", done: overview.first_days.verified_visits > 0 },
+      ...(overview
+        ? [
+            {
+              key: "liveTest" as const,
+              done: overview.first_days.verified_visits > 0,
+            },
+          ]
+        : []),
     ],
     exampleCodes: ["000000"],
     rotationSeconds: counter?.code_changes_every_seconds ?? 30,
@@ -417,32 +437,6 @@ export function toCounter(
 }
 
 /* ---------- The owner's own place (notchs-api `venues/profile.py`) ---------- */
-
-export type ApiVenueProfile = {
-  venue_code: string;
-  name: string;
-  category: string;
-  category_name: string;
-  scan_code: string;
-  status: string;
-  city: string;
-  area_id: string | null;
-  area: string | null;
-  address: string | null;
-  landmark: string | null;
-  /** The one-line tagline. */
-  tagline: string | null;
-  full_description: string | null;
-  menu_url: string | null;
-  website_url: string | null;
-  instagram_handle: string | null;
-  contact_phone: string | null;
-  amenities: string[];
-  visible_on_discover: boolean;
-  opening_hours: Record<string, [string, string][]> | null;
-  area_options: { id: string; name: string }[];
-  amenity_options: string[];
-};
 
 export type ApiVenueBilling = {
   amount_due_paise: number;
@@ -464,15 +458,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   other: "Other",
 };
 
-/** Monday first, as the screens show the week. */
-const WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
-const DEFAULT_OPENS = "09:00";
-const DEFAULT_CLOSES = "23:00";
-
-export function toVenueProfile(
-  api: ApiVenueProfile,
-  billing: ApiVenueBilling | null,
-): VenueProfileResponse {
+export function toVenueProfile(api: ApiVenueProfile): VenueProfileResponse {
   const hours: DayHours[] = WEEK.map((day) => {
     const first = api.opening_hours?.[day]?.[0];
     return first
@@ -515,9 +501,6 @@ export function toVenueProfile(
       visitsLabel: "—",
       ratingLabel: "—",
       rankLabel: "—",
-      foundingBadge: billing?.founding_number
-        ? `Founding #${billing.founding_number}`
-        : "",
       coordinates: "",
     },
     categories: [CATEGORY_LABELS[api.category] ?? api.category],
@@ -532,7 +515,7 @@ export function toVenueProfileBody(
   profile: VenueProfile,
   areas: { id: string; name: string }[],
 ) {
-  const opening_hours: Record<string, [string, string][]> = {};
+  const opening_hours: OpeningHours = {};
   profile.hours.forEach((day, index) => {
     if (!day.closed) opening_hours[WEEK[index]] = [[day.opens, day.closes]];
   });
@@ -572,33 +555,5 @@ export function toBilling(api: ApiVenueBilling): BillingResponse {
     nextCharge: "",
     failedOn: "",
     invoices: [],
-  };
-}
-
-/** One login per place (team decision): the team is just that login. */
-export function toTeam(me: ApiVenueMe): TeamResponse {
-  return {
-    enabled: false,
-    members: [
-      {
-        id: "me",
-        name: me.name,
-        email: me.email,
-        role: me.role === "owner" ? "Owner" : "Manager",
-        status: "Active",
-        lastActive: "",
-        isYou: true,
-      },
-    ],
-    permissions: [],
-  };
-}
-
-export function toSettings(me: ApiVenueMe): SettingsResponse {
-  return {
-    email: me.email,
-    supportEmail: "",
-    supportHours: "",
-    preferences: null,
   };
 }

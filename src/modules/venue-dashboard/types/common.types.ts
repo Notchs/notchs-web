@@ -51,7 +51,6 @@ export type VenueAccount = {
   trial: VenueTrial | null;
   /** Since the venue joined. */
   soFar: { visits: number; sales: number };
-  waitingCodes: number;
   hasNewCard: boolean;
 };
 
@@ -59,6 +58,13 @@ export type SessionResponse = {
   session: VenueSession;
   /** Missing while the API can't send it: no badges and no trial line then. */
   account?: VenueAccount;
+  /** Reward codes waiting at the counter, for the badge on Verify. */
+  waitingCodes: number;
+  /**
+   * What the login can do, as "module.action" keys, e.g. "rewards.edit". Read
+   * them with useCan(). Missing from an API without venue roles.
+   */
+  permissions?: string[];
   notifications: VenueNotification[];
   ranges: DateRangeOption[];
 };

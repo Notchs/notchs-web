@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { content } from "../../content";
+import { isRefused } from "../../services/api.provider";
 import { NotLiveError } from "../../services/not-live";
 import { Badge } from "@/shared/components/dashboard/badges";
 import {
@@ -27,6 +28,9 @@ export function QueryBoundary<T>({
         body={content.common.notLiveBody}
       />
     );
+  }
+  if (isRefused(query.error)) {
+    return <p className="m-0 text-muted">{content.common.refused}</p>;
   }
   if (query.error) return <ErrorState onRetry={query.refresh} />;
   if (query.data === undefined) return skeleton ?? <PageSkeleton />;

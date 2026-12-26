@@ -87,10 +87,11 @@ export function CityPulseView({ initial }: { initial: PlaceMap | null }) {
       />
       <CityBar className="mb-4 lg:mb-6" />
       <PulseMap
-        // Another city, or new places or ranks, starts the map afresh.
-        key={[slug, ...stops.map((stop) => `${stop.key}:${stop.tag}`)].join(
-          "|",
-        )}
+        // Another city, or new places, ranks or closures, starts the map afresh.
+        key={[
+          slug,
+          ...stops.map((stop) => `${stop.key}:${stop.tag}:${stop.isOpen}`),
+        ].join("|")}
         stops={stops}
         center={centerOf(city)}
         mapAlt={placeMapContent.mapAlt(city.name)}

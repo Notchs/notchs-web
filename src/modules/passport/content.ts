@@ -111,10 +111,13 @@ export const dashboardContent = {
       `${points === 1 ? "1 point" : `${points} points`} earned here`,
     firstLast: (first: string, last: string) =>
       first === last ? `Your visit: ${first}` : `First ${first} · last ${last}`,
-    rewardsSoon: {
-      title: "Rewards at this place",
-      body: "Rewards you can claim at the counter are coming soon. Your visits here are saved.",
-    },
+    rewardsTitle: "Rewards here",
+    pointsHere: (points: number) => `${points} points to spend here`,
+    rewardReady: (points: number) => `${points} pts · ready`,
+    rewardToGo: (points: number, visits: string) => `${points} pts · ${visits}`,
+    rewardPaused: (points: number) => `${points} pts · paused for now`,
+    rewardsOff:
+      "This place hasn't switched rewards on yet. Your points here are safe.",
     missingTitle: "We couldn't find that place.",
     missingBody: "Only places you have a Notch at have a page here.",
   },
@@ -150,32 +153,31 @@ export const dashboardContent = {
     readyNow: (reward: string) => `${reward} ready`,
     offSafe: "Not on Notchs right now · points safe",
     status: { given: "Given", returned: "Points back" },
-    live: {
-      emptyTitle: "No rewards at your places yet",
-      emptyBody:
-        "When a place you visit switches rewards on, they show here. Each Notch adds 10 points at that place.",
-      points: (points: number, visits: number) =>
-        `You have ${points} points here · ${visits} ${visits === 1 ? "Notch" : "Notchs"}`,
-      needed: (points: number, visits: number) =>
-        `${points} points · ${visits} visits`,
-      toGo: (points: number, visits: number) =>
-        `${points} more points · about ${visits} more ${visits === 1 ? "visit" : "visits"}`,
-      notchFirst:
-        "You have enough points. Get your Notch here today, then claim at the counter.",
-      soldOut: "All given for today. Try again tomorrow.",
-      soldOutBadge: "Sold out today",
-      waitingElsewhere: "Use your code above first.",
-      waitingTitle: "Your code at the counter",
-      waitingBody: (reward: string) =>
-        `${reward}. Show this code to the staff.`,
-      claimFailed: "That didn't work. Please try again.",
-      results: {
-        given: (reward: string) =>
-          `Enjoy your ${reward.replace(/^Free /, "")}!`,
-        rejected: "The staff didn't give it. Your points are back.",
-        expired: "This code ran out. Your points are back.",
-        cancelled: "This code was cancelled. Your points are back.",
-      },
+    noneHere: "No rewards here yet",
+    needNotch: "Get your Notch here today first",
+    paused: "Paused by the place for now",
+    waitingTitle: "Your code is still working",
+    waitingLine: (reward: string, place: string) => `${reward} · ${place}`,
+    showCode: "Show my code",
+    noPlaces: "No places yet",
+    noPlacesBody:
+      "Get your first Notch at a place to start collecting points there.",
+    historyEmpty: "No claims yet",
+    historyEmptyBody:
+      "Rewards you claim at the counter show up here, with what happened.",
+    more: "Show more",
+    what: {
+      given: "Given at the counter",
+      rejected: (reason: string) => `Not given: ${reason}`,
+      expired: "The code ran out",
+      cancelled: "Cancelled: the visit was removed",
+      waiting: "Code waiting",
+    },
+    reasons: {
+      stock: "Out of stock",
+      person: "Wrong person",
+      changed_mind: "Changed their mind",
+      other: "Other",
     },
   },
   claim: {
@@ -200,6 +202,16 @@ export const dashboardContent = {
       "If the staff reject it or the code runs out, your points come back.",
     done: "Close",
     exampleCode: "4827",
+    failed: "Couldn't get a code. Please try again.",
+    givenTitle: (reward: string) =>
+      `Enjoy your ${reward.replace(/^Free /, "")}!`,
+    givenBody: (points: number) =>
+      `${points} points were used here. Your City XP stays the same.`,
+    rejectedTitle: (reason: string) =>
+      `The staff didn't give it: ${reason.toLowerCase()}.`,
+    pointsBack: (points: number) => `Your ${points} points are back.`,
+    cancelled:
+      "This code was cancelled because the visit was removed. Your points are back.",
   },
   place: {
     kind: { cafe: "Café", turf: "Turf & gym", event: "Event" },
@@ -207,7 +219,7 @@ export const dashboardContent = {
     visitNo: (n: number) =>
       `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"} visit`,
     pointsTitle: "Your points here",
-    pointsRule: "+10 per visit, once every 12 hours",
+    pointsRule: "+10 per visit, counted once a day",
     pointsOnlyHere: (place: string, xp: number) =>
       `Points only work here. Your City XP from ${place}: ${xp}.`,
     rewardsTitle: (place: string) => `Rewards at ${place}`,

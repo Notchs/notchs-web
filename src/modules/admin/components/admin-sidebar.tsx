@@ -11,6 +11,7 @@ import { cn } from "@/shared/lib/cn";
 
 import { adminContent } from "../content";
 import { AdminNav } from "./admin-nav";
+import { AdminProfileMenu } from "./admin-profile-menu";
 
 function AdminBrand({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -40,7 +41,8 @@ export function AdminSidebar() {
     <aside className="sticky top-0 z-40 border-b border-line bg-background lg:flex lg:h-svh lg:flex-col lg:border-r lg:border-b-0">
       <div className="flex h-16 items-center justify-between gap-3 px-gutter lg:h-20 lg:px-5">
         <AdminBrand onNavigate={closeMenu} />
-        <div className="flex items-center lg:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
+          <AdminProfileMenu onOpen={closeMenu} />
           <button
             type="button"
             aria-expanded={menuOpen}

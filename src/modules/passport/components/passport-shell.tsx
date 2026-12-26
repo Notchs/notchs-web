@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 
 import { routes } from "@/config/routes";
 import {
@@ -14,6 +14,7 @@ import {
 } from "@/shared/components/dashboard/shell";
 import { ErrorState } from "@/shared/components/dashboard/states";
 import { forgetSignedIn, rememberSignedIn } from "@/shared/lib/signed-in";
+import { useSessionEnd } from "@/shared/lib/use-session-end";
 
 import { shellContent } from "../content";
 import { getMe, isLoggedOut, type Me } from "../lib/api";
@@ -45,22 +46,32 @@ const sectionOf = (pathname: string) =>
     ? routes.passportNotchs
     : pathname;
 
+/** The picture's link works for 15 minutes; after 10 the profile gets a new one. */
+const PHOTO_FRESH_MS = 10 * 60_000;
+
+/** The customer, and when their picture's link was made. */
+type LoadedMe = { me: Me; photoAt: number };
+
+const loadMe = (): Promise<LoadedMe> =>
+  getMe().then((me) => ({ me, photoAt: Date.now() }));
+
 /**
  * Frame for every passport page: the same sidebar, icon rail and phone tab
  * bar as the venue dashboard. Loads the customer once; someone who isn't
- * logged in goes to the login page.
+ * logged in, or whose login ends, goes to the login page. The login link opens
+ * from WhatsApp, always on the passport's first page, so there is no way back
+ * to this one.
  */
 export function PassportShell({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const me = useLoad(getMe);
-  const { data, setData } = me;
-  const loggedOut = isLoggedOut(me.error);
+  const ended = useSessionEnd("user", { login: routes.login });
+  const me = useLoad(loadMe);
+  const { data: loaded, setData } = me;
+  const data = ended ? undefined : loaded?.me;
+  const loggedOut = ended || isLoggedOut(me.error);
 
   useEffect(() => {
-    if (!loggedOut) return;
-    forgetSignedIn();
-    router.replace(routes.login);
-  }, [loggedOut, router]);
+    if (loggedOut) forgetSignedIn();
+  }, [loggedOut]);
 
   // Lets the homepage open this customer's home city.
   const loggedIn = Boolean(data);
@@ -68,15 +79,34 @@ export function PassportShell({ children }: { children: ReactNode }) {
     if (loggedIn) rememberSignedIn();
   }, [loggedIn]);
 
+  const setMe = useCallback(
+    (next: Me) =>
+      setData({
+        me: next,
+        // The same link is as old as it was.
+        photoAt:
+          loaded && next.photo_url === loaded.me.photo_url
+            ? loaded.photoAt
+            : Date.now(),
+      }),
+    [loaded, setData],
+  );
   const context = useMemo(
-    () => (data ? { me: data, setMe: setData } : null),
-    [data, setData],
+    () =>
+      loaded
+        ? {
+            me: loaded.me,
+            setMe,
+            isPhotoFresh: () => Date.now() - loaded.photoAt < PHOTO_FRESH_MS,
+          }
+        : null,
+    [loaded, setMe],
   );
 
   return (
     <DashboardFrame>
       <PassportSidebar me={data} />
-      {context ? (
+      {context && !ended ? (
         <MeContext.Provider value={context}>{children}</MeContext.Provider>
       ) : (
         <main className="flex min-h-0 min-w-0 flex-col overflow-y-auto p-4 sm:p-6">

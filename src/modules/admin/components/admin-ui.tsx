@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 
 import { adminContent } from "../content";
+import { isRefused } from "../lib/api";
 
 export function Panel({
   className,
@@ -31,9 +32,9 @@ export function AdminButton({
       className={cn(
         "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50",
         tone === "plain" && "border border-line hover:bg-block",
-        tone === "dark" && "bg-ink text-paper hover:opacity-90",
+        tone === "dark" && "bg-foreground text-background hover:opacity-90",
         tone === "danger" &&
-          "border border-[#ff5b35] text-[#c2410c] hover:bg-[#ff5b35]/10",
+          "border border-[#ff5b35] text-unnotched hover:bg-[#ff5b35]/10",
         className,
       )}
       {...props}
@@ -54,7 +55,7 @@ export function Pill({
         "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
         tone === "plain" && "bg-block text-muted",
         tone === "good" && "bg-ink text-volt",
-        tone === "warn" && "bg-[#ff5b35]/15 text-[#c2410c]",
+        tone === "warn" && "bg-[#ff5b35]/15 text-unnotched",
       )}
     >
       {children}
@@ -142,7 +143,9 @@ export function LoadState({
   }
   return (
     <div className="grid justify-items-center gap-3 py-10 text-center">
-      <p className="font-semibold">{adminContent.loadFailed}</p>
+      <p className="font-semibold">
+        {isRefused(error) ? adminContent.denied : adminContent.loadFailed}
+      </p>
       <AdminButton onClick={onRetry}>{adminContent.retry}</AdminButton>
     </div>
   );
@@ -199,6 +202,17 @@ export function SelectBox({
     </label>
   );
 }
+
+/** A day with its year, e.g. "3 Dec 2026". */
+export const formatDate = (iso: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Kolkata",
+      })
+    : adminContent.emptyValue;
 
 export const formatDateTime = (iso: string | null) =>
   iso

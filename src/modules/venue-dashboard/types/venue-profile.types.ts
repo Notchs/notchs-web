@@ -39,7 +39,6 @@ export type PublicStats = {
   visitsLabel: string;
   ratingLabel: string;
   rankLabel: string;
-  foundingBadge: string;
   coordinates: string;
 };
 

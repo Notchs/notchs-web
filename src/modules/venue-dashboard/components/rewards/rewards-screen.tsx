@@ -1,14 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { cn } from "@/shared/lib/cn";
 
 import { content, pageTitles } from "../../content";
 import { useAction } from "../../hooks/use-action";
+import { useCan } from "../../hooks/use-can";
 import { useSession } from "../../hooks/use-session";
 import { useRewards } from "../../hooks/use-venue-data";
-import { formatNumber, formatRupees } from "../../lib/format";
+import { formatNumber, formatRupees, formatWhen } from "../../lib/format";
 import { venueData } from "../../services/venue-data.service";
 import type { Reward, RewardsResponse } from "../../types";
 import { VenuePage } from "../shell/venue-page";
@@ -31,24 +33,27 @@ const copy = content.rewards;
 
 export function RewardsScreen() {
   const query = useRewards();
+  const can = useCan();
+  const canSuggest = can("rewards", "create");
   const form = useRef<HTMLDivElement>(null);
   // A turned-down reward reopens in the form; the key starts it afresh.
   const [editing, setEditing] = useState<Reward | null>(null);
 
   const openForm = (reward: Reward | null) => {
-    setEditing(reward);
+    // Drawn first: without "create" the form is only there while editing.
+    flushSync(() => setEditing(reward));
     form.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     form.current?.querySelector("input")?.focus({ preventScroll: true });
   };
 
   return (
     <VenuePage
-      example
       hiddenWhenOff
       title={pageTitles.rewards}
       scenarioPage="rewards"
       primary={
-        query.data?.enabled && (
+        query.data?.enabled &&
+        canSuggest && (
           <Button variant="primary" size="sm" onClick={() => openForm(null)}>
             {copy.suggest}
           </Button>
@@ -78,15 +83,17 @@ export function RewardsScreen() {
                 </section>
                 <div className="flex min-w-0 flex-col gap-4">
                   <div ref={form}>
-                    <SuggestRewardForm
-                      key={editing?.id ?? "new"}
-                      from={editing}
-                      pointsPerVisit={data.rules.pointsPerVisit}
-                      onSent={() => {
-                        setEditing(null);
-                        query.refresh();
-                      }}
-                    />
+                    {(editing ? can("rewards", "edit") : canSuggest) && (
+                      <SuggestRewardForm
+                        key={editing?.id ?? "new"}
+                        from={editing}
+                        pointsPerVisit={data.rules.pointsPerVisit}
+                        onSent={() => {
+                          setEditing(null);
+                          query.refresh();
+                        }}
+                      />
+                    )}
                   </div>
                   <Card className="gap-2.5 border-0 bg-block p-5">
                     <h2 className="m-0 text-[15px] font-semibold">
@@ -102,7 +109,10 @@ export function RewardsScreen() {
               </SideGrid>
             </>
           ) : (
-            <NotAvailable />
+            <NotAvailable
+              requestedAt={data.accessRequestedAt}
+              onAsked={query.refresh}
+            />
           )
         }
       </QueryBoundary>
@@ -110,23 +120,40 @@ export function RewardsScreen() {
   );
 }
 
-function NotAvailable() {
+function NotAvailable({
+  requestedAt,
+  onAsked,
+}: {
+  requestedAt: string | null;
+  onAsked: () => void;
+}) {
   const { run, isBusy } = useAction();
+  const canAsk = useCan()("rewards", "create");
   return (
     <UnavailableBox
       badge={<Badge tone="line">{copy.unavailableBadge}</Badge>}
       title={copy.unavailableTitle}
       body={copy.unavailableBody}
     >
-      <Button
-        variant="dark"
-        disabled={isBusy}
-        onClick={() =>
-          run(venueData.requestRewardsAccess, copy.earlyAccessDone)
-        }
-      >
-        {copy.earlyAccess}
-      </Button>
+      {requestedAt ? (
+        <p role="status" className="m-0 text-sm font-semibold">
+          {copy.accessRequested(formatWhen(requestedAt))}
+        </p>
+      ) : canAsk ? (
+        <Button
+          variant="dark"
+          disabled={isBusy}
+          onClick={async () => {
+            if (
+              await run(venueData.requestRewardsAccess, copy.earlyAccessDone)
+            ) {
+              onAsked();
+            }
+          }}
+        >
+          {copy.earlyAccess}
+        </Button>
+      ) : null}
     </UnavailableBox>
   );
 }
@@ -135,7 +162,10 @@ function Rules({ data }: { data: RewardsResponse }) {
   const venue = useSession().data?.session.venueName ?? "";
   const rules = [
     { value: `+${data.rules.pointsPerVisit}`, text: copy.perVisit },
-    { value: copy.hours(data.rules.hoursBetween), text: copy.between },
+    {
+      value: copy.perDay(data.rules.visitsPerDay),
+      text: copy.perDayNote(data.rules.visitsPerDay),
+    },
     { value: copy.free, text: copy.freeNote(venue) },
   ];
   return (
@@ -220,18 +250,17 @@ function RewardCard({
   onEdit: () => void;
 }) {
   const { run } = useAction();
+  const canEdit = useCan()("rewards", "edit");
   const { label, tone } = statusOf(reward);
   const isLive = reward.status === "live";
   const line = [
-    copy.line(
-      reward.points,
-      Math.ceil(reward.points / data.rules.pointsPerVisit),
-    ),
+    copy.line(reward.points, reward.visitsNeeded),
     isLive
-      ? reward.note
+      ? reward.switchedAt &&
+        copy.switched(reward.on, formatWhen(reward.switchedAt))
       : reward.status === "pending"
         ? reward.cost != null && copy.cost(formatRupees(reward.cost))
-        : copy.sent(reward.sentOn),
+        : copy.sent(formatWhen(reward.sentAt)),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -253,7 +282,7 @@ function RewardCard({
           <span className="text-[13px] text-muted">{line}</span>
         </span>
         <Badge tone={tone}>{label}</Badge>
-        {isLive && (
+        {isLive && canEdit && (
           <Toggle
             checked={reward.on}
             label={copy.switchLabel(reward.name)}
@@ -280,6 +309,9 @@ function RewardCard({
               {copy.costEach}
             </span>
           )}
+          {reward.dailyLimit != null && (
+            <span>{copy.limit(reward.dailyLimit)}</span>
+          )}
           <span>{reward.on ? copy.claimable : copy.hidden}</span>
         </div>
       )}
@@ -289,7 +321,7 @@ function RewardCard({
           aria-label={copy.progressLabel}
           className="m-0 flex list-none flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line p-0 pt-3 text-[13px]"
         >
-          {copy.progress(reward.sentOn).map((step, index) => (
+          {copy.progress(formatWhen(reward.sentAt)).map((step, index) => (
             <li
               key={step}
               className={cn(
@@ -317,9 +349,11 @@ function RewardCard({
           <span className="text-sm">
             <b className="text-unnotched">{copy.team}</b> “{reward.reviewNote}”
           </span>
-          <Button size="sm" className="text-sm" onClick={onEdit}>
-            {copy.editAgain}
-          </Button>
+          {canEdit && (
+            <Button size="sm" className="text-sm" onClick={onEdit}>
+              {copy.editAgain}
+            </Button>
+          )}
         </div>
       )}
     </Card>

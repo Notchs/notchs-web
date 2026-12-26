@@ -1,11 +1,11 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminCustomer } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
 import {
   AdminButton,
@@ -18,16 +18,26 @@ import {
   Td,
   formatDateTime,
 } from "./admin-ui";
+import { HistoryLink } from "./history-link";
 import { useAdminAction } from "./use-admin-action";
+import { useCan } from "./use-can";
 
 const copy = adminContent.customers;
 
-/** Customers by handle; only the last 4 digits of a phone number, ever. */
+/**
+ * Customers by handle; only the last 4 digits of a phone number, ever. A link
+ * can open a search: `?q=<handle>`.
+ */
 export function AdminCustomers() {
+  const asked = useSearchParams().get("q") ?? "";
+  return <CustomerList key={asked} opensOn={asked} />;
+}
+
+function CustomerList({ opensOn }: { opensOn: string }) {
   const { label, description } = adminSectionByKey("customers");
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(opensOn);
   const fetcher = useCallback(
     () =>
       adminApi.customers({
@@ -40,7 +50,7 @@ export function AdminCustomers() {
   );
   const { data, error, refresh } = useAdminQuery(fetcher);
   const action = useAdminAction();
-  const canChange = useAdmin().role === "admin";
+  const canChange = useCan()("customers", "edit");
 
   const toggle = (customer: AdminCustomer) => {
     const next = customer.status === "active" ? "blocked" : "active";
@@ -93,7 +103,8 @@ export function AdminCustomers() {
                   <b className="block font-mono">{customer.handle}</b>
                   <span className="text-xs text-muted">
                     {customer.name ?? adminContent.emptyValue}
-                  </span>
+                  </span>{" "}
+                  <HistoryLink about={`@${customer.handle}`} />
                 </Td>
                 <Td className="font-mono">{customer.phone_last_4_digits}</Td>
                 <Td>{customer.city ?? adminContent.emptyValue}</Td>

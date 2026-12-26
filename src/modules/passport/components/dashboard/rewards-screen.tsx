@@ -13,7 +13,7 @@ const ExampleRewards = dynamic(() =>
   import("./example-rewards").then((module) => module.ExampleRewards),
 );
 
-/** This month's reward, then the rewards at each of the customer's places. */
+/** This month's reward, and the rewards at each place I've been notched. */
 export function RewardsScreen() {
   return (
     <PassportPage title={dashboardContent.titles.rewards}>

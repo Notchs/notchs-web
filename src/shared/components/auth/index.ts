@@ -13,3 +13,4 @@ export {
   type AuthBrand,
 } from "./auth-layout";
 export { AuthError, AuthSuccess } from "./auth-messages";
+export { SessionEndedNotice } from "./session-ended-notice";

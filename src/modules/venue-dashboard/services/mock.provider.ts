@@ -54,6 +54,7 @@ import type {
   PlanChoice,
   Redemption,
   RedemptionStatus,
+  RewardSuggestion,
 } from "../types";
 import type { VenueDataProvider } from "./venue-data.provider";
 
@@ -68,6 +69,7 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const store = {
   session: copy(sessionDummyData),
   rewards: copy(rewards),
+  accessRequestedAt: null as string | null,
   redemptions: copy(redemptions).map((row) =>
     row.status === "waiting"
       ? {
@@ -119,6 +121,22 @@ function settleRedemption(
   if (row) Object.assign(row, { status, rejectReason });
 }
 
+/** A suggestion as the API stores it: waiting for the Notchs team. */
+const suggested = (suggestion: RewardSuggestion) => ({
+  name: /^free /i.test(suggestion.name)
+    ? suggestion.name
+    : `Free ${suggestion.name}`,
+  points: suggestion.points,
+  visitsNeeded: Math.ceil(suggestion.points / 10),
+  cost: suggestion.cost,
+  dailyLimit: suggestion.dailyLimit,
+  note: suggestion.note,
+  status: "pending" as const,
+  on: false,
+  sentAt: new Date().toISOString(),
+  reviewNote: "",
+});
+
 /** Today's nine notches, as listed in the visit log. */
 const TODAY = { notches: 9, newCustomers: 3 };
 
@@ -130,9 +148,9 @@ export const mockProvider: VenueDataProvider = {
         active: !isOff(),
         trial: isOff() ? null : trial,
         soFar: { visits: soFarVisits, sales: soFarVisits * AVERAGE_BILL },
-        waitingCodes: waitingRedemption() ? 1 : 0,
         hasNewCard: true,
       },
+      waitingCodes: waitingRedemption() ? 1 : 0,
     }),
   async logOut() {},
   async markNotificationsRead() {
@@ -227,36 +245,37 @@ export const mockProvider: VenueDataProvider = {
     respond("rewards", () => ({
       ...rewardsSummaryDummyData,
       enabled: getScenario("rewards") !== "Not available yet",
+      accessRequestedAt: store.accessRequestedAt,
       rewards: store.rewards,
     })),
   async setRewardOn(id, on) {
     const reward = store.rewards.find((row) => row.id === id);
     if (reward) {
-      Object.assign(reward, {
-        on,
-        note: on ? "Switched on just now" : "Paused just now",
-      });
+      Object.assign(reward, { on, switchedAt: new Date().toISOString() });
     }
   },
   async suggestReward(suggestion) {
     store.rewards.unshift({
-      id: `n${store.rewards.length + 1}`,
-      name: suggestion.name,
-      points: suggestion.points,
-      cost: suggestion.cost,
-      status: "pending",
-      on: false,
+      ...suggested(suggestion),
+      id: `RWD-EXAMPLE${store.rewards.length + 1}`,
       given: 0,
-      note: "",
-      sentOn: "just now",
-      reviewNote: "",
+      switchedAt: null,
     });
   },
-  async requestRewardsAccess() {},
+  async sendRewardAgain(id, suggestion) {
+    const index = store.rewards.findIndex((row) => row.id === id);
+    if (index < 0) return;
+    const [reward] = store.rewards.splice(index, 1);
+    store.rewards.unshift({ ...reward, ...suggested(suggestion) });
+  },
+  async requestRewardsAccess() {
+    store.accessRequestedAt ??= new Date().toISOString();
+  },
 
   getRedemptions: () =>
     respond("verify", () => ({
       redemptions: currentRedemptions(),
+      waitingCount: waitingRedemption() ? 1 : 0,
       exampleCodes,
     })),
   async checkCode(code) {

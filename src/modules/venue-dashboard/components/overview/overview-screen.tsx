@@ -4,6 +4,7 @@ import { venueRoutes } from "@/config/routes";
 
 import { content, pageTitles } from "../../content";
 import { useCountdown } from "../../hooks/use-countdown";
+import { useCanOpen } from "../../hooks/use-can";
 import { useDateRange } from "../../hooks/use-date-range";
 import { useSession } from "../../hooks/use-session";
 import { useOverview } from "../../hooks/use-venue-data";
@@ -22,7 +23,6 @@ import { RangePicker } from "../shell/range-picker";
 import { TrialBar, TrialCard } from "../shell/trial-line";
 import { VenuePage } from "../shell/venue-page";
 import { Badge, ExampleTag } from "@/shared/components/dashboard/badges";
-import { ButtonLink } from "@/shared/components/dashboard/button";
 import {
   Card,
   Grid,
@@ -41,6 +41,7 @@ import { Banner } from "@/shared/components/dashboard/states";
 import { VENUE_DATA_MODE } from "../../services/config";
 import { OffBar, OffOverview } from "./off-overview";
 import { OverviewAnalytics } from "./overview-analytics";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.overview;
 const LATEST_COUNT = 5;
@@ -74,9 +75,9 @@ export function OverviewScreen() {
       }
       primary={
         !off && (
-          <ButtonLink variant="primary" size="sm" href={venueRoutes.verify}>
+          <SectionLink variant="primary" size="sm" href={venueRoutes.verify}>
             {copy.verify}
-          </ButtonLink>
+          </SectionLink>
         )
       }
     >
@@ -96,7 +97,11 @@ function OverviewBody({ data }: { data: OverviewResponse }) {
   const session = sessionData?.session;
   const period =
     sessionData?.ranges.find((item) => item.key === range)?.label ?? "";
-  const { activity, attention, card, standing } = data;
+  const canOpen = useCanOpen();
+  const { activity, card, standing } = data;
+  const attention = data.attention?.filter(({ kind }) =>
+    canOpen(copy.attention[kind].href),
+  );
   const visits = sum(activity.visits);
   const fresh = sum(activity.newVisitors);
   const repeat = activity.visits.map(
@@ -148,14 +153,14 @@ function OverviewBody({ data }: { data: OverviewResponse }) {
   const latest = (
     <Card className="gap-1 p-5">
       <SectionHead title={copy.latest}>
-        <ButtonLink
+        <SectionLink
           variant="text"
           size="sm"
           className="text-sm"
           href={venueRoutes.visits}
         >
           {copy.history}
-        </ButtonLink>
+        </SectionLink>
       </SectionHead>
       <div className="flex flex-col divide-y divide-line">
         {data.recentVisits.slice(0, LATEST_COUNT).map((visit) => (
@@ -178,9 +183,9 @@ function OverviewBody({ data }: { data: OverviewResponse }) {
               : content.common.never,
           )}
         >
-          <ButtonLink variant="dark" href={venueRoutes.counter}>
+          <SectionLink variant="dark" href={venueRoutes.counter}>
             {copy.troubleshoot}
-          </ButtonLink>
+          </SectionLink>
         </Banner>
       )}
 
@@ -248,9 +253,9 @@ function OverviewBody({ data }: { data: OverviewResponse }) {
             <span className="text-[13px] text-stone-light">
               {copy.card.body}
             </span>
-            <ButtonLink variant="volt" size="sm" href={venueRoutes.notchCard}>
+            <SectionLink variant="volt" size="sm" href={venueRoutes.notchCard}>
               {copy.card.cta}
-            </ButtonLink>
+            </SectionLink>
           </InkCard>
         </SideGrid>
       ) : (
@@ -272,6 +277,7 @@ function Metrics({
   fresh: number;
 }) {
   const { compare, range } = useDateRange();
+  const canOpen = useCanOpen();
   const rangeInfo = useSession().data?.ranges.find(
     (item) => item.key === range,
   );
@@ -351,7 +357,11 @@ function Metrics({
   return (
     <Grid columns={cards.length as 4 | 5 | 6} className="gap-3">
       {cards.map((card) => (
-        <MetricCard key={card.label} {...card} />
+        <MetricCard
+          key={card.label}
+          {...card}
+          href={card.href && canOpen(card.href) ? card.href : undefined}
+        />
       ))}
     </Grid>
   );
@@ -410,9 +420,9 @@ function WaitingCode({
           {copy.today.waitingNote(waiting.guestId, waiting.item, label)}
         </span>
       </span>
-      <ButtonLink variant="volt" size="sm" href={venueRoutes.verify}>
+      <SectionLink variant="volt" size="sm" href={venueRoutes.verify}>
         {copy.today.verify}
-      </ButtonLink>
+      </SectionLink>
     </div>
   );
 }

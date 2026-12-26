@@ -1,7 +1,11 @@
-import { AdminSettings, adminSectionMetadata } from "@/modules/admin";
+import { redirect } from "next/navigation";
 
-export const metadata = adminSectionMetadata("settings");
+import { adminRoutes } from "@/config/routes";
+import { adminMetadata } from "@/modules/admin";
 
+export const metadata = adminMetadata;
+
+/** Settings became System management: old links and bookmarks open Team. */
 export default function AdminSettingsPage() {
-  return <AdminSettings />;
+  redirect(adminRoutes.team);
 }

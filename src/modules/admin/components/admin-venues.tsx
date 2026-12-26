@@ -1,26 +1,36 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Link from "next/link";
+
+import { adminVenueRoute } from "@/config/routes";
+import { cn } from "@/shared/lib/cn";
 
 import { adminContent, adminSectionByKey } from "../content";
 import { adminApi, type AdminVenue } from "../lib/api";
 import { useAdminQuery } from "../lib/use-admin-query";
-import { useAdmin } from "./admin-gate";
 import { AdminPageHeader } from "./admin-page-header";
 import {
   AdminButton,
   LoadState,
   Pager,
-  Pill,
   SearchBox,
   SelectBox,
   Table,
   Td,
   formatDateTime,
 } from "./admin-ui";
+import { HistoryLink } from "./history-link";
 import { useAdminAction } from "./use-admin-action";
+import { useCan } from "./use-can";
+import { VenueStatusPill } from "./venue-status-pill";
 
 const copy = adminContent.venues;
+
+/** A confused counter or someone trying codes; a few scans say nothing yet. */
+const manyRefused = (venue: AdminVenue) =>
+  venue.scans_last_7_days >= 10 &&
+  venue.refused_scans_last_7_days * 3 > venue.scans_last_7_days;
 
 export function AdminVenues() {
   const { label, description } = adminSectionByKey("venues");
@@ -39,7 +49,7 @@ export function AdminVenues() {
   );
   const { data, error, refresh } = useAdminQuery(fetcher);
   const action = useAdminAction();
-  const canChange = useAdmin().role === "admin";
+  const canChange = useCan()("venues", "edit");
 
   const change = (venue: AdminVenue, next: string) => {
     if (next === "closed" && !window.confirm(copy.confirmClose(venue.name)))
@@ -85,10 +95,17 @@ export function AdminVenues() {
             {data.items.map((venue) => (
               <tr key={venue.venue_code}>
                 <Td>
-                  <b className="block">{venue.name}</b>
+                  <Link
+                    href={adminVenueRoute(venue.venue_code)}
+                    prefetch={false}
+                    className="block font-bold underline underline-offset-2"
+                  >
+                    {venue.name}
+                  </Link>
                   <span className="font-mono text-xs text-muted">
                     {venue.venue_code}
-                  </span>
+                  </span>{" "}
+                  <HistoryLink about={venue.venue_code} />
                 </Td>
                 <Td>
                   {copy.category[venue.category] ?? venue.category}
@@ -97,17 +114,7 @@ export function AdminVenues() {
                   </span>
                 </Td>
                 <Td>
-                  <Pill
-                    tone={
-                      venue.status === "counter_live"
-                        ? "good"
-                        : venue.status === "closed" || venue.status === "paused"
-                          ? "warn"
-                          : "plain"
-                    }
-                  >
-                    {copy.statusLabel[venue.status] ?? venue.status}
-                  </Pill>
+                  <VenueStatusPill status={venue.status} />
                 </Td>
                 <Td>
                   {!venue.counter_paired
@@ -121,6 +128,17 @@ export function AdminVenues() {
                 </Td>
                 <Td className="tabular-nums">
                   {venue.notchs_last_7_days} / {venue.total_notchs}
+                </Td>
+                <Td className="whitespace-nowrap tabular-nums">
+                  {venue.scans_last_7_days}
+                  {" · "}
+                  <span
+                    className={cn(
+                      manyRefused(venue) && "font-semibold text-unnotched",
+                    )}
+                  >
+                    {copy.refused(venue.refused_scans_last_7_days)}
+                  </span>
                 </Td>
                 <Td>{formatDateTime(venue.joined_at)}</Td>
                 <Td>

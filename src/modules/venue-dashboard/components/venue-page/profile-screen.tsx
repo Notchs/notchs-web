@@ -4,19 +4,18 @@ import type { ReactNode } from "react";
 
 import { venueRoutes } from "@/config/routes";
 import { cn } from "@/shared/lib/cn";
+import { instagramHandle } from "@/shared/lib/venue-profile";
 
 import { content, pageTitles } from "../../content";
+import { useCanOpen } from "../../hooks/use-can";
 import { useLogOut } from "../../hooks/use-log-out";
+import { useBilling } from "../../hooks/use-venue-data";
 import { useVenueDraft } from "../../hooks/use-venue-draft";
-import {
-  instagramHandle,
-  openDays,
-  openingTimes,
-} from "../../lib/venue-profile";
+import { openDays, openingTimes } from "../../lib/venue-profile";
 import type { PublicStats, VenueProfile } from "../../types";
 import { VenuePage } from "../shell/venue-page";
 import { Badge } from "@/shared/components/dashboard/badges";
-import { Button, ButtonLink } from "@/shared/components/dashboard/button";
+import { Button } from "@/shared/components/dashboard/button";
 import {
   Card,
   SectionHead,
@@ -24,6 +23,7 @@ import {
 } from "@/shared/components/dashboard/card";
 import { Icon, type IconName } from "@/shared/components/dashboard/icon";
 import { ErrorState, PageSkeleton } from "@/shared/components/dashboard/states";
+import { SectionLink } from "../ui/section-link";
 
 const copy = content.venuePage.profilePage;
 const labels = content.venuePage.form;
@@ -31,6 +31,8 @@ const labels = content.venuePage.form;
 /** The venue's profile as a page to read; editing lives on Edit venue page. */
 export function ProfileScreen() {
   const { profile, stats, error, retry } = useVenueDraft();
+  // Only for the founding badge: the page works without it.
+  const foundingNumber = useBilling().data?.founding?.number ?? null;
   const logOut = useLogOut();
   return (
     <VenuePage
@@ -38,9 +40,9 @@ export function ProfileScreen() {
       scenarioPage="venue-page"
       actions={
         <>
-          <ButtonLink size="sm" icon="edit" href={venueRoutes.content}>
+          <SectionLink size="sm" icon="edit" href={venueRoutes.content}>
             {copy.edit}
-          </ButtonLink>
+          </SectionLink>
           <Button
             size="sm"
             icon="logout"
@@ -57,7 +59,11 @@ export function ProfileScreen() {
       ) : !profile || !stats ? (
         <PageSkeleton />
       ) : (
-        <ProfileView profile={profile} stats={stats} />
+        <ProfileView
+          profile={profile}
+          stats={stats}
+          foundingNumber={foundingNumber}
+        />
       )}
     </VenuePage>
   );
@@ -73,9 +79,11 @@ function clock(time: string) {
 function ProfileView({
   profile,
   stats,
+  foundingNumber,
 }: {
   profile: VenueProfile;
   stats: PublicStats;
+  foundingNumber: number | null;
 }) {
   const { opens, closes } = openingTimes(profile);
   const days = openDays(profile);
@@ -125,10 +133,10 @@ function ProfileView({
               )}
             </span>
             <span className="ml-auto flex flex-wrap gap-2 pb-1">
-              {stats.foundingBadge && (
+              {foundingNumber !== null && (
                 <Badge tone="ink">
                   <Icon name="award" size={12} />
-                  {stats.foundingBadge}
+                  {copy.founding(foundingNumber)}
                 </Badge>
               )}
               <Badge tone={profile.visibleOnDiscover ? "soft" : "line"}>
@@ -261,19 +269,21 @@ function Row({
   value: string;
   href?: string;
 }) {
+  const canEdit = useCanOpen()(venueRoutes.content);
   let shown: ReactNode = value;
   if (!value) {
     shown = (
       <span className="text-muted">
-        {copy.notAdded} ·{" "}
-        <ButtonLink
+        {copy.notAdded}
+        {canEdit && " · "}
+        <SectionLink
           variant="text"
           size="sm"
           className="h-auto p-0 text-sm"
           href={venueRoutes.content}
         >
           {copy.addIt}
-        </ButtonLink>
+        </SectionLink>
       </span>
     );
   } else if (href) {
