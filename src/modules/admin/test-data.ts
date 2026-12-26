@@ -1,4 +1,9 @@
-import type { AdminMe, AdminVenueDetail, AdminVenueScans } from "./lib/api";
+import type {
+  AdminMe,
+  AdminVenueDetail,
+  AdminVenueRedemptions,
+  AdminVenueScans,
+} from "./lib/api";
 
 /** For tests only: what the built-in Reviewer can do (notchs-api, migration 0017). */
 export const reviewerPermissions = [
@@ -25,6 +30,7 @@ export const adminMe = (
         "venues.edit",
         "customers.edit",
         "customers.delete",
+        "redemptions.view",
         "audit_log.view",
       ]
     : reviewerPermissions,
@@ -103,6 +109,26 @@ export const venueDetail: AdminVenueDetail = {
       created_at: "2026-12-01T08:00:00Z",
     },
   ],
+};
+
+/** For tests only: made-up reward claims. */
+export const venueRedemptions: AdminVenueRedemptions = {
+  venue_code: "VEN-TEST0001",
+  since: "2026-11-27",
+  until: "2026-12-26",
+  totals: {
+    claimed: 9,
+    waiting: 1,
+    given: 3,
+    rejected: 3,
+    rejected_by_reason: { stock: 1, person: 2 },
+    expired: 2,
+    cancelled: 0,
+    points_given: 1150,
+    cost_rupees_given: 240,
+    given_without_cost: 1,
+  },
+  warnings: [],
 };
 
 /** For tests only: made-up scan attempts. */

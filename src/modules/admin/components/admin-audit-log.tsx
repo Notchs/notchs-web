@@ -36,6 +36,7 @@ import { useAdminQuery } from "../lib/use-admin-query";
 import { AdminPageHeader } from "./admin-page-header";
 import {
   AdminButton,
+  DateBox,
   LoadState,
   Pager,
   Pill,
@@ -225,28 +226,6 @@ function FilterBar({
         </p>
       )}
     </form>
-  );
-}
-
-function DateBox({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <label className="grid gap-1 text-sm">
-      <span className="text-muted">{label}</span>
-      <input
-        type="date"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="min-h-10 rounded-xl border border-line bg-background px-3"
-      />
-    </label>
   );
 }
 

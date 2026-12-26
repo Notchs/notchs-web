@@ -49,13 +49,13 @@ export const isLinkable = (ref: string) =>
 export const todayInIndia = () =>
   new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
-function addDays(day: string, days: number) {
+export function addDays(day: string, days: number) {
   return new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS)
     .toISOString()
     .slice(0, 10);
 }
 
-function isDay(text: string) {
+export function isDay(text: string) {
   return (
     /^\d{4}-\d{2}-\d{2}$/.test(text) &&
     !Number.isNaN(Date.parse(`${text}T00:00:00Z`)) &&

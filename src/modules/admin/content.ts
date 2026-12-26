@@ -56,6 +56,14 @@ export const adminSections: readonly AdminSection<SidebarSectionKey>[] = [
     module: "rewards",
   },
   {
+    key: "redemptions",
+    label: "Redemptions",
+    href: adminRoutes.redemptions,
+    description:
+      "Rewards customers claimed at every venue, and what happened. View only.",
+    module: "redemptions",
+  },
+  {
     key: "venues",
     label: "Venues",
     href: adminRoutes.venues,
@@ -634,6 +642,73 @@ export const adminContent = {
       `Switch rewards on for ${venue}? It can then suggest rewards, and customers see the approved ones it switches on.`,
     confirmOff: (venue: string) =>
       `Switch rewards off for ${venue}? Customers stop seeing its rewards; their points there stay safe.`,
+  },
+  redemptions: {
+    totals: {
+      claimed: "Claimed",
+      given: "Given",
+      rejected: "Refused",
+      expired: "Expired",
+      cancelled: "Cancelled",
+      waiting: "Waiting",
+      points: "Points given",
+      cost: "Cost of rewards given",
+    },
+    withoutCost: (count: number) =>
+      `(${count.toLocaleString("en-IN")} ${count === 1 ? "reward has" : "rewards have"} no cost entered)`,
+    totalsNote: "These totals count every result, not only the one chosen.",
+    venueCode: "Venue code",
+    result: "Result",
+    statusOptions: [
+      { value: "", label: "All" },
+      { value: "waiting", label: "Waiting" },
+      { value: "given", label: "Given" },
+      { value: "rejected", label: "Refused" },
+      { value: "expired", label: "Expired" },
+      { value: "cancelled", label: "Cancelled" },
+    ],
+    statusLabel: {
+      waiting: "Waiting",
+      given: "Given",
+      rejected: "Refused",
+      expired: "Expired",
+      cancelled: "Cancelled",
+    } as Record<string, string>,
+    reasonLabel: {
+      stock: "Out of stock",
+      person: "Different person",
+      changed_mind: "Customer changed their mind",
+      other: "Other",
+    } as Record<string, string>,
+    handle: "Customer’s full @handle",
+    since: "From",
+    until: "To",
+    apply: "Apply",
+    checkFilters: "Check the filters",
+    venueInvalid: "Check the filters: a venue code looks like VEN-7K3M9QX2.",
+    handleInvalid:
+      "Check the filters: enter the customer’s full handle, 3 to 30 letters, numbers, dots or underscores.",
+    columns: [
+      "Claimed",
+      "Venue",
+      "Reward",
+      "Customer",
+      "Points",
+      "Result",
+      "Closed",
+    ],
+    deletedCustomer: "Deleted customer",
+    none: "–",
+    empty: "No reward claims for these filters.",
+    /** The section on a venue's page. */
+    venue: {
+      title: "Reward claims",
+      period: "Last 30 days",
+      days: (since: string, until: string) =>
+        `Last 30 days: ${since} to ${until}`,
+      seeAll: "See all claims",
+      warnings: "Worth checking",
+    },
   },
   auditLog: {
     history: "History",

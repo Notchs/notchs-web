@@ -6,7 +6,12 @@ import { adminRoutes } from "@/config/routes";
 
 import { adminContent } from "../content";
 import type { AdminScan, AdminVenue, AdminVenueScans } from "../lib/api";
-import { adminMe, venueDetail, venueScans } from "../test-data";
+import {
+  adminMe,
+  venueDetail,
+  venueRedemptions,
+  venueScans,
+} from "../test-data";
 import { AdminCustomers } from "./admin-customers";
 import { AdminVenueDetailPage } from "./admin-venue-detail";
 import { AdminVenues } from "./admin-venues";
@@ -14,6 +19,7 @@ import { AdminVenues } from "./admin-venues";
 const copy = adminContent.venue.scans;
 const CODE = "VEN-TEST0001";
 const VENUE = `/admin/venues/${CODE}`;
+const CLAIMS = `${VENUE}/redemptions`;
 const WEEK = `${VENUE}/scans?range=7d`;
 const MONTH = `${VENUE}/scans?range=30d`;
 
@@ -37,6 +43,7 @@ beforeEach(() => {
   calls = [];
   answers = {
     [VENUE]: { data: venueDetail },
+    [CLAIMS]: { data: venueRedemptions },
     [WEEK]: { data: venueScans },
     [MONTH]: { data: { ...venueScans, range: "30d" } },
   };
@@ -89,8 +96,11 @@ describe("a venue's scans", () => {
       "–",
       "–",
     ]);
+    // The reward claims have a "Refused" total too.
+    const scans = screen.getByRole("region", { name: copy.title });
     const total = (label: string) =>
-      screen.getByText(label, { selector: "dt" }).nextSibling?.textContent;
+      within(scans).getByText(label, { selector: "dt" }).nextSibling
+        ?.textContent;
     expect(total(copy.attempts)).toBe("4");
     expect(total(copy.verified)).toBe("1");
     expect(total(copy.refused)).toBe("3");
@@ -152,7 +162,7 @@ describe("a venue's scans", () => {
     expect(await screen.findByText(copy.empty["30d"])).toBeTruthy();
     await userEvent.click(screen.getByRole("radio", { name: "7 days" }));
     expect(await screen.findByText(copy.empty["7d"])).toBeTruthy();
-    expect(asked()).toEqual([VENUE, WEEK, MONTH, WEEK]);
+    expect(asked()).toEqual([VENUE, CLAIMS, WEEK, MONTH, WEEK]);
     expect(calls.slice(1).every(({ cache }) => cache === "no-store")).toBe(
       true,
     );
@@ -196,7 +206,7 @@ describe("a venue's scans", () => {
     expect(
       await screen.findByText(adminContent.venue.notFound),
     ).toBeTruthy();
-    expect(asked()).toEqual([VENUE, WEEK, VENUE]);
+    expect(asked()).toEqual([VENUE, CLAIMS, WEEK, VENUE]);
   });
 });
 
